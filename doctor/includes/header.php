@@ -1,0 +1,62 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
+
+// Security Check: Ensure a user with the 'Doctor' role is logged in.
+if (!isset($_SESSION['admin_user_id']) || $_SESSION['admin_user_role'] !== 'Doctor') {
+    header("Location: ../admin/index.php?error=auth"); 
+    exit();
+}
+
+include_once('../includes/db_config.php');
+
+// Fetch the specific doctor ID from the `doctors` table
+$stmt = $conn->prepare("SELECT id FROM doctors WHERE user_id = ?");
+$stmt->bind_param("i", $_SESSION['admin_user_id']);
+$stmt->execute();
+$result = $stmt->get_result();
+
+if ($doctor_profile = $result->fetch_assoc()) {
+    $_SESSION['doctor_id'] = $doctor_profile['id'];
+} else {
+    // If no doctor profile exists, log out and show error.
+    session_unset(); session_destroy();
+    header("Location: ../admin/index.php?error=no_profile");
+    exit();
+}
+?>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8"><title>ডাক্তার ড্যাশবোর্ড</title>
+    <link rel="stylesheet" href="../admin/admin_style.css"> <!-- Reusing admin panel's CSS -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <header class="admin-header">
+        <div class="admin-header-container">
+            <div class="logo">MediVerse <span>Doctor</span></div>
+            <div class="header-actions admin-actions">
+                <!-- Profile Dropdown for Doctor -->
+                <div class="profile-dropdown">
+                    <div class="profile-icon">
+                        <?php if (!empty($_SESSION['admin_user_profile_image']) && file_exists('../' . $_SESSION['admin_user_profile_image'])): ?>
+                            <img src="../<?= htmlspecialchars($_SESSION['admin_user_profile_image']) ?>" alt="Profile">
+                        <?php else: ?>
+                            <span class="profile-icon-initial"><?= mb_substr($_SESSION['admin_user_full_name'] ?? 'D', 0, 1) ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="dropdown-content">
+                         <span><?= htmlspecialchars($_SESSION['admin_user_full_name']) ?></span>
+                        <hr>
+                        <a href="dashboard.php">ড্যাশবোর্ড</a>
+                        <a href="schedules.php">আমার শিডিউল</a>
+                        <!-- Corrected path to the central admin profile page -->
+                        <a href="../admin/profile.php">সেটিংস</a> 
+                        <hr>
+                        <a href="logout.php">লগ-আউট</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <div class="admin-body-container">

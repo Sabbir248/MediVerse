@@ -1,0 +1,105 @@
+<?php
+include_once('../includes/db_config.php');
+
+// Force mysqli to throw exceptions
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+$error = '';
+$success = false;
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    // User & Technician data
+    $full_name = $_POST['full_name'];
+    $email = $_POST['email'];
+    $phone = $_POST['phone'];
+    $password = $_POST['password'];
+    $qualifications = $_POST['qualifications'];
+    $certificates = $_FILES['certificates'];
+    
+    // Validation
+    if (empty($full_name) || empty($email) || empty($password) || empty($qualifications) || empty($certificates['name'][0])) {
+        $error = 'অনুগ্রহ করে সকল আবশ্যক ফিল্ড পূরণ করুন এবং কমপক্ষে একটি সার্টিফিকেট আপলোড করুন।';
+    } elseif(strlen($password) < 6) {
+        $error = 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।';
+    } else {
+        $conn->begin_transaction();
+        try {
+            // Step 1: Create the user with 'Technician' role
+            $stmt_user = $conn->prepare("INSERT INTO users (full_name, email, phone, password_hash, role) VALUES (?, ?, ?, ?, 'Technician')");
+            $stmt_user->bind_param("ssss", $full_name, $email, $phone, password_hash($password, PASSWORD_BCRYPT));
+            $stmt_user->execute();
+            $new_user_id = $stmt_user->insert_id;
+
+            // Step 2: Create the lab_technicians profile with 'Pending' status
+            $stmt_tech = $conn->prepare("INSERT INTO lab_technicians (user_id, qualifications, status) VALUES (?, ?, 'Pending')");
+            $stmt_tech->bind_param("is", $new_user_id, $qualifications);
+            $stmt_tech->execute();
+
+            // Step 3: Handle Multiple File Uploads
+            $upload_dir = '../uploads/technician_certificates/';
+            if (!is_dir($upload_dir)) { mkdir($upload_dir, 0755, true); }
+            
+            $stmt_doc_file = $conn->prepare("INSERT INTO technician_documents (technician_user_id, file_path, document_name) VALUES (?, ?, ?)");
+
+            foreach ($certificates['name'] as $key => $name) {
+                if ($certificates['error'][$key] === 0) {
+                    $file_tmp = $certificates['tmp_name'][$key];
+                    $file_ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+                    $new_filename = "tech_{$new_user_id}_" . uniqid() . "." . $file_ext;
+                    $db_path = 'uploads/technician_certificates/' . $new_filename;
+                    $move_path = '../' . $db_path;
+                    
+                    if(move_uploaded_file($file_tmp, $move_path)){
+                        $stmt_doc_file->bind_param("iss", $new_user_id, $db_path, $name);
+                        $stmt_doc_file->execute();
+                    }
+                }
+            }
+
+            $conn->commit();
+            $success = true;
+
+        } catch (mysqli_sql_exception $e) {
+            $conn->rollback();
+            if ($e->getCode() == 1062) {
+                $error = 'এই ইমেইল অথবা ফোন নম্বরটি ইতিমধ্যে ব্যবহৃত হয়েছে।';
+            } else {
+                $error = "একটি ত্রুটি ঘটেছে: " . $e->getMessage();
+            }
+        }
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <title>ল্যাব টেকনিশিয়ান রেজিস্ট্রেশন</title>
+    <link rel="stylesheet" href="../admin/admin_style.css"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <div class="login-container" style="padding: 40px 20px;">
+        <form action="register.php" method="POST" class="login-form" enctype="multipart/form-data">
+            <h2>ল্যাব টেকনিশিয়ান হিসেবে রেজিস্ট্রেশন</h2>
+            <?php if ($success): ?>
+                <p class="success-msg">আপনার আবেদনটি সফলভাবে জমা হয়েছে। সিস্টেম অ্যাডমিনের ভেরিফিকেশনের পর আপনি লগইন করতে পারবেন।</p>
+                <a href="../admin/index.php" class="btn auth-btn">লগ-ইন পেজে যান</a>
+            <?php else: ?>
+                <?php if($error): ?><p class="error-msg"><?= htmlspecialchars($error) ?></p><?php endif; ?>
+                <h4>প্রাথমিক তথ্য</h4>
+                <div class="form-group"><label>পুরো নাম</label><input type="text" name="full_name" required></div>
+                <div class="form-group"><label>ইমেইল</label><input type="email" name="email" required></div>
+                <div class="form-group"><label>ফোন</label><input type="text" name="phone" required></div>
+                <div class="form-group"><label>পাসওয়ার্ড</label><input type="password" name="password" required></div>
+                <hr style="margin: 20px 0;">
+                <h4>প্রফেশনাল তথ্য</h4>
+                <div class="form-group"><label>ডিগ্রীসমূহ</label><input type="text" name="qualifications" placeholder="e.g., B.Sc in Medical Technology (Lab)" required></div>
+                <div class="form-group"><label>সার্টিফিকেট/ডকুমেন্টস (Multiple files)</label><input type="file" name="certificates[]" multiple required></div>
+                <button type="submit" class="btn auth-btn">রেজিস্ট্রেশন করুন</button>
+                <p class="auth-switch">ইতিমধ্যে অ্যাকাউন্ট আছে? <a href="../admin/index.php">লগ-ইন করুন</a></p>
+            <?php endif; ?>
+        </form>
+    </div>
+</body>
+</html>
