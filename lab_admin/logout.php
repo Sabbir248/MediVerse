@@ -10,7 +10,7 @@ $_SESSION = array();
 // Destroy the session.
 session_destroy();
 
-// Redirect to the main admin login page.
-header("Location: index.php");
+// Redirect to the main login page.
+header("Location: ../login.php");
 exit();
 ?>

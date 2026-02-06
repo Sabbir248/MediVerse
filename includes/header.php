@@ -14,15 +14,21 @@ if (isset($_SESSION['user_id'])) {
     $user_id = $_SESSION['user_id'];
     
     // Fetch name and profile image in one query to optimize and keep session updated.
-    $user_q = $conn->query("SELECT full_name, profile_image FROM users WHERE id = $user_id");
+    $user_stmt = $conn->prepare("SELECT full_name, profile_image FROM users WHERE id = ?");
+    $user_stmt->bind_param("i", $user_id);
+    $user_stmt->execute();
+    $user_q = $user_stmt->get_result();
     if ($user_q && $user_q->num_rows > 0) {
         $user_data = $user_q->fetch_assoc();
         $_SESSION['user_full_name'] = $user_data['full_name'];
         $_SESSION['user_profile_image'] = $user_data['profile_image'];
     }
-    
+
     // Fetch unread notification count.
-    $notif_q = $conn->query("SELECT COUNT(id) AS count FROM notifications WHERE user_id = $user_id AND is_read = 0");
+    $notif_stmt = $conn->prepare("SELECT COUNT(id) AS count FROM notifications WHERE user_id = ? AND is_read = 0");
+    $notif_stmt->bind_param("i", $user_id);
+    $notif_stmt->execute();
+    $notif_q = $notif_stmt->get_result();
     if($notif_q) {
         $unread_notifications = $notif_q->fetch_assoc()['count'];
     }
@@ -39,33 +45,33 @@ if (isset($_SESSION['user_id'])) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    .logo{
-        text-decoration: none;
-        font-size: 30px;
-        font-weight: 900;
-
-        color: #27ae60;
-    }
-  </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
     <header class="header">
         <div class="container">
             <nav class="navbar">
                 <a href="index.php" class="logo">MediVerse</a>
+                
+                <div class="mobile-menu-icon">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
                 <ul class="nav-menu">
                     <!-- <li><a href="index.php">হোম</a></li> -->
-                    <li><a href="hospitals.php">হাসপাতালসমূহ</a></li>
-                    <li><a href="doctors.php">ডাক্তারগণ</a></li>
-                    <li><a href="bed_status.php">লাইভ বেড স্ট্যাটাস</a></li>
-                    <li><a href="lab_tests.php">ল্যাব টেস্ট</a></li>
-                    <li><a href="ambulances.php">অ্যাম্বুলেন্স</a></li>
-                    <li><a href="find_donors.php">ব্লাড ব্যাংক</a></li>
+                    <li><a href="hospitals.php" class="<?= basename($_SERVER['PHP_SELF']) == 'hospitals.php' ? 'active' : '' ?>">হাসপাতালসমূহ</a></li>
+                    <li><a href="doctors.php" class="<?= basename($_SERVER['PHP_SELF']) == 'doctors.php' ? 'active' : '' ?>">ডাক্তারগণ</a></li>
+                    <li><a href="bed_status.php" class="<?= basename($_SERVER['PHP_SELF']) == 'bed_status.php' ? 'active' : '' ?>">লাইভ বেড স্ট্যাটাস</a></li>
+                    <li><a href="lab_tests.php" class="<?= basename($_SERVER['PHP_SELF']) == 'lab_tests.php' ? 'active' : '' ?>">ল্যাব টেস্ট</a></li>
+                    <li><a href="ambulances.php" class="<?= basename($_SERVER['PHP_SELF']) == 'ambulances.php' ? 'active' : '' ?>">অ্যাম্বুলেন্স</a></li>
+                    <li><a href="search_blood.php" class="<?= basename($_SERVER['PHP_SELF']) == 'search_blood.php' ? 'active' : '' ?>">রক্ত খুঁজুন</a></li>
+                    <li><a href="pharmacies.php" class="<?= basename($_SERVER['PHP_SELF']) == 'pharmacies.php' ? 'active' : '' ?>">ফার্মেসী</a></li>
                 </ul>
 
                 <div class="global-search-container">
-                    <form action="search.php" method="GET" class="global-search-form">
+                    <form action="search_v2.php" method="GET" class="global-search-form">
                         <input type="text" name="query" placeholder="ডাক্তার বা হাসপাতাল খুঁজুন..." required>
                         <button type="submit">🔍</button>
                     </form>
@@ -82,7 +88,7 @@ if (isset($_SESSION['user_id'])) {
                         </a>
                         <!-- Profile Dropdown -->
                         <div class="profile-dropdown">
-                            <div class="profile-icon">
+                            <div class="profile-icon" onclick="toggleProfileDropdown(this)">
                                 <?php if (!empty($_SESSION['user_profile_image']) && file_exists($_SESSION['user_profile_image'])): ?>
                                     <img src="<?= htmlspecialchars($_SESSION['user_profile_image']) ?>" alt="Profile">
                                 <?php else: ?>
@@ -90,11 +96,11 @@ if (isset($_SESSION['user_id'])) {
                                 <?php endif; ?>
                             </div>
                             <div class="dropdown-content">
-                                <a href="profile.php">My Profile</a>
-                                <a href="profile.php">Settings</a>
+                                <a href="dashboard.php">ড্যাশবোর্ড</a>
+                                <a href="profile.php">সেটিংস</a>
                                 <hr>
-                                <a href="logout.php">Logout</a>
-                            </div>
+                                <a href="logout.php">লগ-আউট</a>
+                            </div> 
                         </div>
                     <?php else: ?>
                         <div class="auth-buttons">

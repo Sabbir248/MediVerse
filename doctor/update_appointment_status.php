@@ -20,7 +20,7 @@ if (!in_array($new_status, ['Completed', 'Cancelled'])) {
 
 // Prepare statement to update status, ensuring the appointment belongs to this doctor
 $stmt = $conn->prepare(
-    "UPDATE appointments a 
+    "UPDATE bookings a 
      JOIN doctor_schedules ds ON a.doctor_schedule_id = ds.id
      SET a.status = ? 
      WHERE a.id = ? AND ds.doctor_id = ?"

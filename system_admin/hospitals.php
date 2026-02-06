@@ -87,18 +87,120 @@ elseif (isset($_GET['action']) && isset($_GET['hospital_id'])) {
 }
 
 // Fetch data for forms and tables
-$hospitals_list = $conn->query("SELECT h.*, COUNT(hb.id) AS branch_count FROM hospitals h LEFT JOIN hospital_branches hb ON h.id = hb.hospital_id GROUP BY h.id ORDER BY h.created_at DESC");
-$upazilas = $conn->query("SELECT u.id, u.name as upazila_name, d.name as district_name FROM upazilas u JOIN districts d ON u.district_id = d.id ORDER BY d.name, u.name ASC");
+$hospitals_stmt = $conn->prepare("SELECT h.id, h.name, h.hospital_type, h.license_number, h.license_expiry_date, h.status, h.created_at, h.branch_count FROM vw_active_hospitals h ORDER BY h.created_at DESC");
+$hospitals_stmt->execute();
+$hospitals_list = $hospitals_stmt->get_result();
+$divisions_stmt = $conn->prepare("SELECT id, name FROM divisions ORDER BY name ASC");
+$divisions_stmt->execute();
+$divisions = $divisions_stmt->get_result();
+
+// Get hospital stats
+$stat_sql = "SELECT 
+    COUNT(*) as total,
+    SUM(CASE WHEN status = 'Active' THEN 1 ELSE 0 END) as active,
+    SUM(CASE WHEN status = 'Inactive' THEN 1 ELSE 0 END) as inactive,
+    SUM(CASE WHEN hospital_type = 'Government' THEN 1 ELSE 0 END) as government,
+    SUM(CASE WHEN hospital_type = 'Private' THEN 1 ELSE 0 END) as private
+    FROM hospitals WHERE deleted_at IS NULL";
+$stats = $conn->query($stat_sql)->fetch_assoc();
 ?>
+
+<style>
+/* Hospital Stats Cards */
+.hospital-stat-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+.hospital-stat-card {
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+}
+.hospital-stat-card .number {
+    font-size: 28px;
+    font-weight: bold;
+}
+.hospital-stat-card.total { background: linear-gradient(135deg, #667eea, #764ba2); }
+.hospital-stat-card.active { background: linear-gradient(135deg, #27ae60, #2ecc71); }
+.hospital-stat-card.inactive { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+.hospital-stat-card.government { background: linear-gradient(135deg, #3498db, #2980b9); }
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .hospital-stat-cards { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 576px) {
+    .hospital-stat-cards { grid-template-columns: 1fr !important; }
+    .hospital-stat-card { padding: 15px; }
+    .hospital-stat-card .number { font-size: 22px; }
+    
+    .table-container { overflow-x: visible !important; padding: 15px !important; }
+    .data-table { display: block !important; min-width: unset !important; border: none !important; }
+    .data-table thead { display: none !important; }
+    .data-table tbody { display: block !important; width: 100% !important; }
+    .data-table tr {
+        display: block !important;
+        margin-bottom: 15px !important;
+        border: 1px solid #ddd !important;
+        border-radius: 10px !important;
+        padding: 15px !important;
+        background: #fff !important;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.08) !important;
+    }
+    .data-table td {
+        display: block !important;
+        padding: 12px 10px !important;
+        border: none !important;
+        border-bottom: 1px solid #f0f0f0 !important;
+        text-align: left !important;
+        font-size: 14px !important;
+    }
+    .data-table td:last-child { border-bottom: none !important; }
+    .data-table td::before {
+        content: attr(data-label) !important;
+        font-weight: 700 !important;
+        color: #667eea !important;
+        display: block !important;
+        margin-bottom: 8px !important;
+        font-size: 12px !important;
+        text-transform: uppercase !important;
+    }
+    .btn-action { padding: 10px 16px !important; font-size: 13px !important; margin: 3px !important; display: inline-block !important; }
+}
+</style>
 
 <div class="admin-main-content">
     <?php include_once('includes/sidebar.php'); ?>
+    
     <section class="admin-content">
-        <h1>হাসপাতাল ম্যানেজমেন্ট</h1>
+        <h1>🏥 হাসপাতাল ম্যানেজমেন্ট</h1>
         <p>নতুন হাসপাতাল এবং এর প্রধান শাখার জন্য একটি সুপার অ্যাডমিন অ্যাকাউন্ট একসাথে তৈরি করুন।</p>
         
         <?php if($error): ?><p class="error-msg"><?= $error ?></p><?php endif; ?>
         <?php if($success): ?><p class="success-msg"><?= $success ?></p><?php endif; ?>
+
+        <!-- Stats Cards -->
+        <div class="hospital-stat-cards">
+            <div class="hospital-stat-card total">
+                <div class="number"><?= $stats['total'] ?? 0 ?></div>
+                <div>মোট হাসপাতাল</div>
+            </div>
+            <div class="hospital-stat-card active">
+                <div class="number"><?= $stats['active'] ?? 0 ?></div>
+                <div>অ্যাক্টিভ</div>
+            </div>
+            <div class="hospital-stat-card inactive">
+                <div class="number"><?= $stats['inactive'] ?? 0 ?></div>
+                <div>নিষ্ক্রিয়</div>
+            </div>
+            <div class="hospital-stat-card government">
+                <div class="number"><?= $stats['government'] ?? 0 ?></div>
+                <div>সরকারি</div>
+            </div>
+        </div>
 
         <?php if($new_admin_credentials): ?>
             <div class="credentials-box">
@@ -112,7 +214,7 @@ $upazilas = $conn->query("SELECT u.id, u.name as upazila_name, d.name as distric
             <h3>নতুন হাসপাতাল এবং অ্যাডমিন যোগ করুন</h3>
             <form action="hospitals.php" method="POST" class="data-form">
                 <fieldset><legend>হাসপাতালের তথ্য</legend><div class="form-row"><div class="form-group"><label>হাসপাতালের নাম</label><input type="text" name="hospital_name" required></div><div class="form-group"><label>ধরণ</label><select name="hospital_type" required><option value="Government">সরকারি</option><option value="Private">বেসরকারি</option></select></div><div class="form-group"><label>লাইসেন্স নম্বর</label><input type="text" name="license_number" required></div></div></fieldset>
-                <fieldset><legend>প্রধান শাখার তথ্য</legend><div class="form-row"><div class="form-group"><label>শাখার নাম</label><input type="text" name="branch_name" placeholder="e.g., Main Branch" required></div><div class="form-group"><label>উপজেলা</label><select name="upazila_id" required><option value="">-- উপজেলা --</option><?php if ($upazilas) { $upazilas->data_seek(0); while($u = $upazilas->fetch_assoc()): ?><option value="<?= $u['id'] ?>"><?= htmlspecialchars($u['upazila_name'] . ', ' . $u['district_name']) ?></option><?php endwhile; } ?></select></div></div><div class="form-group"><label>সম্পূর্ণ ঠিকানা</label><input type="text" name="address" required></div><div class="form-group"><label>হটলাইন</label><input type="text" name="hotline"></div></fieldset>
+                <fieldset><legend>প্রধান শাখার তথ্য</legend><div class="form-row"><div class="form-group"><label>শাখার নাম</label><input type="text" name="branch_name" placeholder="e.g., Main Branch" required></div><div class="form-group"><label>বিভাগ</label><select name="division_id" id="division_id" required><option value="">-- বিভাগ নির্বাচন করুন --</option><?php if ($divisions) { $divisions->data_seek(0); while($d = $divisions->fetch_assoc()): ?><option value="<?= $d['id'] ?>"><?= htmlspecialchars($d['name']) ?></option><?php endwhile; } ?></select></div></div><div class="form-row"><div class="form-group"><label>জেলা</label><select name="district_id" id="district_id" required disabled><option value="">-- প্রথমে বিভাগ নির্বাচন করুন --</option></select></div><div class="form-group"><label>উপজেলা</label><select name="upazila_id" id="upazila_id" required disabled><option value="">-- প্রথমে জেলা নির্বাচন করুন --</option></select></div></div><div class="form-group"><label>সম্পূর্ণ ঠিকানা</label><input type="text" name="address" required></div><div class="form-group"><label>হটলাইন</label><input type="text" name="hotline"></div></fieldset>
                 <fieldset><legend>সুপার অ্যাডমিনের তথ্য</legend><div class="form-row"><div class="form-group"><label>অ্যাডমিনের পুরো নাম</label><input type="text" name="admin_full_name" required></div><div class="form-group"><label>অ্যাডমিনের ইমেইল</label><input type="email" name="admin_email" required></div><div class="form-group"><label>অ্যাডমিনের ফোন</label><input type="text" name="admin_phone" required></div></div></fieldset>
                 <div class="button-container"><button type="submit" name="add_hospital" class="btn btn-primary-action">হাসপাতাল ও অ্যাডমিন তৈরি করুন</button></div>
             </form>
@@ -148,5 +250,67 @@ $upazilas = $conn->query("SELECT u.id, u.name as upazila_name, d.name as distric
         </div>
     </section>
 </div>
-<style>.credentials-box{border:2px dashed var(--admin-success);padding:20px;margin-bottom:30px;border-radius:8px;background-color:#f0fff0}.credentials-box h4{margin-top:0}fieldset{border:1px solid #ddd;padding:20px;border-radius:8px;margin-bottom:20px}legend{font-weight:700;color:var(--admin-primary);padding:0 10px}</style>
+<style>
+.credentials-box{border:2px dashed var(--admin-success);padding:20px;margin-bottom:30px;border-radius:8px;background-color:#f0fff0}
+.credentials-box h4{margin-top:0}
+fieldset{border:1px solid #ddd;padding:20px;border-radius:8px;margin-bottom:20px}
+legend{font-weight:700;color:var(--admin-primary);padding:0 10px}
+
+@media (max-width: 992px) {
+    .form-row { grid-template-columns: 1fr 1fr !important; }
+}
+@media (max-width: 768px) {
+    .form-row { grid-template-columns: 1fr !important; }
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const divisionSelect = document.getElementById('division_id');
+    const districtSelect = document.getElementById('district_id');
+    const upazilaSelect = document.getElementById('upazila_id');
+
+    divisionSelect.addEventListener('change', function() {
+        const divisionId = this.value;
+        districtSelect.innerHTML = '<option value="">-- জেলা নির্বাচন করুন --</option>';
+        upazilaSelect.innerHTML = '<option value="">-- প্রথমে জেলা নির্বাচন করুন --</option>';
+        districtSelect.disabled = true;
+        upazilaSelect.disabled = true;
+
+        if (divisionId) {
+            fetch(`../ajax_handler.php?action=get_districts&division_id=${divisionId}`)
+                .then(response => response.json())
+                .then(data => {
+                    data.forEach(district => {
+                        const option = document.createElement('option');
+                        option.value = district.id;
+                        option.textContent = district.name;
+                        districtSelect.appendChild(option);
+                    });
+                    districtSelect.disabled = false;
+                });
+        }
+    });
+
+    districtSelect.addEventListener('change', function() {
+        const districtId = this.value;
+        upazilaSelect.innerHTML = '<option value="">-- উপজেলা নির্বাচন করুন --</option>';
+        upazilaSelect.disabled = true;
+
+        if (districtId) {
+            fetch(`../ajax_handler.php?action=get_upazilas&district_id=${districtId}`)
+                .then(response => response.json())
+                .then(data => {
+                    data.forEach(upazila => {
+                        const option = document.createElement('option');
+                        option.value = upazila.id;
+                        option.textContent = upazila.name;
+                        upazilaSelect.appendChild(option);
+                    });
+                    upazilaSelect.disabled = false;
+                });
+        }
+    });
+});
+</script>
+
 <?php include_once('includes/footer.php'); ?>

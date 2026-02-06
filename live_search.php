@@ -11,9 +11,9 @@ if (strlen($query) >= 2) {
     // --- Search for Doctors (Case-Insensitive) ---
     $sql_doctors = "
         SELECT u.full_name, d.id 
-        FROM doctors d
-        JOIN users u ON d.user_id = u.id
-        WHERE d.is_verified = 1 AND LOWER(u.full_name) LIKE LOWER(?)
+        FROM vw_verified_doctors d
+        LEFT JOIN users u ON d.user_id = d.user_id
+        WHERE LOWER(u.full_name) LIKE LOWER(?)
         LIMIT 3
     ";
     $stmt_doc = $conn->prepare($sql_doctors);
@@ -31,8 +31,8 @@ if (strlen($query) >= 2) {
     // --- Search for Hospitals (Case-Insensitive) ---
     $sql_hospitals = "
         SELECT name, id 
-        FROM hospitals 
-        WHERE LOWER(name) LIKE LOWER(?)
+        FROM vw_active_hospitals 
+        WHERE status = 'Active' AND LOWER(name) LIKE LOWER(?)
         LIMIT 3
     ";
     $stmt_hosp = $conn->prepare($sql_hospitals);

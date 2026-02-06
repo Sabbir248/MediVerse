@@ -14,7 +14,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'cancel_ambulance' && isset($_
     $booking_id_to_cancel = (int)$_GET['booking_id'];
     
     // Security check: Make sure the booking belongs to the logged-in user and is still 'Pending'
-    $stmt = $conn->prepare("UPDATE ambulance_bookings SET status = 'Cancelled' WHERE id = ? AND patient_id = ? AND status = 'Pending'");
+    $stmt = $conn->prepare("UPDATE bookings SET status = 'Cancelled' WHERE id = ? AND user_id = ? AND status = 'Pending' AND booking_type = 'ambulance'");
     $stmt->bind_param("ii", $booking_id_to_cancel, $user_id);
     $stmt->execute();
     
@@ -24,9 +24,21 @@ if (isset($_GET['action']) && $_GET['action'] === 'cancel_ambulance' && isset($_
 }
 
 // --- Fetch Dashboard Statistics ---
-$total_appointments = $conn->query("SELECT COUNT(id) AS count FROM appointments WHERE patient_id = $user_id")->fetch_assoc()['count'];
-$total_prescriptions = $conn->query("SELECT COUNT(p.id) AS count FROM prescriptions p JOIN appointments a ON p.appointment_id = a.id WHERE a.patient_id = $user_id")->fetch_assoc()['count'];
-$total_records = $conn->query("SELECT COUNT(id) AS count FROM medical_records WHERE patient_id = $user_id")->fetch_assoc()['count'];
+$stmt_appointments = $conn->prepare("SELECT COUNT(id) AS count FROM vw_active_appointments WHERE user_id = ?");
+$stmt_appointments->bind_param("i", $user_id);
+$stmt_appointments->execute();
+$total_appointments = $stmt_appointments->get_result()->fetch_assoc()['count'];
+
+$stmt_prescriptions = $conn->prepare("SELECT COUNT(p.id) AS count FROM vw_active_prescriptions p JOIN vw_active_appointments a ON p.booking_id = a.id WHERE a.user_id = ?");
+$stmt_prescriptions->bind_param("i", $user_id);
+$stmt_prescriptions->execute();
+$total_prescriptions = $stmt_prescriptions->get_result()->fetch_assoc()['count'];
+
+// Fetch medical records count
+$stmt_records = $conn->prepare("SELECT COUNT(id) AS count FROM vw_active_medical_records WHERE user_id = ?");
+$stmt_records->bind_param("i", $user_id);
+$stmt_records->execute();
+$total_records = $stmt_records->get_result()->fetch_assoc()['count'];
 $user_name = $_SESSION['user_full_name'] ?? 'User';
 
 // --- Fetch User's Ambulance Booking Status ---
@@ -34,12 +46,11 @@ $sql_ambulance = "
     SELECT 
         ab.id, ab.pickup_location, ab.status, ab.created_at,
         h.name as hospital_name,
-        amb.vehicle_number, amb.driver_phone
-    FROM ambulance_bookings ab
+        NULL as vehicle_number, NULL as driver_phone
+    FROM bookings ab
     JOIN hospital_branches hb ON ab.branch_id = hb.id
     JOIN hospitals h ON hb.hospital_id = h.id
-    LEFT JOIN ambulances amb ON ab.ambulance_id = amb.id
-    WHERE ab.patient_id = ?
+    WHERE ab.user_id = ? AND ab.booking_type = 'ambulance' AND ab.deleted_at IS NULL
     ORDER BY ab.created_at DESC
     LIMIT 5
 ";
@@ -49,7 +60,7 @@ $stmt_ambulance->execute();
 $ambulance_bookings = $stmt_ambulance->get_result();
 
 // --- Fetch Upcoming Doctor Appointments ---
-$sql_app = "SELECT a.appointment_date, a.serial_number, a.status, u.full_name AS doctor_name FROM appointments a JOIN doctor_schedules ds ON a.doctor_schedule_id = ds.id JOIN doctors d ON ds.doctor_id = d.id JOIN users u ON d.user_id = u.id WHERE a.patient_id = ? AND a.appointment_date >= CURDATE() ORDER BY a.appointment_date ASC LIMIT 5";
+$sql_app = "SELECT b.appointment_date, b.serial_number, b.status, u.full_name AS doctor_name FROM bookings b JOIN doctor_schedules ds ON b.doctor_schedule_id = ds.id JOIN doctors d ON ds.doctor_id = d.id JOIN users u ON d.user_id = u.id WHERE b.user_id = ? AND b.booking_type = 'doctor' AND b.appointment_date >= CURDATE() AND b.deleted_at IS NULL AND d.deleted_at IS NULL AND ds.deleted_at IS NULL ORDER BY b.appointment_date ASC LIMIT 5";
 $stmt_app = $conn->prepare($sql_app);
 $stmt_app->bind_param("i", $user_id);
 $stmt_app->execute();

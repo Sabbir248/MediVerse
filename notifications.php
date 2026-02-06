@@ -9,10 +9,15 @@ if (!isset($_SESSION['user_id'])) {
 $user_id = $_SESSION['user_id'];
 
 // Mark all notifications as read when the user visits this page
-$conn->query("UPDATE notifications SET is_read = 1 WHERE user_id = $user_id");
+$mark_read_stmt = $conn->prepare("UPDATE notifications SET is_read = 1 WHERE user_id = ?");
+$mark_read_stmt->bind_param("i", $user_id);
+$mark_read_stmt->execute();
 
 // Fetch all notifications for the user
-$notifications_result = $conn->query("SELECT * FROM notifications WHERE user_id = $user_id ORDER BY created_at DESC");
+$notifications_stmt = $conn->prepare("SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC");
+$notifications_stmt->bind_param("i", $user_id);
+$notifications_stmt->execute();
+$notifications_result = $notifications_stmt->get_result();
 ?>
 <main>
     <section class="page-header"><div class="container"><h1>আমার নোটিফিকেশন</h1></div></section>

@@ -1,4 +1,8 @@
 <?php
+// Error reporting for debugging
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 // Security Check: Ensure a SystemAdmin is logged in.
@@ -6,24 +10,35 @@ if (!isset($_SESSION['admin_user_id']) || $_SESSION['admin_user_role'] !== 'Syst
     header("Location: ../admin/index.php?error=auth"); 
     exit();
 }
-include_once('../includes/db_config.php');
+include_once(dirname(dirname(__DIR__)) . '/includes/db_config.php');
+include_once(dirname(dirname(__DIR__)) . '/includes/helpers.php');
 ?>
 <!DOCTYPE html>
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
     <title>সিস্টেম অ্যাডমিন ড্যাশবোর্ড</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../admin/admin_style.css">
+    <link rel="stylesheet" href="pharmacy_style.css">
+    <script src="../js/admin.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
-    <header class="admin-header" style="background-color: #c0392b;">
+    <header class="admin-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
         <div class="admin-header-container">
-            <div class="logo">MediVerse <span>System Admin</span></div>
-            <div class="header-actions admin-actions">
+            
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            
+            <div class="logo" style="color: white;">MediVerse System Admin</div>
+            <div class="header-actions admin-actions" style="color: white;">
                 <!-- Profile Dropdown for System Admin -->
                 <div class="profile-dropdown">
-                    <div class="profile-icon" style="background-color: #c0392b;">
+                    <div class="profile-icon" style="background-color: #c0392b;" onclick="toggleProfileDropdown(this)">
                          <?php if (!empty($_SESSION['admin_user_profile_image']) && file_exists('../' . $_SESSION['admin_user_profile_image'])): ?>
                             <img src="../<?= htmlspecialchars($_SESSION['admin_user_profile_image']) ?>" alt="Profile">
                         <?php else: ?>

@@ -1,41 +1,70 @@
 /**
  * This script contains all JavaScript functionalities for the admin panels.
  */
+// Global function to toggle profile dropdown
+function toggleProfileDropdown(icon) {
+    var dropdown = icon.nextElementSibling;
+    dropdown.classList.toggle('show');
+}
+
+// Close dropdowns when clicking elsewhere
+document.addEventListener('click', function(event) {
+    var dropdowns = document.querySelectorAll('.dropdown-content');
+    dropdowns.forEach(function(dropdown) {
+        var profileDropdown = dropdown.parentElement;
+        // Don't close if clicking on the dropdown content, profile icon, or its parent
+        if (dropdown.classList.contains('show') && 
+            !dropdown.contains(event.target) && 
+            !profileDropdown.contains(event.target)) {
+            dropdown.classList.remove('show');
+        }
+    });
+});
+
 document.addEventListener('DOMContentLoaded', () => {
 
-    // --- Profile Dropdown Logic for ALL Admin Panels ---
-    const profileDropdowns = document.querySelectorAll('.profile-dropdown');
+    // --- Mobile Menu Toggle ---
+    const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+    const adminSidebar = document.querySelector('.admin-sidebar');
     
-    profileDropdowns.forEach(dropdown => {
-        const profileIcon = dropdown.querySelector('.profile-icon');
-        const dropdownContent = dropdown.querySelector('.dropdown-content');
+    if (mobileMenuToggle && adminSidebar) {
+        mobileMenuToggle.onclick = function() {
+            adminSidebar.classList.toggle('mobile-open');
+            mobileMenuToggle.classList.toggle('active');
+        };
+    }
 
-        if(profileIcon && dropdownContent) {
-            profileIcon.addEventListener('click', function(event) {
-                event.stopPropagation(); // Prevents the window click event from closing it immediately
-                
-                // Close any other open dropdowns before toggling the current one
-                document.querySelectorAll('.dropdown-content.show').forEach(openDropdown => {
-                    if (openDropdown !== dropdownContent) {
-                        openDropdown.classList.remove('show');
-                    }
-                });
+    // --- Searchable Test Dropdown Logic ---
+    const testInput = document.getElementById('test_input');
+    const testHidden = document.getElementById('test_id_hidden');
+    const testList = document.getElementById('test_list');
 
-                // Toggle the 'show' class to display or hide the dropdown
-                dropdownContent.classList.toggle('show');
+    if (testInput && testHidden && testList) {
+        testInput.addEventListener('input', function() {
+            const value = this.value;
+            const options = testList.querySelectorAll('option');
+            let found = false;
+            options.forEach(option => {
+                if (option.value === value) {
+                    testHidden.value = option.getAttribute('data-id');
+                    found = true;
+                }
             });
-        }
+            if (!found) {
+                testHidden.value = '';
+            }
+        });
+    }
+
+    // --- Responsive Table Scroll for Small Screens ---
+    const dataTables = document.querySelectorAll('.data-table');
+    dataTables.forEach(table => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'table-responsive';
+        table.parentNode.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+        wrapper.style.overflowX = 'auto';
+        wrapper.style.width = '100%';
     });
 
-    // Add a single global event listener to close dropdowns when clicking outside
-    window.addEventListener('click', function(event) {
-        // If the click is not on a profile icon...
-        if (!event.target.closest('.profile-icon')) {
-            // ...then hide any dropdown that is currently shown.
-            document.querySelectorAll('.dropdown-content.show').forEach(openDropdown => {
-                openDropdown.classList.remove('show');
-            });
-        }
-    });
-
-}); // End of DOMContentLoaded
+});

@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_FILES['record_file'])) {
 }
 
 // --- Fetch existing medical records ---
-$records_stmt = $conn->prepare("SELECT id, record_type, file_path, record_date, uploaded_at FROM medical_records WHERE patient_id = ? ORDER BY record_date DESC");
+$records_stmt = $conn->prepare("SELECT id, record_type, file_path, record_date, uploaded_at FROM vw_active_medical_records WHERE patient_id = ? ORDER BY record_date DESC");
 $records_stmt->bind_param("i", $user_id);
 $records_stmt->execute();
 $records = $records_stmt->get_result();

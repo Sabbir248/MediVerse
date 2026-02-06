@@ -16,7 +16,7 @@ $rating = (int)$_POST['rating'];
 $comment = trim($_POST['comment']);
 
 
-if (!in_array($rateable_type, ['Doctor', 'Hospital']) || $rating < 1 || $rating > 5) {
+if (!in_array($rateable_type, ['Doctor', 'Branch']) || $rating < 1 || $rating > 5) {
     http_response_code(400);
     echo json_encode(['error' => 'Invalid data provided.']);
     exit();
@@ -25,9 +25,9 @@ if (!in_array($rateable_type, ['Doctor', 'Hospital']) || $rating < 1 || $rating 
 
 if ($rateable_type === 'Doctor') {
     $stmt_check = $conn->prepare("
-        SELECT a.id FROM appointments a
+        SELECT a.id FROM bookings a WHERE a.booking_type = 'doctor'
         JOIN doctor_schedules ds ON a.doctor_schedule_id = ds.id
-        WHERE a.patient_id = ? AND ds.doctor_id = ? AND a.status = 'Completed'
+        WHERE a.user_id = ? AND ds.doctor_id = ? AND a.status = 'Completed'
     ");
     $stmt_check->bind_param("ii", $user_id, $rateable_id);
     $stmt_check->execute();

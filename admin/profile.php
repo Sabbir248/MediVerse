@@ -25,11 +25,15 @@ if (isset($_FILES['profile_image']) && $_FILES['profile_image']['error'] === 0) 
     $file = $_FILES['profile_image'];
     $allowed_types = ['image/jpeg', 'image/png', 'image/gif'];
     if (in_array($file['type'], $allowed_types) && $file['size'] <= 2 * 1024 * 1024) {
-        $old_pic_q = $conn->query("SELECT profile_image FROM users WHERE id = $user_id");
+        $stmt = $conn->prepare("SELECT profile_image FROM users WHERE id = ?");
+        $stmt->bind_param("i", $user_id);
+        $stmt->execute();
+        $old_pic_q = $stmt->get_result();
         if ($old_pic_q) {
             $old_pic_path = $old_pic_q->fetch_assoc()['profile_image'];
             if ($old_pic_path && file_exists('../' . $old_pic_path)) { @unlink('../' . $old_pic_path); }
         }
+        $stmt->close();
         
         $file_extension = pathinfo($file['name'], PATHINFO_EXTENSION);
         $new_filename = "user_{$user_id}_" . time() . "." . $file_extension;
@@ -83,13 +87,18 @@ $header_logo_span = "Admin";
 
 if (in_array($role, ['SuperHospitalAdmin', 'SubHospitalAdmin'])) {
     $header_logo_text = $_SESSION['admin_hospital_name'] ?? 'Admin Panel';
+    $header_bg_color = "linear-gradient(135deg, #667eea 0%, #764ba2 100%)";
 } elseif ($role === 'Doctor') {
     $header_logo_text = "MediVerse";
     $header_logo_span = "Doctor";
 } elseif ($role === 'SystemAdmin') {
     $header_logo_text = "MediVerse";
     $header_logo_span = "System Admin";
-    $header_bg_color = "#c0392b";
+    $header_bg_color = "linear-gradient(135deg, #667eea 0%, #764ba2 100%)";
+} elseif ($role === 'LabAdmin') {
+    $header_logo_text = $_SESSION['admin_hospital_name'] ?? 'MediVerse';
+    $header_logo_span = "Lab Admin";
+    $header_bg_color = "linear-gradient(135deg, #3a7bd5 0%, #3a6073 100%)";
 }
 ?>
 <!DOCTYPE html>
@@ -104,12 +113,12 @@ if (in_array($role, ['SuperHospitalAdmin', 'SubHospitalAdmin'])) {
     </style>
 </head>
 <body>
-    <header class="admin-header" style="background-color: <?= $header_bg_color ?>;">
+    <header class="admin-header" style="background: <?= $header_bg_color ?>;">
         <div class="admin-header-container">
-            <div class="logo"><?= htmlspecialchars($header_logo_text) ?> <span><?= $header_logo_span ?></span></div>
+            <div class="logo"><?= htmlspecialchars($header_logo_text) ?> <?= $header_logo_span ?></div>
             <div class="header-actions admin-actions">
                 <div class="profile-dropdown">
-                    <div class="profile-icon" style="background-color: <?= $header_bg_color === 'var(--admin-secondary)' ? '#2980b9' : $header_bg_color ?>;">
+                    <div class="profile-icon" style="background-color: <?= $header_bg_color === 'var(--admin-secondary)' ? '#2980b9' : $header_bg_color ?>;" onclick="toggleProfileDropdown(this)">
                         <?php if (!empty($user_info['profile_image']) && file_exists('../' . $user_info['profile_image'])): ?>
                             <img src="../<?= htmlspecialchars($user_info['profile_image']) ?>" alt="Profile">
                         <?php else: ?>
@@ -122,9 +131,16 @@ if (in_array($role, ['SuperHospitalAdmin', 'SubHospitalAdmin'])) {
                             if (in_array($role, ['SuperHospitalAdmin', 'SubHospitalAdmin'])) echo '<a href="dashboard.php">ড্যাশবোর্ড</a>';
                             elseif ($role === 'Doctor') echo '<a href="../doctor/dashboard.php">ড্যাশবোর্ড</a>';
                             elseif ($role === 'SystemAdmin') echo '<a href="../system_admin/dashboard.php">ড্যাশবোর্ড</a>';
+                            elseif ($role === 'LabAdmin') echo '<a href="../lab_admin/dashboard.php">ড্যাশবোর্ড</a>';
                         ?>
                         <a href="profile.php">সেটিংস</a><hr>
-                        <a href="logout.php">লগ-আউট</a>
+                        <?php if ($role === 'SystemAdmin'): ?>
+                            <a href="../system_admin/logout.php">লগ-আউট</a>
+                        <?php elseif ($role === 'LabAdmin'): ?>
+                            <a href="../lab_admin/logout.php">লগ-আউট</a>
+                        <?php else: ?>
+                            <a href="logout.php">লগ-আউট</a>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -136,6 +152,7 @@ if (in_array($role, ['SuperHospitalAdmin', 'SubHospitalAdmin'])) {
             if (in_array($role, ['SuperHospitalAdmin', 'SubHospitalAdmin'])) include_once('includes/sidebar.php');
             elseif ($role === 'Doctor') include_once('../doctor/includes/sidebar.php');
             elseif ($role === 'SystemAdmin') include_once('../system_admin/includes/sidebar.php');
+            elseif ($role === 'LabAdmin') include_once('../lab_admin/includes/sidebar.php');
         ?>
         <section class="admin-content">
             <h1>প্রোফাইল সেটিংস</h1>

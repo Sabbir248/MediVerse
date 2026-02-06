@@ -28,17 +28,26 @@ if ($doctor_profile = $result->fetch_assoc()) {
 <html lang="bn">
 <head>
     <meta charset="UTF-8"><title>ডাক্তার ড্যাশবোর্ড</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="../admin/admin_style.css"> <!-- Reusing admin panel's CSS -->
+    <script src="../js/admin.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
     <header class="admin-header">
         <div class="admin-header-container">
+            
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            
             <div class="logo">MediVerse <span>Doctor</span></div>
             <div class="header-actions admin-actions">
                 <!-- Profile Dropdown for Doctor -->
                 <div class="profile-dropdown">
-                    <div class="profile-icon">
+                    <div class="profile-icon" onclick="toggleProfileDropdown(this)">
                         <?php if (!empty($_SESSION['admin_user_profile_image']) && file_exists('../' . $_SESSION['admin_user_profile_image'])): ?>
                             <img src="../<?= htmlspecialchars($_SESSION['admin_user_profile_image']) ?>" alt="Profile">
                         <?php else: ?>
@@ -60,3 +69,6 @@ if ($doctor_profile = $result->fetch_assoc()) {
         </div>
     </header>
     <div class="admin-body-container">
+        <?php include_once('includes/sidebar.php'); ?>
+        <div class="admin-main-content">
+            <div class="admin-content">

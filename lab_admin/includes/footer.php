@@ -1,5 +1,6 @@
-    </div> 
-    <script src="../js/admin.js"></script>
+    </div>
+    </main>
+    </div>
 
 </body>
 </html>

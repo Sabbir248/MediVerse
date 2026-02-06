@@ -8,32 +8,38 @@ if (!in_array($_SESSION['admin_user_role'], ['SuperHospitalAdmin', 'SubHospitalA
 
 $booking_id = (int)$_GET['id'];
 $role = $_SESSION['admin_user_role'];
-$admin_branch_id = $_SESSION['admin_branch_id'];
+$admin_branch_id = $_SESSION['admin_current_branch_id'] ?? ($_SESSION['admin_branch_id'] ?? 0);
 
 // Fetch all details for this specific booking
 $stmt = $conn->prepare(
-    "SELECT ab.*, hb.hospital_id, h.name as hospital_name, hb.branch_name, amb.vehicle_number, amb.driver_phone
-     FROM ambulance_bookings ab
+    "SELECT ab.*, hb.hospital_id, h.name as hospital_name, hb.branch_name, NULL as vehicle_number, NULL as driver_phone
+     FROM bookings ab
      JOIN hospital_branches hb ON ab.branch_id = hb.id
      JOIN hospitals h ON hb.hospital_id = h.id
-     LEFT JOIN ambulances amb ON ab.ambulance_id = amb.id
-     WHERE ab.id = ?
+     WHERE ab.id = ? AND ab.booking_type = 'ambulance'
 ");
 $stmt->bind_param("i", $booking_id);
 $stmt->execute();
 $result = $stmt->get_result();
 
 if ($result->num_rows === 0) {
+    $stmt->close();
     echo "<p class='admin-content'>Booking not found.</p>"; include_once('includes/footer.php'); exit();
 }
 $booking = $result->fetch_assoc();
+$stmt->close();
 
 // --- FINAL PERMISSION CHECK ---
 $is_allowed = false;
 if ($role === 'SubHospitalAdmin' && $booking['branch_id'] == $admin_branch_id) {
     $is_allowed = true;
 } elseif ($role === 'SuperHospitalAdmin') {
-    $super_admin_hospital_id = $conn->query("SELECT hospital_id FROM hospital_branches WHERE id = $admin_branch_id")->fetch_assoc()['hospital_id'];
+    $stmt = $conn->prepare("SELECT hospital_id FROM hospital_branches WHERE id = ?");
+    $stmt->bind_param("i", $admin_branch_id);
+    $stmt->execute();
+    $result_hosp = $stmt->get_result();
+    $super_admin_hospital_id = $result_hosp->fetch_assoc()['hospital_id'];
+    $stmt->close();
     if ($booking['hospital_id'] == $super_admin_hospital_id) {
         $is_allowed = true;
     }
@@ -120,7 +126,6 @@ if (!$is_allowed) {
 </div>
 
 <?php 
-$stmt->close();
 $conn->close();
 include_once('includes/footer.php'); 
 ?>

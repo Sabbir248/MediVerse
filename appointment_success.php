@@ -9,7 +9,7 @@ if (!isset($_SESSION['user_id']) || !isset($_GET['appointment_id'])) {
 $user_id = $_SESSION['user_id'];
 $appointment_id = (int)$_GET['appointment_id'];
 
-$sql = "SELECT a.appointment_date, a.serial_number, u.full_name AS doctor_name FROM appointments a JOIN doctor_schedules ds ON a.doctor_schedule_id = ds.id JOIN doctors d ON ds.doctor_id = d.id JOIN users u ON d.user_id = u.id WHERE a.id = ? AND a.patient_id = ?";
+$sql = "SELECT b.appointment_date, b.serial_number, u.full_name AS doctor_name FROM bookings b JOIN doctor_schedules ds ON b.doctor_schedule_id = ds.id JOIN doctors d ON ds.doctor_id = d.id JOIN users u ON d.user_id = u.id WHERE b.id = ? AND b.user_id = ? AND b.booking_type = 'doctor' AND b.deleted_at IS NULL";
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("ii", $appointment_id, $user_id);
 $stmt->execute();
