@@ -51,12 +51,20 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 header("Location: ../system_admin/dashboard.php");
                 exit();
             } else { // For SuperHospitalAdmin, SubHospitalAdmin, LabAdmin
-                if (empty($user['branch_id'])) {
+                // Allow SuperHospitalAdmin and SubHospitalAdmin to login even without a branch
+                if (empty($user['branch_id']) && !in_array($user['role'], ['SuperHospitalAdmin', 'SubHospitalAdmin'])) {
                     $error = "আপনাকে এখনও কোনো শাখার দায়িত্বে নিয়োগ দেওয়া হয়নি।";
                 } else {
                     $_SESSION['admin_branch_id'] = $user['branch_id'];
                     $_SESSION['admin_hospital_name'] = $user['hospital_name']; 
-                    $redirect_page = ($user['role'] === 'LabAdmin') ? '../lab_admin/index.php' : 'index.php';
+                    
+                    if ($user['role'] === 'LabAdmin') {
+                        $redirect_page = '../lab_admin/index.php';
+                    } else {
+                        // Redirect to dashboard.php instead of index.php (login page)
+                        $redirect_page = 'dashboard.php';
+                    }
+                    
                     header("Location: $redirect_page");
                     exit();
                 }
@@ -179,10 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 </div>
             </div>
             <button type="submit" class="btn auth-btn"><i class="fas fa-sign-in-alt"></i> লগ-ইন করুন</button>
-            <!-- <p class="auth-switch">
-                <a href="../doctor/login.php">ডাক্তার লগইন</a> |
-                <a href="../lab_technician/login.php">টেকনিশিয়ান লগইন</a>
-            </p> -->
+           
         </form>
     </div>
 </body>

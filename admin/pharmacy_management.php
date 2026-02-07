@@ -40,11 +40,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_pharmacy'])) {
     $create_branch_id = ($pharmacy_type === 'Hospital') ? (int)$_POST['branch_id'] : NULL;
     $license_number = trim($_POST['license_number']);
     $phone = trim($_POST['phone']);
-    $email = trim($_POST['email']);
     $address = trim($_POST['address']);
     
     $admin_name = trim($_POST['admin_name']);
     $admin_email = trim($_POST['admin_email']);
+    $email = $admin_email; // Use admin email as pharmacy email
     $admin_phone = trim($_POST['admin_phone']);
     
     $conn->begin_transaction();
@@ -154,7 +154,7 @@ if (!$hospital_id) {
     $branches = false;
 } else {
     $stmt = $conn->prepare("
-        SELECT hb.id, hb.branch_name
+        SELECT hb.id, hb.branch_name, hb.address
         FROM hospital_branches hb
         WHERE hb.hospital_id = ? 
         AND hb.status = 'Active'
@@ -279,10 +279,10 @@ include_once('includes/header.php');
                                     </div>
                                     <div class="form-group">
                                         <label>Hospital Branch *</label>
-                                        <select name="branch_id" id="branch_id" required class="form-control">
+                                        <select name="branch_id" id="branch_id" required class="form-control" onchange="updatePharmacyAddress(this)">
                                             <option value="">Select Branch</option>
                                             <?php if($branches): $branches->data_seek(0); while($b = $branches->fetch_assoc()): ?>
-                                                <option value="<?= $b['id'] ?>"><?= htmlspecialchars($b['branch_name']) ?></option>
+                                                <option value="<?= $b['id'] ?>" data-address="<?= htmlspecialchars($b['address']) ?>"><?= htmlspecialchars($b['branch_name']) ?></option>
                                             <?php endwhile; endif; ?>
                                         </select>
                                     </div>
@@ -298,13 +298,9 @@ include_once('includes/header.php');
                                         <label>Phone Number *</label>
                                         <input type="tel" name="phone" required placeholder="Business Phone" class="form-control">
                                     </div>
-                                    <div class="form-group">
-                                        <label>Email Address *</label>
-                                        <input type="email" name="email" required placeholder="business@example.com" class="form-control">
-                                    </div>
                                     <div class="form-group full-width">
                                         <label>Full Address *</label>
-                                        <input type="text" name="address" required placeholder="Enter full address" class="form-control">
+                                        <input type="text" name="address" id="pharmacy_address" required placeholder="Enter full address" class="form-control">
                                     </div>
                                 </div>
                             </div>
@@ -1717,6 +1713,15 @@ function toggleCreateForm() {
         section.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
         section.style.display = 'none';
+    }
+}
+
+function updatePharmacyAddress(select) {
+    const selectedOption = select.options[select.selectedIndex];
+    const address = selectedOption.getAttribute('data-address');
+    const addressInput = document.getElementById('pharmacy_address');
+    if (address && addressInput) {
+        addressInput.value = address;
     }
 }
 

@@ -1,5 +1,5 @@
 <?php
-include_once('includes/header.php');
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 include_once('../includes/db_config.php');
 include_once('../includes/ActivityLog.php');
 
@@ -12,14 +12,15 @@ if (!isset($_SESSION['admin_branch_id']) && !isset($_SESSION['admin_current_bran
 $branch_id = $_SESSION['admin_current_branch_id'] ?? ($_SESSION['admin_branch_id'] ?? 0);
 $admin_user_id = $_SESSION['admin_user_id'];
 
-$error = '';
-$success = '';
-
 // Blood groups
 $blood_groups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
-// Handle stock update
+// Handle POST requests (PRG Pattern)
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $error = '';
+    $success = '';
+
+    // Handle stock update
     if (isset($_POST['update_stock'])) {
         $blood_group = $_POST['blood_group'];
         $units = (int)$_POST['units'];
@@ -52,7 +53,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             
             if ($stmt->execute()) {
                 $success = "Blood stock updated successfully! $blood_group: $new_units units";
-                
                 // Log activity
                 if (class_exists('ActivityLog')) {
                     $activityLog = new ActivityLog($conn, $admin_user_id);
@@ -66,11 +66,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             } else {
                 $error = "Failed to update stock.";
             }
-            $stmt->close();
+            if(isset($stmt)) $stmt->close();
         }
     }
     
-    if (isset($_POST['record_donation'])) {
+    // Handle donation recording
+    elseif (isset($_POST['record_donation'])) {
         $donor_user_id = (int)$_POST['donor_user_id'];
         $blood_group = $_POST['blood_group'];
         $units = (int)$_POST['units'];
@@ -119,14 +120,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
     
     // Handle hotline update
-    if (isset($_POST['update_hotline'])) {
+    elseif (isset($_POST['update_hotline'])) {
         $hotline = trim($_POST['hotline']);
         $stmt = $conn->prepare("UPDATE hospital_branches SET hotline = ? WHERE id = ?");
         $stmt->bind_param("si", $hotline, $branch_id);
         if ($stmt->execute()) {
             $success = "Emergency hotline updated successfully!";
-            $branch_info['hotline'] = $hotline; // Update local variable
-            
             // Log activity
             if (class_exists('ActivityLog')) {
                 $activityLog = new ActivityLog($conn, $admin_user_id);
@@ -137,8 +136,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
         $stmt->close();
     }
+
+    if ($success) $_SESSION['blood_bank_success'] = $success;
+    if ($error) $_SESSION['blood_bank_error'] = $error;
+    
+    header("Location: blood_bank.php");
+    exit();
 }
 
+// Fetch data for display
 // Fetch current stock
 $stock_data = [];
 $stock_stmt = $conn->prepare("SELECT blood_group, units_available, updated_at FROM blood_bank_stock WHERE branch_id = ?");
@@ -171,6 +177,8 @@ $branch_stmt->bind_param("i", $branch_id);
 $branch_stmt->execute();
 $branch_info = $branch_stmt->get_result()->fetch_assoc();
 $branch_stmt->close();
+
+include_once('includes/header.php');
 ?>
 
 <style>
@@ -717,6 +725,11 @@ $branch_stmt->close();
             </div>
             
             <!-- Alerts -->
+            <?php 
+            $success = $_SESSION['blood_bank_success'] ?? '';
+            $error = $_SESSION['blood_bank_error'] ?? '';
+            unset($_SESSION['blood_bank_success'], $_SESSION['blood_bank_error']);
+            ?>
             <?php if($success): ?><div class="alert alert-success"><i class="fas fa-check-circle"></i> <?= $success ?></div><?php endif; ?>
             <?php if($error): ?><div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> <?= $error ?></div><?php endif; ?>
             

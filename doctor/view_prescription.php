@@ -43,13 +43,13 @@ $stmt->close();
 
 // Access Control: Ensure user has permission to view this prescription
 if ($prescription) {
-    // If logged in as patient, ensure it's their prescription
-    if ($user_id && $prescription['patient_id'] != $user_id) {
+    // If logged in as patient (but not as a doctor), ensure it's their prescription
+    if ($user_id && !$doctor_id && $prescription['patient_id'] != $user_id) {
         $prescription = null; // Access denied
     }
     // If logged in as doctor, ensure it's their prescription (or they treated the patient)
     // For now, we allow doctors to view any prescription if they have the link (or refine as needed)
-    if ($doctor_id && $prescription['doctor_id'] != $doctor_id) {
+    if ($prescription && $doctor_id && $prescription['doctor_id'] != $doctor_id) {
          // Optional: Check if doctor has relationship with patient. For now, strict check:
          // $prescription = null; 
     }

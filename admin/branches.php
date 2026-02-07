@@ -31,6 +31,26 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_branch'])) {
     header("Location: branches.php?success=".urlencode($success)."&error=".urlencode($error)); exit();
 }
 
+// Handle Branch Update
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update_branch'])) {
+    $b_id = (int)$_POST['branch_id'];
+    $branch_name = $_POST['branch_name'];
+    $address = $_POST['address'];
+    $hotline = $_POST['hotline'];
+    $status = $_POST['status'];
+    
+    try {
+        $stmt = $conn->prepare("UPDATE hospital_branches SET branch_name = ?, address = ?, hotline = ?, status = ? WHERE id = ? AND hospital_id = ?");
+        $stmt->bind_param("ssssii", $branch_name, $address, $hotline, $status, $b_id, $hospital_id);
+        if ($stmt->execute()) {
+            $success = "শাখার তথ্য সফলভাবে আপডেট হয়েছে।";
+        } else {
+            $error = "আপডেট করতে ব্যর্থ হয়েছে।";
+        }
+    } catch (Exception $e) { $error = "ত্রুটি: " . $e->getMessage(); }
+    header("Location: branches.php?success=".urlencode($success)."&error=".urlencode($error)); exit();
+}
+
 $upazilas = $conn->query("SELECT u.id, u.name as upazila_name, d.name as district_name FROM upazilas u JOIN districts d ON u.district_id = d.id ORDER BY d.name, u.name ASC");
 $branches = $conn->query(
     "SELECT 
@@ -405,6 +425,56 @@ include_once('includes/header.php');
         grid-template-columns: 1fr;
     }
 }
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background-color: #fff;
+    margin: 5% auto;
+    padding: 30px;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+    position: relative;
+}
+
+.close-modal {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    font-size: 24px;
+    cursor: pointer;
+    color: #94a3b8;
+}
+
+.edit-btn {
+    padding: 6px 12px;
+    background: #f1f5f9;
+    color: #475569;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.edit-btn:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
 </style>
 
 <div class="admin-main-content">
@@ -523,16 +593,22 @@ include_once('includes/header.php');
                     <table class="branch-data-table">
                         <thead>
                             <tr>
-                                <th>শাখার নাম</th>
+                                <th>শাখার নাম / হটলাইন</th>
+                                <th>ঠিকানা</th>
                                 <th>স্ট্যাটাস</th>
                                 <th>অ্যাডমিন</th>
+                                <th>অ্যাকশন</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php while($br = $branches->fetch_assoc()): ?>
                             <tr>
                                 <td>
-                                    <span class="branch-name">🏢 <?= htmlspecialchars($br['branch_name'] ?? '') ?></span>
+                                    <div class="branch-name">🏢 <?= htmlspecialchars($br['branch_name'] ?? '') ?></div>
+                                    <div style="font-size: 12px; color: #64748b; margin-top: 4px;">📞 <?= htmlspecialchars($br['hotline'] ?? 'হটলাইন সেট করা নেই') ?></div>
+                                </td>
+                                <td>
+                                    <div style="font-size: 14px; color: #475569; max-width: 250px;"><?= htmlspecialchars($br['address'] ?? '') ?></div>
                                 </td>
                                 <td>
                                     <span class="status-badge <?= strtolower($br['status'] ?? '') ?>">
@@ -541,6 +617,11 @@ include_once('includes/header.php');
                                 </td>
                                 <td>
                                     <span class="admin-info">👤 <?= htmlspecialchars($br['admin_names'] ?? 'N/A') ?></span>
+                                </td>
+                                <td>
+                                    <button class="edit-btn" onclick='openEditModal(<?= json_encode($br) ?>)'>
+                                        ✏️ এডিট
+                                    </button>
                                 </td>
                             </tr>
                             <?php endwhile; ?>
@@ -558,5 +639,67 @@ include_once('includes/header.php');
 
     </section>
 </div>
+
+<!-- Edit Branch Modal -->
+<div id="editBranchModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeEditModal()">&times;</span>
+        <div class="card-header" style="border-bottom: 2px solid #f0f0f0; margin-bottom: 20px; padding-bottom: 10px;">
+            <h3 style="margin:0;">📝 শাখার তথ্য আপডেট করুন</h3>
+        </div>
+        <form action="branches.php" method="POST">
+            <input type="hidden" name="branch_id" id="edit_branch_id">
+            <div class="branch-form-grid" style="grid-template-columns: 1fr 1fr;">
+                <div class="branch-form-group">
+                    <label>শাখার নাম</label>
+                    <input type="text" name="branch_name" id="edit_branch_name" required>
+                </div>
+                <div class="branch-form-group">
+                    <label>হটলাইন</label>
+                    <input type="text" name="hotline" id="edit_hotline" placeholder="হটলাইন নম্বর">
+                </div>
+            </div>
+            <div class="branch-form-group" style="margin-top: 15px;">
+                <label>সম্পূর্ণ ঠিকানা</label>
+                <input type="text" name="address" id="edit_address" required>
+            </div>
+            <div class="branch-form-group" style="margin-top: 15px;">
+                <label>স্ট্যাটাস</label>
+                <select name="status" id="edit_status" required>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                    <option value="Pending">Pending</option>
+                </select>
+            </div>
+            <div style="margin-top: 25px; display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" class="submit-btn" style="background: #94a3b8;" onclick="closeEditModal()">বাতিল</button>
+                <button type="submit" name="update_branch" class="submit-btn">সেভ করুন</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openEditModal(branch) {
+    document.getElementById('edit_branch_id').value = branch.id;
+    document.getElementById('edit_branch_name').value = branch.branch_name;
+    document.getElementById('edit_hotline').value = branch.hotline;
+    document.getElementById('edit_address').value = branch.address;
+    document.getElementById('edit_status').value = branch.status;
+    document.getElementById('editBranchModal').style.display = 'block';
+}
+
+function closeEditModal() {
+    document.getElementById('editBranchModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    let modal = document.getElementById('editBranchModal');
+    if (event.target == modal) {
+        closeEditModal();
+    }
+}
+</script>
 
 <?php include_once('includes/footer.php'); ?>

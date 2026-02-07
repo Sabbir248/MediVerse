@@ -27,7 +27,18 @@ $sql = "
          JOIN doctor_schedules ds ON doc.id = ds.doctor_id 
          WHERE ds.branch_id = hb.id AND doc.is_verified = 'Verified') AS doctor_count,
         (SELECT AVG(r.rating) FROM ratings r WHERE r.rateable_id = hb.id AND r.rateable_type = 'Branch') AS avg_rating,
-        (SELECT COUNT(*) FROM ratings r WHERE r.rateable_id = hb.id AND r.rateable_type = 'Branch') AS total_reviews
+        (SELECT COUNT(*) FROM ratings r WHERE r.rateable_id = hb.id AND r.rateable_type = 'Branch') AS total_reviews,
+        (SELECT COUNT(*) FROM branch_availability ba 
+         WHERE ba.branch_id = hb.id 
+         AND ba.day_of_week = DAYNAME(CURRENT_DATE) 
+         AND (ba.is_24_hours = 1 OR (ba.is_open = 1 AND CURRENT_TIME BETWEEN ba.opening_time AND ba.closing_time))
+        ) AS is_currently_open,
+        (SELECT CONCAT(opening_time, '-', closing_time) FROM branch_availability ba 
+         WHERE ba.branch_id = hb.id AND ba.day_of_week = DAYNAME(CURRENT_DATE) AND ba.is_open = 1 LIMIT 1
+        ) AS todays_hours,
+        (SELECT is_24_hours FROM branch_availability ba 
+         WHERE ba.branch_id = hb.id AND ba.day_of_week = DAYNAME(CURRENT_DATE) LIMIT 1
+        ) AS is_24_hours
     FROM hospitals h
     JOIN hospital_branches hb ON h.id = hb.hospital_id
     LEFT JOIN upazilas u ON hb.upazila_id = u.id
@@ -443,6 +454,44 @@ if (!$branches_result) {
         background: linear-gradient(135deg, #0d6efd, #6ea8fe);
         color: white;
     }
+
+    .live-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .live-status-badge.open {
+        background: #ecfdf5;
+        color: #10b981;
+    }
+    
+    .live-status-badge.closed {
+        background: #fef2f2;
+        color: #ef4444;
+    }
+    
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+    
+    .live-status-badge.open .status-dot {
+        animation: pulse-dot 2s infinite;
+    }
+    
+    @keyframes pulse-dot {
+        0% { transform: scale(0.95); opacity: 1; }
+        50% { transform: scale(1.2); opacity: 0.7; }
+        100% { transform: scale(0.95); opacity: 1; }
+    }
     
     .hospital-header-row {
         display: flex;
@@ -719,6 +768,16 @@ if (!$branches_result) {
                                 <span class="hospital-type-badge <?= strtolower($branch['hospital_type']) ?>">
                                     <?= $branch['hospital_type'] === 'Government' ? 'Government' : 'Private' ?>
                                 </span>
+                                <?php if ($branch['is_currently_open']): ?>
+                                    <div class="live-status-badge open">
+                                        <span class="status-dot"></span>
+                                        Open Now
+                                    </div>
+                                <?php else: ?>
+                                    <div class="live-status-badge closed">
+                                        Closed
+                                    </div>
+                                <?php endif; ?>
                                 <h3 class="hospital-name"><?= htmlspecialchars($branch['hospital_name']) ?></h3>
                                 <p class="hospital-branch"><?= htmlspecialchars($branch['branch_name']) ?></p>
                             </div>

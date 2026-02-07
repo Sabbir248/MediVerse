@@ -3,13 +3,14 @@ include_once('../includes/db_config.php');
 include_once('../includes/ActivityLog.php');
 include_once('includes/header.php');
 
-if (!isset($_SESSION['admin_user_id']) || !isset($_SESSION['branch_id'])) {
+if (!isset($_SESSION['admin_user_id'])) {
     header("Location: index.php?error=auth");
     exit();
 }
 
-$branch_id = $_SESSION['branch_id'];
+$branch_id = $_SESSION['admin_current_branch_id'] ?? ($_SESSION['admin_branch_id'] ?? 0);
 $admin_user_id = $_SESSION['admin_user_id'];
+
 
 $error = '';
 $success = '';

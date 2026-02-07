@@ -292,7 +292,7 @@ while ($app = $appointments_result->fetch_assoc()) {
                                         $prescription_id = $stmt_prescription_id->get_result()->fetch_assoc()['id'];
                                         $stmt_prescription_id->close();
                                         ?>
-                                        <a href="../view_prescription.php?id=<?= $prescription_id ?>" target="_blank" class="btn-card btn-view">
+                                        <a href="view_prescription.php?id=<?= $prescription_id ?>" target="_blank" class="btn-card btn-view">
                                             <i class="fas fa-file-medical"></i> প্রেসক্রিপশন দেখুন
                                         </a>
                                     <?php else: ?>

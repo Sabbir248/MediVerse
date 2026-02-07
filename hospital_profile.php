@@ -71,7 +71,46 @@ $reviews_result = $stmt_reviews->get_result();
 // Statistics
 $total_doctors = $doctors_result->num_rows;
 $total_reviews_count = $reviews_result->num_rows;
+
+// --- SQL to fetch branch availability ---
+$sql_availability = "SELECT day_of_week, is_open, opening_time, closing_time, is_24_hours FROM branch_availability WHERE branch_id = ? ORDER BY FIELD(day_of_week, 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday')";
+$stmt_av = $conn->prepare($sql_availability);
+$stmt_av->bind_param("i", $branch_id);
+$stmt_av->execute();
+$availability_result = $stmt_av->get_result();
+$availability = [];
+while ($row = $availability_result->fetch_assoc()) {
+    $availability[$row['day_of_week']] = $row;
+}
+
+// Logic to check if open now
+$is_open_now = false;
+$current_day = date('l');
+$current_time = date('H:i:s');
+
+if (isset($availability[$current_day])) {
+    $today_av = $availability[$current_day];
+    if ($today_av['is_24_hours']) {
+        $is_open_now = true;
+    } elseif ($today_av['is_open']) {
+        if ($current_time >= $today_av['opening_time'] && $current_time <= $today_av['closing_time']) {
+            $is_open_now = true;
+        }
+    }
+}
+
+// --- SQL to fetch branch services ---
+$sql_services = "SELECT hs.service_name, hs.service_name_bn, hs.icon, bs.is_24x7, bs.notes 
+                 FROM branch_services bs 
+                 JOIN hospital_services hs ON bs.service_id = hs.id 
+                 WHERE bs.branch_id = ?";
+$stmt_services = $conn->prepare($sql_services);
+$stmt_services->bind_param("i", $branch_id);
+$stmt_services->execute();
+$services_result = $stmt_services->get_result();
+$branch_services = $services_result->fetch_all(MYSQLI_ASSOC);
 ?>
+
 
 <style>
 /* Hospital Profile Styles */
@@ -98,6 +137,126 @@ $total_reviews_count = $reviews_result->num_rows;
     left: 0;
     right: 0;
     height: 8px;
+    background: linear-gradient(90deg, #10b981, #3b82f6);
+}
+
+.status-badge-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.status-badge-live.open {
+    background: #ecfdf5;
+    color: #10b981;
+    border: 1px solid #10b981;
+}
+
+.status-badge-live.closed {
+    background: #fef2f2;
+    color: #ef4444;
+    border: 1px solid #ef4444;
+}
+
+.pulse-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse-live 2s infinite;
+}
+
+@keyframes pulse-live {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.schedule-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    margin-top: 30px;
+}
+
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.service-item {
+    background: #fff;
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s ease;
+}
+
+.service-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    border-color: #10b981;
+}
+
+.service-icon {
+    font-size: 20px;
+    color: #10b981;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f0fdf4;
+    border-radius: 10px;
+}
+
+.service-info h4 {
+    margin: 0;
+    font-size: 15px;
+    color: #334155;
+    font-weight: 600;
+}
+
+.service-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #3b82f6;
+    color: #fff;
+    margin-left: 5px;
+    vertical-align: middle;
+}
+
+.schedule-grid {
+    display: grid;
+    gap: 12px;
+}
+
+.schedule-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.schedule-row:last-child { border-bottom: none; }
+
+.schedule-day { font-weight: 600; color: #475569; }
+.schedule-time { color: #64748b; }
+.schedule-row.today { background: #f8fafc; border-radius: 8px; padding: 10px; margin: 0 -10px; }
+.schedule-row.today .schedule-day { color: #3b82f6; }
+
     background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
 }
 
@@ -527,12 +686,23 @@ $total_reviews_count = $reviews_result->num_rows;
     <div class="container">
         <!-- Hospital Header -->
         <div class="hospital-header-card">
+            <?php if ($is_open_now): ?>
+                <div class="status-badge-live open">
+                    <span class="pulse-dot"></span>
+                    সবকিছু খোলা আছে
+                </div>
+            <?php else: ?>
+                <div class="status-badge-live closed">
+                    বন্ধ আছে
+                </div>
+            <?php endif; ?>
+
             <span class="hospital-type-badge <?= strtolower($hospital['hospital_type']) ?>">
                 <?= $hospital['hospital_type'] === 'Government' ? '🏥 সরকারি' : '🏥 বেসরকারি' ?>
             </span>
             <h1 class="hospital-title"><?= htmlspecialchars($hospital['name']) ?></h1>
             <p class="hospital-address">📍 <?= htmlspecialchars($hospital['address'] ?? 'N/A') ?></p>
-            <div class="hospital-meta">
+            <div class="hospital-meta" style="margin-bottom: 30px;">
                 <div class="hospital-meta-item rating">
                     ⭐ <?= $hospital['avg_rating'] ? number_format($hospital['avg_rating'], 1) : 'N/A' ?> (<?= $total_reviews_count ?> রিভিউ)
                 </div>
@@ -543,6 +713,59 @@ $total_reviews_count = $reviews_result->num_rows;
                     👨‍⚕️ <?= $total_doctors ?> জন ডাক্তার
                 </div>
             </div>
+
+            <!-- Operating Hours -->
+            <div class="schedule-card">
+                <h3 style="margin: 0 0 15px 0; font-size: 18px; color: #2c3e50;">🕒 সেবার সময়সূচী</h3>
+                <div class="schedule-grid">
+                    <?php 
+                    $days = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+                    $bn_days = ['শনিবার', 'রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার'];
+                    foreach ($days as $index => $day): 
+                        $day_av = $availability[$day] ?? null;
+                        $is_today = ($day === date('l'));
+                    ?>
+                        <div class="schedule-row <?= $is_today ? 'today' : '' ?>">
+                            <span class="schedule-day"><?= $bn_days[$index] ?></span>
+                            <span class="schedule-time">
+                                <?php 
+                                if (!$day_av) echo 'বন্ধ';
+                                elseif ($day_av['is_24_hours']) echo '২৪ ঘণ্টা খোলা';
+                                elseif (!$day_av['is_open']) echo 'বন্ধ';
+                                else echo date("g:i A", strtotime($day_av['opening_time'])) . ' - ' . date("g:i A", strtotime($day_av['closing_time']));
+                                ?>
+                            </span>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
+            <!-- Services List -->
+            <?php if (!empty($branch_services)): ?>
+            <div class="services-card" style="margin-top: 30px; background: #fff; border-radius: 20px; padding: 30px; box-shadow: 0 5px 25px rgba(0,0,0,0.05);">
+                <h3 style="margin: 0 0 20px 0; font-size: 20px; color: #2c3e50; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px;">🛠️ আমাদের সেবাসমূহ</h3>
+                <div class="services-grid">
+                    <?php foreach ($branch_services as $service): ?>
+                        <div class="service-item">
+                            <div class="service-icon">
+                                <i class="fas <?= htmlspecialchars($service['icon'] ?? 'fa-check-circle') ?>"></i>
+                            </div>
+                            <div class="service-info">
+                                <h4>
+                                    <?= htmlspecialchars($service['service_name_bn'] ?? $service['service_name']) ?>
+                                    <?php if ($service['is_24x7']): ?>
+                                        <span class="service-badge">২৪/৭</span>
+                                    <?php endif; ?>
+                                </h4>
+                                <?php if ($service['notes']): ?>
+                                    <small style="color: #64748b; font-size: 11px;"><?= htmlspecialchars($service['notes']) ?></small>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <?php endif; ?>
         </div>
 
         <!-- Specializations -->

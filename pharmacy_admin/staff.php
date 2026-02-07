@@ -42,18 +42,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_staff'])) {
         }
         
         // Create user account
-        $role = 'PharmacyStaff';
+        $role = ($_POST['role'] === 'Admin') ? 'PharmacyAdmin' : 'PharmacyStaff';
         $stmt = $conn->prepare("INSERT INTO users (full_name, email, phone, password_hash, role) VALUES (?, ?, ?, ?, ?)");
         $stmt->bind_param("sssss", $full_name, $email, $phone, $hashed_password, $role);
         $stmt->execute();
         $new_user_id = $conn->insert_id;
         $stmt->close();
         
-        // Link to pharmacy staff
-        $stmt = $conn->prepare("INSERT INTO pharmacy_staff (pharmacy_id, user_id, created_by) VALUES (?, ?, ?)");
-        $stmt->bind_param("iii", $pharmacy_id, $new_user_id, $user_id);
-        $stmt->execute();
-        $stmt->close();
+        if ($role === 'PharmacyAdmin') {
+            // Link to pharmacy admins
+            $stmt = $conn->prepare("INSERT INTO pharmacy_admins (pharmacy_id, user_id) VALUES (?, ?)");
+            $stmt->bind_param("ii", $pharmacy_id, $new_user_id);
+            $stmt->execute();
+            $stmt->close();
+        } else {
+            // Link to pharmacy staff
+            $stmt = $conn->prepare("INSERT INTO pharmacy_staff (pharmacy_id, user_id, created_by) VALUES (?, ?, ?)");
+            $stmt->bind_param("iii", $pharmacy_id, $new_user_id, $user_id);
+            $stmt->execute();
+            $stmt->close();
+        }
         
         $conn->commit();
         
@@ -85,14 +93,19 @@ if (isset($_GET['action']) && isset($_GET['staff_id'])) {
     }
 }
 
-// Fetch staff members
+// Fetch staff members and admins
 $staff_list = $conn->query("
-    SELECT ps.*, u.full_name, u.email, u.phone, creator.full_name as created_by_name
+    SELECT 'Admin' as role, pa.id, pa.pharmacy_id, pa.user_id, NULL as created_by, pa.assigned_at as created_at, 'Active' as status, u.full_name, u.email, u.phone, NULL as created_by_name
+    FROM pharmacy_admins pa
+    JOIN users u ON pa.user_id = u.id
+    WHERE pa.pharmacy_id = $pharmacy_id
+    UNION ALL
+    SELECT 'Staff' as role, ps.id, ps.pharmacy_id, ps.user_id, ps.created_by, ps.created_at, ps.status, u.full_name, u.email, u.phone, creator.full_name as created_by_name
     FROM pharmacy_staff ps
     JOIN users u ON ps.user_id = u.id
     LEFT JOIN users creator ON ps.created_by = creator.id
     WHERE ps.pharmacy_id = $pharmacy_id
-    ORDER BY ps.created_at DESC
+    ORDER BY created_at DESC
 ");
 
 include_once('includes/header.php');
@@ -437,6 +450,7 @@ include_once('includes/header.php');
                             <th>📱 Phone</th>
                             <th>👨‍💼 Created By</th>
                             <th>📅 Created Date</th>
+                            <th>👨‍💼 Role</th>
                             <th>✅ Status</th>
                             <th>⚙️ Actions</th>
                         </tr>
@@ -451,19 +465,28 @@ include_once('includes/header.php');
                                 <td><?= htmlspecialchars($staff['created_by_name']) ?></td>
                                 <td><?= date('d M Y', strtotime($staff['created_at'])) ?></td>
                                 <td>
+                                    <span class="status-badge" style="background: <?= $staff['role'] === 'Admin' ? '#e1f5fe' : '#f3e5f5' ?>; color: <?= $staff['role'] === 'Admin' ? '#0288d1' : '#7b1fa2' ?>;">
+                                        <?= $staff['role'] ?>
+                                    </span>
+                                </td>
+                                <td>
                                     <span class="status-badge status-<?= strtolower($staff['status']) ?>">
                                         <?= $staff['status'] ?>
                                     </span>
                                 </td>
                                 <td>
-                                    <?php if($staff['status'] === 'Active'): ?>
-                                        <a href="?action=deactivate&staff_id=<?= $staff['id'] ?>" class="btn-action btn-deactivate" onclick="return confirm('Deactivate this staff member?')">
-                                            ⏸️ Deactivate
-                                        </a>
+                                    <?php if($staff['role'] === 'Staff'): ?>
+                                        <?php if($staff['status'] === 'Active'): ?>
+                                            <a href="?action=deactivate&staff_id=<?= $staff['id'] ?>" class="btn-action btn-deactivate" onclick="return confirm('Deactivate this staff member?')">
+                                                ⏸️ Deactivate
+                                            </a>
+                                        <?php else: ?>
+                                            <a href="?action=activate&staff_id=<?= $staff['id'] ?>" class="btn-action btn-activate">
+                                                ✅ Activate
+                                            </a>
+                                        <?php endif; ?>
                                     <?php else: ?>
-                                        <a href="?action=activate&staff_id=<?= $staff['id'] ?>" class="btn-action btn-activate">
-                                            ✅ Activate
-                                        </a>
+                                        <span class="text-muted">Admin Account</span>
                                     <?php endif; ?>
                                 </td>
                             </tr>
@@ -496,6 +519,14 @@ include_once('includes/header.php');
                 <div class="form-group">
                     <label>Full Name *</label>
                     <input type="text" name="full_name" required placeholder="Enter staff full name">
+                </div>
+
+                <div class="form-group">
+                    <label>Account Role *</label>
+                    <select name="role" required class="form-control" style="width: 100%; padding: 14px 16px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 15px;">
+                        <option value="Staff">Pharmacy Staff</option>
+                        <option value="Admin">Pharmacy Admin</option>
+                    </select>
                 </div>
 
                 <div class="form-group">

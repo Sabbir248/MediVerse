@@ -114,6 +114,13 @@
                         শাখা ম্যানেজমেন্ট
                     </a>
                 </li>
+                <li class="<?= basename($_SERVER['PHP_SELF']) == 'services.php' ? 'active' : '' ?>">
+                    <a href="services.php">
+                        <span class="nav-icon">⚙️</span>
+                        পরিষেবা ও সময়সূচী
+                    </a>
+                </li>
+
                 <li class="<?= basename($_SERVER['PHP_SELF']) == 'manage_admins.php' ? 'active' : '' ?>">
                     <a href="manage_admins.php">
                         <span class="nav-icon">👥</span>

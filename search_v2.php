@@ -161,7 +161,12 @@ $districts = $conn->query("SELECT id, name FROM districts ORDER BY name")->fetch
                 <?php
                 $sql = "
                     SELECT h.id, h.name, hb.id as branch_id, hb.branch_name, hb.address, hb.hotline,
-                           d.name as district_name
+                           d.name as district_name,
+                           (SELECT COUNT(*) FROM branch_availability ba 
+                            WHERE ba.branch_id = hb.id 
+                            AND ba.day_of_week = DAYNAME(CURRENT_DATE) 
+                            AND (ba.is_24_hours = 1 OR (ba.is_open = 1 AND CURRENT_TIME BETWEEN ba.opening_time AND ba.closing_time))
+                           ) AS is_currently_open
                     FROM hospitals h
                     JOIN hospital_branches hb ON h.id = hb.hospital_id
                     LEFT JOIN upazilas up ON hb.upazila_id = up.id
@@ -209,7 +214,14 @@ $districts = $conn->query("SELECT id, name FROM districts ORDER BY name")->fetch
                                         <i class="fas fa-hospital"></i>
                                     </div>
                                     <div style="flex: 1;">
-                                        <strong style="color: #333; display: block; margin-bottom: 3px;"><?= htmlspecialchars($hosp['name']) ?></strong>
+                                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                            <strong style="color: #333; display: block; margin-bottom: 3px;"><?= htmlspecialchars($hosp['name']) ?></strong>
+                                            <?php if ($hosp['is_currently_open']): ?>
+                                                <span style="font-size: 10px; padding: 2px 6px; background: #e8f5e9; color: #2e7d32; border-radius: 4px; font-weight: bold;">Open</span>
+                                            <?php else: ?>
+                                                <span style="font-size: 10px; padding: 2px 6px; background: #ffebee; color: #c62828; border-radius: 4px; font-weight: bold;">Closed</span>
+                                            <?php endif; ?>
+                                        </div>
                                         <small style="color: #666;"><?= htmlspecialchars($hosp['branch_name']) ?></small>
                                         <div style="margin-top: 5px; font-size: 12px; color: #888;">
                                             📍 <?= htmlspecialchars($hosp['district_name'] ?? '') ?>
