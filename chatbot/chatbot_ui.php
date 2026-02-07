@@ -1,13 +1,13 @@
 <!-- Chatbot Icon -->
 <div id="chatbot-icon">
-    <img src="chatbot/img/MeddiBuddy.jpg" alt="Chatbot">
+    <img src="chatbot/img/medibuddy_icon.svg" alt="Chatbot">
 </div>
 
 <!-- Chatbot Window -->
 <div id="chatbot-window" class="hidden">
     <div class="chatbot-header">
         <div class="chatbot-avatar">
-            <img src="chatbot/img/MeddiBuddy.jpg" alt="Avatar">
+            <img src="chatbot/img/medibuddy_icon.svg" alt="Avatar">
         </div>
         <div class="chatbot-title">
             <h3>MediBuddy</h3>

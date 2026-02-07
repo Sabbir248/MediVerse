@@ -184,23 +184,30 @@ $hospitals = $hospitals_stmt->get_result();
     .card-header { padding: 25px 30px; background: #f8f9fa; border-bottom: 1px solid #eee; }
     .card-body { padding: 30px; }
     
-    .filter-bar { background: #f8f9fa; border-radius: 12px; padding: 25px; margin-bottom: 30px; }
-    .filter-form { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; }
-    .filter-group { flex: 1; min-width: 180px; }
+    .filter-bar { background: #f8f9fa; border-radius: 12px; padding: 25px; margin-bottom: 30px; border: 1px solid #eee; }
+    .filter-form { 
+        display: grid; 
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+        gap: 20px; 
+        align-items: end; 
+    }
+    .filter-group { position: relative; }
     .filter-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #555; }
     .filter-group input, .filter-group select {
-        width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 14px; transition: border-color 0.3s;
+        width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 14px; transition: all 0.3s;
+        box-sizing: border-box;
     }
-    .filter-group input:focus, .filter-group select:focus { outline: none; border-color: #11998e; }
+    .filter-group input:focus, .filter-group select:focus { outline: none; border-color: #11998e; box-shadow: 0 0 0 3px rgba(17, 153, 142, 0.1); }
     .filter-btn {
-        padding: 12px 28px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        width: 100%;
+        padding: 12px 20px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
         color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer;
-        transition: transform 0.3s, box-shadow 0.3s; min-width: 120px;
-        height: 45px; display: inline-flex; align-items: center; justify-content: center;
+        transition: transform 0.3s, box-shadow 0.3s;
+        height: 48px; display: inline-flex; align-items: center; justify-content: center;
     }
     .filter-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(17, 153, 142, 0.3); }
     .filter-btn i { margin-right: 8px; }
-    .filter-btn-group { flex: 0 0 auto; min-width: auto; display: flex; align-items: flex-end; }
+    .filter-btn-group { display: flex; flex-direction: column; }
 
     .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .appointment-table { width: 100%; border-collapse: collapse; min-width: 800px; }

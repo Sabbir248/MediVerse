@@ -34,7 +34,9 @@ include_once(dirname(dirname(__DIR__)) . '/includes/helpers.php');
                 <span></span>
             </button>
             
-            <div class="logo" style="color: white;">MediVerse System Admin</div>
+            <a href="dashboard.php" class="logo">
+                <img src="../logo.svg" alt="MediVerse Logo">
+            </a>
             <div class="header-actions admin-actions" style="color: white;">
                 <!-- Profile Dropdown for System Admin -->
                 <div class="profile-dropdown">

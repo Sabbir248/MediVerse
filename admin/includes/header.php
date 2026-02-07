@@ -29,10 +29,9 @@ include_once('../includes/db_config.php');
                 <span></span>
             </button>
             
-            <div class="logo">
-                <?= htmlspecialchars($_SESSION['admin_hospital_name'] ?? 'Admin Panel') ?>
-                Admin
-            </div>
+            <a href="dashboard.php" class="logo">
+                <img src="../logo.svg" alt="MediVerse Logo">
+            </a>
             
             <?php if ($_SESSION['admin_user_role'] === 'SuperHospitalAdmin'): ?>
             <?php

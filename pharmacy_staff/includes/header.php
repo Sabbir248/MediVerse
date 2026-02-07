@@ -39,11 +39,11 @@ $user_full_name = $user_data['full_name'];
                 <button class="menu-toggle" onclick="toggleSidebar()">
                     <i class="fas fa-bars"></i>
                 </button>
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <a href="dashboard.php" style="text-decoration:none; display:flex; align-items:center; gap:10px;">
-                        <i class="fas fa-store" style="color:var(--pharmacy-primary);"></i>
-                        <span style="color: var(--pharmacy-text);"><?= htmlspecialchars($pharmacy_name) ?></span>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <a href="dashboard.php" style="display: flex; align-items: center;">
+                        <img src="../logo.svg" alt="MediVerse Logo" style="height: 35px;">
                     </a>
+                    <span style="font-size: 16px; font-weight: bold; color: var(--pharmacy-text);" class="d-none d-sm-inline"><?= htmlspecialchars($pharmacy_name) ?></span>
                 </div>
             </div>
             <div class="header-actions">

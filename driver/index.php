@@ -30,14 +30,14 @@ $success = $error = '';
 // Handle status toggle
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
+    $redirect = true;
     
     if ($action === 'toggle_online') {
         $new_status = $driver['is_online'] ? 0 : 1;
         $stmt = $conn->prepare("UPDATE ambulance_drivers SET is_online = ?, updated_at = NOW() WHERE id = ?");
         $stmt->bind_param("ii", $new_status, $driver['id']);
         if ($stmt->execute()) {
-            $driver['is_online'] = $new_status;
-            $success = $new_status ? "আপনি এখন অনলাইনে আছেন!" : "আপনি এখন অফলাইনে আছেন";
+            $_SESSION['success'] = $new_status ? "আপনি এখন অনলাইনে আছেন!" : "আপনি এখন অফলাইনে আছেন";
         }
     } elseif ($action === 'accept_ride') {
         $ride_id = (int)$_POST['ride_id'];
@@ -48,9 +48,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ");
         $stmt->bind_param("ii", $driver['id'], $ride_id);
         if ($stmt->execute() && $stmt->affected_rows > 0) {
-            $success = "রাইড গ্রহণ করা হয়েছে!";
+            $_SESSION['success'] = "রাইড গ্রহণ করা হয়েছে!";
         } else {
-            $error = "রাইড গ্রহণ করতে ব্যর্থ!";
+            $_SESSION['error'] = "রাইড গ্রহণ করতে ব্যর্থ!";
         }
     } elseif ($action === 'update_ride_status') {
         $ride_id = (int)$_POST['ride_id'];
@@ -101,11 +101,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 
                 $conn->commit();
-                $success = "স্ট্যাটাস আপডেট হয়েছে!";
+                $_SESSION['success'] = "স্ট্যাটাস আপডেট হয়েছে!";
                 
             } catch (Exception $e) {
                 $conn->rollback();
-                $error = "স্ট্যাটাস আপডেট করতে ব্যর্থ!";
+                $_SESSION['error'] = "স্ট্যাটাস আপডেট করতে ব্যর্থ!";
             }
         }
     } elseif ($action === 'update_availability') {
@@ -113,10 +113,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $conn->prepare("UPDATE ambulance_drivers SET is_available = ?, updated_at = NOW() WHERE id = ?");
         $stmt->bind_param("ii", $is_available, $driver['id']);
         if ($stmt->execute()) {
-            $driver['is_available'] = $is_available;
+            $_SESSION['success'] = "উপলব্ধতা আপডেট করা হয়েছে!";
         }
+    } else {
+        $redirect = false;
+    }
+
+    if ($redirect) {
+        header("Location: index.php");
+        exit();
     }
 }
+
+// Get messages from session
+$success = $_SESSION['success'] ?? '';
+$error = $_SESSION['error'] ?? '';
+unset($_SESSION['success'], $_SESSION['error']);
 
 // Get pending ride requests (nearby - within 5km)
 $pending_rides = [];

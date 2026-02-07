@@ -162,7 +162,7 @@ $hospital_name = $_SESSION['admin_hospital_name'] ?? 'হাসপাতাল';
     <!-- Overlay for mobile sidebar -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-    <header class="admin-header" style="padding: 0 20px; height: 70px; display: flex; align-items: center; position: sticky; top: 0; z-index: 1001; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+    <header class="admin-header" style="background: linear-gradient(135deg, #000428 0%, #004e92 100%); padding: 0 20px; height: 70px; display: flex; align-items: center; position: sticky; top: 0; z-index: 1001; box-shadow: 0 4px 20px rgba(0,0,0,0.3); border-bottom: 2px solid rgba(255, 255, 255, 0.1); color: white;">
         <div class="admin-header-container" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
             
             <div style="display: flex; align-items: center;">
@@ -172,9 +172,10 @@ $hospital_name = $_SESSION['admin_hospital_name'] ?? 'হাসপাতাল';
                     <span></span>
                 </button>
                 
-                <div class="logo" style="color: white; font-weight: bold; font-size: 18px; margin-left: 10px;">
-                    <i class="fas fa-flask"></i> <span class="d-none d-sm-inline"><?= htmlspecialchars($hospital_name) ?> - ল্যাব অ্যাডমিন</span>
-                </div>
+                <a href="index.php" class="logo">
+                    <img src="../logo.svg" alt="MediVerse Logo">
+                </a>
+                <span class="d-none d-sm-inline" style="color: white; font-weight: bold; margin-left: 10px; font-size: 14px; opacity: 0.8;"><?= htmlspecialchars($hospital_name) ?> - ল্যাব অ্যাডমিন</span>
             </div>
 
             <div class="header-actions admin-actions" style="color: white;">
@@ -189,7 +190,7 @@ $hospital_name = $_SESSION['admin_hospital_name'] ?? 'হাসপাতাল';
                         <a href="index.php" style="display: block; padding: 8px 10px; text-decoration: none; color: #333; border-radius: 4px;">ড্যাশবোর্ড</a>
                         <a href="../admin/profile.php" style="display: block; padding: 8px 10px; text-decoration: none; color: #333; border-radius: 4px;">সেটিংস</a>
                         <div style="border-top: 1px solid #eee; margin: 5px 0;"></div>
-                        <a href="../logout.php" style="display: block; padding: 8px 10px; text-decoration: none; color: #d9534f; border-radius: 4px;">লগ-আউট</a>
+                        <a href="logout.php" style="display: block; padding: 8px 10px; text-decoration: none; color: #d9534f; border-radius: 4px;">লগ-আউট</a>
                     </div>
                 </div>
             </div>

@@ -99,13 +99,21 @@ body {
     height: 70px;
 }
 
-.admin-header .logo {
-    font-size: 24px;
-    font-weight: 700;
+/* --- Modern MediVerse Logo (Admin) --- */
+.logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none !important;
+    transition: transform 0.3s ease;
 }
 
-.admin-header .logo span {
-    color: var(--admin-primary);
+.logo:hover {
+    transform: translateY(-2px);
+}
+
+.logo img {
+    height: 35px;
+    display: block;
 }
 
 .admin-user {
@@ -521,7 +529,8 @@ body {
    Admin Data Form & Table Styles
    =================================== */
 
-.form-container, .table-container {
+.form-container,
+.table-container {
     background: var(--admin-white);
     padding: 30px;
     border-radius: 8px;
@@ -529,7 +538,8 @@ body {
     margin-top: 30px;
 }
 
-.form-container h3, .table-container h3 {
+.form-container h3,
+.table-container h3 {
     margin: 0 0 20px 0;
     color: var(--admin-secondary);
 }
@@ -541,7 +551,8 @@ body {
     margin-bottom: 20px;
 }
 
-.data-form input, .data-form select {
+.data-form input,
+.data-form select {
     width: 100%;
     box-sizing: border-box;
     padding: 12px;
@@ -559,7 +570,8 @@ body {
     border-collapse: collapse;
 }
 
-.data-table th, .data-table td {
+.data-table th,
+.data-table td {
     padding: 15px;
     text-align: left;
     border-bottom: 1px solid var(--admin-light);
@@ -588,7 +600,10 @@ body {
         display: none;
     }
 
-    .data-table, .data-table tbody, .data-table tr, .data-table td {
+    .data-table,
+    .data-table tbody,
+    .data-table tr,
+    .data-table td {
         display: block;
         width: 100%;
     }
@@ -607,7 +622,7 @@ body {
         border-bottom: 1px solid #f0f0f0;
         position: relative;
     }
-    
+
     .data-table td:last-child {
         border-bottom: none;
     }
@@ -922,7 +937,8 @@ body {
     margin-top: 4px;
 }
 
-.status-verified, .status-not-verified {
+.status-verified,
+.status-not-verified {
     display: block;
     margin-bottom: 8px;
     font-weight: bold;
@@ -1211,7 +1227,8 @@ body {
         /* Hide admin name to save space */
     }
 
-    .form-container, .table-container {
+    .form-container,
+    .table-container {
         padding: 20px;
     }
 
@@ -1225,7 +1242,10 @@ body {
         display: none;
     }
 
-    .data-table, .data-table tbody, .data-table tr, .data-table td {
+    .data-table,
+    .data-table tbody,
+    .data-table tr,
+    .data-table td {
         display: block;
         width: 100%;
     }
@@ -1702,7 +1722,8 @@ body {
     transform: translateY(0);
 }
 
-.dropdown-content a, .dropdown-content span {
+.dropdown-content a,
+.dropdown-content span {
     color: #333;
     padding: 12px 20px;
     text-decoration: none;
@@ -1770,7 +1791,8 @@ body {
     transition: all 0.2s;
 }
 
-.admin-sidebar nav li.active a, .admin-sidebar nav a:hover {
+.admin-sidebar nav li.active a,
+.admin-sidebar nav a:hover {
     background-color: #f8f9fa;
     border-left-color: var(--admin-primary);
     color: var(--admin-primary);
@@ -1809,7 +1831,8 @@ body {
     margin: 20px 0;
 }
 
-.form-container, .table-container {
+.form-container,
+.table-container {
     background: var(--admin-white);
     padding: 30px;
     border-radius: 8px;
@@ -1817,7 +1840,8 @@ body {
     margin-top: 30px;
 }
 
-.form-container h3, .table-container h3 {
+.form-container h3,
+.table-container h3 {
     margin: 0 0 20px 0;
     color: var(--admin-secondary);
 }
@@ -1839,7 +1863,9 @@ body {
     margin-bottom: 8px;
 }
 
-.data-form input, .data-form select, .data-form textarea {
+.data-form input,
+.data-form select,
+.data-form textarea {
     width: 100%;
     box-sizing: border-box;
     padding: 12px;
@@ -1888,7 +1914,8 @@ body {
     border-collapse: collapse;
 }
 
-.data-table th, .data-table td {
+.data-table th,
+.data-table td {
     padding: 15px;
     text-align: left;
     border-bottom: 1px solid var(--admin-light);
@@ -1902,7 +1929,8 @@ body {
     background-color: #f8fafc;
 }
 
-.day-selector-container, .day-selector {
+.day-selector-container,
+.day-selector {
     /* Styles from previous steps */
 }
 
@@ -1959,7 +1987,10 @@ body {
         display: none;
     }
 
-    .data-table, .data-table tbody, .data-table tr, .data-table td {
+    .data-table,
+    .data-table tbody,
+    .data-table tr,
+    .data-table td {
         display: block;
         width: 100%;
     }
@@ -2394,6 +2425,7 @@ body {
     background-color: #7f8c8d;
     color: white;
 }
+
 /* ========================================================
    Page Header with Action Button Style
    ======================================================== */
@@ -2776,11 +2808,25 @@ body {
     flex-shrink: 0;
 }
 
-.activity-avatar.patient { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-.activity-avatar.doctor { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
-.activity-avatar.technician { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
-.activity-avatar.admin { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
-.activity-avatar.lab-technician { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+.activity-avatar.patient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.activity-avatar.doctor {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.activity-avatar.technician {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.activity-avatar.admin {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.activity-avatar.lab-technician {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
 
 .activity-info {
     flex-grow: 1;
@@ -2866,14 +2912,37 @@ body {
    System Admin Specific Colors
    ======================================================== */
 
-.stat-icon.patients { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-.stat-icon.doctors { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
-.stat-icon.hospitals { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
-.stat-icon.appointments { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
-.stat-icon.pending-doctors { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
-.stat-icon.pending-techs { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
-.stat-icon.pending-branches { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); }
-.stat-icon.total-users { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+.stat-icon.patients {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.stat-icon.doctors {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.stat-icon.hospitals {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.stat-icon.appointments {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.stat-icon.pending-doctors {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+.stat-icon.pending-techs {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+}
+
+.stat-icon.pending-branches {
+    background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+}
+
+.stat-icon.total-users {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
 
 /* ========================================================
     Mobile Menu Toggle Styles
@@ -2917,7 +2986,7 @@ body {
     .mobile-menu-toggle {
         display: flex;
     }
-    
+
     .admin-sidebar {
         position: fixed;
         left: -280px;
@@ -2928,75 +2997,77 @@ body {
         transition: left 0.3s ease;
         box-shadow: 5px 0 15px rgba(0, 0, 0, 0.1);
     }
-    
+
     .admin-sidebar.mobile-open {
         left: 0;
     }
-    
+
     .admin-sidebar nav ul {
         display: flex;
         flex-direction: column;
         overflow-y: auto;
     }
-    
+
     .admin-sidebar nav li {
         width: 100%;
     }
-    
+
     .admin-sidebar nav a {
         padding: 15px 20px;
         border-left: none;
         border-bottom: 1px solid #f0f0f0;
     }
-    
-    .admin-sidebar nav li.active a, .admin-sidebar nav a:hover {
+
+    .admin-sidebar nav li.active a,
+    .admin-sidebar nav a:hover {
         border-left-color: transparent;
         background-color: #f8f9fa;
         color: var(--admin-primary);
     }
-    
+
     .admin-main-content {
         width: 100%;
     }
-    
+
     .admin-content {
         padding: 20px 15px;
     }
-    
-    .form-container, .table-container {
+
+    .form-container,
+    .table-container {
         padding: 20px 15px;
     }
-    
+
     .stats-grid {
         grid-template-columns: 1fr;
         gap: 15px;
     }
-    
+
     .stat-card {
         padding: 20px;
     }
-    
+
     .stat-card p {
         font-size: 28px;
     }
-    
+
     .data-table {
         display: block;
         overflow-x: auto;
     }
-    
+
     .form-grid {
         grid-template-columns: 1fr;
     }
-    
+
     .filter-form {
         grid-template-columns: 1fr;
     }
-    
+
     .button-container {
         margin-top: 20px;
     }
-    
+
     .btn-primary-action {
         width: 100%;
         padding: 12px 20px;
@@ -3007,15 +3078,15 @@ body {
     .admin-header .logo {
         font-size: 18px;
     }
-    
+
     .admin-content h1 {
         font-size: 24px;
     }
-    
+
     .data-form .form-row {
         grid-template-columns: 1fr;
     }
-    
+
     .modal-content {
         width: 95%;
         margin: 20% auto;
@@ -3039,6 +3110,7 @@ body {
         opacity: 0;
         transform: translateY(-30px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -3233,6 +3305,7 @@ body {
         opacity: 0;
         transform: translateY(-10px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -3415,8 +3488,15 @@ body {
 }
 
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .ambulance-preview-card h4 {
@@ -3439,7 +3519,7 @@ body {
     .confirm-modal .modal-actions {
         flex-direction: column;
     }
-    
+
     .confirm-modal .modal-actions .btn {
         width: 100%;
         text-align: center;
@@ -3508,8 +3588,15 @@ body {
 }
 
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .confirm-modal .ambulance-preview-card h4 {
@@ -3580,7 +3667,7 @@ body {
     .confirm-modal .modal-actions {
         flex-direction: column;
     }
-    
+
     .confirm-modal .modal-actions .btn {
         width: 100%;
         text-align: center;

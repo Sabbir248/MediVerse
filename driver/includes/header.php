@@ -102,35 +102,25 @@ $unread_count = $unread_count_stmt->get_result()->fetch_assoc()['count'];
         .logo {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 15px;
             text-decoration: none;
             color: white;
         }
-        .logo-icon {
-            width: 48px;
-            height: 48px;
-            background: white;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #d32f2f;
-            font-size: 22px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        .logo img {
+            height: 40px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
         }
         .logo-text {
             display: flex;
             flex-direction: column;
-        }
-        .logo-text .brand {
-            font-size: 22px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
+            border-left: 1px solid rgba(255,255,255,0.3);
+            padding-left: 15px;
         }
         .logo-text .tagline {
             font-size: 11px;
-            opacity: 0.8;
-            letter-spacing: 2px;
+            font-weight: 600;
+            opacity: 0.9;
+            letter-spacing: 1.5px;
             text-transform: uppercase;
         }
         
@@ -463,7 +453,7 @@ $unread_count = $unread_count_stmt->get_result()->fetch_assoc()['count'];
             .header-top { display: none; }
             .header-main { padding: 12px 15px; }
             .logo-icon { width: 42px; height: 42px; font-size: 18px; }
-            .logo-text .brand { font-size: 18px; }
+            /* .logo-text .brand { font-size: 18px; } */
             .logo-text .tagline { display: none; }
             .page-title { display: none; }
             .profile-btn .name { display: none; }
@@ -483,11 +473,8 @@ $unread_count = $unread_count_stmt->get_result()->fetch_assoc()['count'];
             <div class="header-content">
                 <div class="header-left">
                     <a href="index.php" class="logo">
-                        <div class="logo-icon">
-                            <i class="fas fa-ambulance"></i>
-                        </div>
+                        <img src="../logo.svg" alt="MediVerse">
                         <div class="logo-text">
-                            <span class="brand">MediVerse</span>
                             <span class="tagline">Driver Panel</span>
                         </div>
                     </a>

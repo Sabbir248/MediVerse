@@ -11,6 +11,6 @@ $_SESSION = array();
 session_destroy();
 
 // Redirect to the main login page.
-header("Location: ../login.php");
+header("Location: ../admin/index.php");
 exit();
 ?>

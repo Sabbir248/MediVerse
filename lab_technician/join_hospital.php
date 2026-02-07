@@ -16,13 +16,23 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['apply_to_join'])) {
     $branch_id = (int)$_POST['branch_id'];
     try {
-        // Check if an active or pending request already exists for this technician at this branch
-        $check_stmt = $conn->prepare("SELECT id FROM branch_technician_assoc WHERE branch_id = ? AND technician_id = ? AND status IN ('Active', 'Pending')");
-        $check_stmt->bind_param("ii", $branch_id, $technician_id);
-        $check_stmt->execute();
-        $check_q = $check_stmt->get_result();
-        if ($check_q->num_rows > 0) {
-            throw new Exception("আপনি ইতিমধ্যে এই শাখায় একটি সক্রিয় বা পেন্ডিং আবেদন করেছেন।");
+        // Global check: Is this technician already active or pending in ANY hospital branch?
+        $global_check_stmt = $conn->prepare("SELECT ba.status, hb.branch_name, h.name as hospital_name 
+                                            FROM branch_technician_assoc ba
+                                            JOIN hospital_branches hb ON ba.branch_id = hb.id
+                                            JOIN hospitals h ON hb.hospital_id = h.id
+                                            WHERE ba.technician_id = ? AND ba.status IN ('Active', 'Pending')
+                                            LIMIT 1");
+        $global_check_stmt->bind_param("i", $technician_id);
+        $global_check_stmt->execute();
+        $global_q = $global_check_stmt->get_result();
+        
+        if ($global_row = $global_q->fetch_assoc()) {
+            if ($global_row['status'] === 'Active') {
+                throw new Exception("আপনি ইতিমধ্যে " . htmlspecialchars($global_row['hospital_name'] . " (" . $global_row['branch_name'] . ")") . " এর সাথে যুক্ত আছেন।");
+            } else {
+                throw new Exception("আপনার একটি আবেদন ইতিমধ্যে " . htmlspecialchars($global_row['hospital_name'] . " (" . $global_row['branch_name'] . ")") . " এ পেন্ডিং অবস্থায় আছে।");
+            }
         }
         
         // Joining date will be set upon approval. We use CURDATE() as a placeholder.

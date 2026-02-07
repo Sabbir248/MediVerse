@@ -67,28 +67,28 @@ include_once('includes/header.php');
                 <?php if($orders && $orders->num_rows > 0): ?>
                     <?php while($order = $orders->fetch_assoc()): ?>
                     <tr>
-                        <td>
+                        <td data-label="Order #">
                             <span class="order-number">#<?= $order['id'] ?></span>
                             <div class="order-time"><?= date('d M, h:i A', strtotime($order['created_at'])) ?></div>
                         </td>
-                        <td>
+                        <td data-label="Customer">
                             <span class="customer-name"><?= htmlspecialchars($order['customer_name']) ?></span>
                             <div class="customer-phone"><?= htmlspecialchars($order['contact_number'] ?: $order['customer_phone']) ?></div>
                         </td>
-                        <td>
+                        <td data-label="Address">
                             <div class="delivery-address"><?= htmlspecialchars($order['delivery_address']) ?></div>
                         </td>
-                        <td>
+                        <td data-label="Items">
                             <?php 
                                 $items = json_decode($order['items_json'], true);
                                 $itemCount = count($items ?? []);
                             ?>
                             <span class="items-count">📦 <?= $itemCount ?> Items</span>
                         </td>
-                        <td>
+                        <td data-label="Amount">
                             <span class="total-amount">৳<?= number_format($order['total_amount'], 2) ?></span>
                         </td>
-                        <td>
+                        <td data-label="Status">
                             <span class="badge badge-<?= 
                                 $order['status'] === 'Pending' ? 'warning' : 
                                 ($order['status'] === 'Delivered' ? 'success' : 
@@ -97,7 +97,7 @@ include_once('includes/header.php');
                                 <?= $order['status'] ?>
                             </span>
                         </td>
-                        <td>
+                        <td data-label="Action">
                             <form method="POST" style="display:inline;">
                                 <input type="hidden" name="order_id" value="<?= $order['id'] ?>">
                                 <input type="hidden" name="update_status" value="1">
@@ -139,7 +139,7 @@ include_once('includes/header.php');
 .page-header-section {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     margin-bottom: 35px;
     flex-wrap: wrap;
     gap: 20px;
@@ -220,6 +220,14 @@ include_once('includes/header.php');
     display: inline-block;
 }
 
+.status-badge { /* Added for consistency if used elsewhere */
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
 .badge-success {
     background: linear-gradient(135deg, #d4edda, #c3e6cb);
     color: #155724;
@@ -252,6 +260,7 @@ include_once('includes/header.php');
     cursor: pointer;
     transition: all 0.3s;
     min-width: 140px;
+    box-sizing: border-box;
 }
 
 .form-control:focus {
@@ -287,7 +296,7 @@ include_once('includes/header.php');
 .delivery-address {
     color: #7f8c8d;
     font-size: 13px;
-    max-width: 200px;
+    max-width: 400px;
     line-height: 1.5;
 }
 
@@ -334,33 +343,80 @@ include_once('includes/header.php');
     font-size: 16px;
 }
 
-/* Responsive */
-@media (max-width: 1200px) {
-    .data-table {
-        display: block;
-        overflow-x: auto;
-    }
-}
-
+/* Responsive Styles */
 @media (max-width: 992px) {
     .page-header-section {
         flex-direction: column;
+        align-items: flex-start;
     }
 }
 
 @media (max-width: 768px) {
     .page-content {
-        padding: 20px 15px;
+        padding: 15px 10px;
     }
 
     .page-header-info h1 {
-        font-size: 26px;
+        font-size: 24px;
+    }
+
+    /* Table to Card Layout */
+    .data-table thead {
+        display: none;
+    }
+
+    .data-table, .data-table tbody, .data-table tr, .data-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .data-table tbody tr {
+        margin-bottom: 20px;
+        background: #fff;
+        border: 1px solid #f0f2f5;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        overflow: hidden;
+    }
+
+    .data-table td {
+        display: block;
+        text-align: left;
+        padding: 12px 15px;
+        position: relative;
+        border-bottom: 1px solid #f8f9fa;
+        word-break: break-word;
+    }
+
+    .data-table td::before {
+        content: attr(data-label);
+        display: block;
+        font-weight: 700;
+        color: #94a3b8;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 4px;
+    }
+
+    .data-table td:last-child {
+        border-bottom: none;
+        background: #f8fafc;
+        text-align: center;
+        padding: 15px;
+    }
+
+    .data-table td:last-child::before {
+        display: none;
+    }
+
+    .delivery-address {
+        max-width: 100%;
     }
 
     .form-control {
-        min-width: 120px;
-        padding: 8px 10px;
-        font-size: 12px;
+        width: 100%;
+        min-width: unset;
     }
 }
 </style>

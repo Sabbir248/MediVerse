@@ -209,7 +209,7 @@ if ($tech_profile = $result->fetch_assoc()) {
     <!-- Overlay for mobile sidebar -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-    <header class="admin-header" style="height: 70px; padding: 0 20px; display: flex; align-items: center; position: sticky; top: 0; z-index: 1001; box-shadow: 0 2px 10px rgba(0,0,0,0.1); background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+    <header class="admin-header" style="height: 70px; padding: 0 20px; display: flex; align-items: center; position: sticky; top: 0; z-index: 1001; box-shadow: 0 4px 20px rgba(0,0,0,0.3); background: linear-gradient(135deg, #004d40 0%, #00796b 100%); border-bottom: 2px solid rgba(255, 255, 255, 0.1); color: white;">
         <div class="admin-header-container" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
             
             <div style="display: flex; align-items: center;">
@@ -219,9 +219,10 @@ if ($tech_profile = $result->fetch_assoc()) {
                     <span></span>
                 </button>
                 
-                <div class="logo" style="color: white; font-weight: bold; font-size: 18px; margin-left: 10px;">
-                    MediVerse <span style="font-size: 0.8em; opacity: 0.8;">Technician</span>
-                </div>
+                <a href="dashboard.php" class="logo">
+                    <img src="../logo.svg" alt="MediVerse Logo">
+                </a>
+                <span style="font-size: 14px; opacity: 0.8; margin-left: 10px; font-weight: bold;" class="d-none d-sm-inline">Technician Panel</span>
             </div>
             <div class="header-actions admin-actions" style="color: white;">
                 <div class="profile-dropdown" style="position: relative;">

@@ -114,7 +114,18 @@ include_once('includes/header.php');
 <style>
 /* Staff Page Specific Styles */
 .staff-page {
-    padding: 0;
+    padding: 35px;
+}
+
+/* Page Header Responsive */
+.staff-page .page-header {
+    margin-bottom: 30px;
+}
+
+.staff-page .page-header h1 {
+    font-size: 32px;
+    color: #2c3e50;
+    margin: 0 0 5px 0;
 }
 
 /* Credentials Box */
@@ -380,7 +391,71 @@ include_once('includes/header.php');
     border: 1px solid #f5c6cb;
 }
 
-/* Responsive */
+@media (max-width: 992px) {
+    .staff-page {
+        padding: 15px 10px;
+    }
+
+    .staff-page .page-header {
+        margin-bottom: 20px;
+        padding: 0 5px;
+    }
+
+    .staff-page .page-header h1 {
+        font-size: 24px;
+    }
+
+    /* Table to Card Layout */
+    .simple-table thead {
+        display: none;
+    }
+
+    .simple-table, .simple-table tbody, .simple-table tr, .simple-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .simple-table tbody tr {
+        margin-bottom: 20px;
+        background: #fff;
+        border: 1px solid #f0f2f5;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        overflow: hidden;
+    }
+
+    .simple-table td {
+        display: block;
+        text-align: left;
+        padding: 12px 15px;
+        position: relative;
+        border-bottom: 1px solid #f8f9fa;
+        word-break: break-word;
+    }
+
+    .simple-table td::before {
+        content: attr(data-label);
+        display: block;
+        font-weight: 700;
+        color: #94a3b8;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 4px;
+    }
+
+    .simple-table td:last-child {
+        border-bottom: none;
+        background: #f8fafc;
+        text-align: center;
+        padding: 15px;
+    }
+
+    .simple-table td:last-child::before {
+        display: none;
+    }
+}
+
 @media (max-width: 576px) {
     .modal-content {
         margin: 15px;
@@ -395,6 +470,10 @@ include_once('includes/header.php');
     .btn-cancel {
         width: 100%;
         justify-content: center;
+    }
+
+    .credentials-box {
+        padding: 20px;
     }
 }
 </style>
@@ -459,22 +538,22 @@ include_once('includes/header.php');
                         <?php if($staff_list && $staff_list->num_rows > 0): ?>
                             <?php while($staff = $staff_list->fetch_assoc()): ?>
                             <tr>
-                                <td><strong><?= htmlspecialchars($staff['full_name']) ?></strong></td>
-                                <td><?= htmlspecialchars($staff['email']) ?></td>
-                                <td><?= htmlspecialchars($staff['phone']) ?></td>
-                                <td><?= htmlspecialchars($staff['created_by_name']) ?></td>
-                                <td><?= date('d M Y', strtotime($staff['created_at'])) ?></td>
-                                <td>
+                                <td data-label="Staff Name"><strong><?= htmlspecialchars($staff['full_name']) ?></strong></td>
+                                <td data-label="Email"><?= htmlspecialchars($staff['email']) ?></td>
+                                <td data-label="Phone"><?= htmlspecialchars($staff['phone']) ?></td>
+                                <td data-label="Created By"><?= htmlspecialchars($staff['created_by_name']) ?></td>
+                                <td data-label="Created Date"><?= date('d M Y', strtotime($staff['created_at'])) ?></td>
+                                <td data-label="Role">
                                     <span class="status-badge" style="background: <?= $staff['role'] === 'Admin' ? '#e1f5fe' : '#f3e5f5' ?>; color: <?= $staff['role'] === 'Admin' ? '#0288d1' : '#7b1fa2' ?>;">
                                         <?= $staff['role'] ?>
                                     </span>
                                 </td>
-                                <td>
+                                <td data-label="Status">
                                     <span class="status-badge status-<?= strtolower($staff['status']) ?>">
                                         <?= $staff['status'] ?>
                                     </span>
                                 </td>
-                                <td>
+                                <td data-label="Actions">
                                     <?php if($staff['role'] === 'Staff'): ?>
                                         <?php if($staff['status'] === 'Active'): ?>
                                             <a href="?action=deactivate&staff_id=<?= $staff['id'] ?>" class="btn-action btn-deactivate" onclick="return confirm('Deactivate this staff member?')">

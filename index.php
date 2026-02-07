@@ -121,7 +121,7 @@ $stats_stmt->close();
                     <p>ব্লাড ব্যাংক</p>
                 </a>
                 <div class="speciality-item" id="open-chatbot-from-service">
-                    <img src="image/MeddiBuddy.jpg" alt="Symptom Checker">
+                    <img src="image/medibuddy_icon.svg" alt="Symptom Checker">
                     <p>লক্ষণ পরীক্ষক</p>
                 </div>
             </div>
