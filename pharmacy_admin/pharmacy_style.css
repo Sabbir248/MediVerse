@@ -11,8 +11,8 @@
     --pharmacy-danger: #ff7675;
     --pharmacy-info: #74b9ff;
     --white: #ffffff;
-    --shadow-sm: 0 2px 10px rgba(0,0,0,0.05);
-    --shadow-md: 0 5px 20px rgba(0,0,0,0.1);
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 5px 20px rgba(0, 0, 0, 0.1);
     --radius: 12px;
 }
 
@@ -71,7 +71,8 @@ body {
 /* Sidebar */
 .pharmacy-sidebar {
     width: 260px;
-    background: var(--white); /* Light sidebar for cleaner look */
+    background: var(--white);
+    /* Light sidebar for cleaner look */
     padding: 20px 15px;
     border-right: 1px solid #eee;
     transition: transform 0.3s ease-in-out;
@@ -103,19 +104,35 @@ body {
     box-shadow: 0 4px 15px rgba(78, 84, 200, 0.3);
 }
 
-.nav-item i { width: 20px; text-align: center; }
+.nav-item i {
+    width: 20px;
+    text-align: center;
+}
 
 /* Content Area */
 .pharmacy-content {
     flex: 1;
     padding: 30px;
-    width: 100%; /* Ensure content takes full width */
+    width: 100%;
+    /* Ensure content takes full width */
 }
 
 /* Page Header */
-.page-header { margin-bottom: 35px; }
-.page-header h1 { font-size: 28px; color: var(--pharmacy-text); margin: 0 0 5px 0; }
-.page-header p { color: #b2bec3; font-size: 14px; margin: 0; }
+.page-header {
+    margin-bottom: 35px;
+}
+
+.page-header h1 {
+    font-size: 28px;
+    color: var(--pharmacy-text);
+    margin: 0 0 5px 0;
+}
+
+.page-header p {
+    color: #b2bec3;
+    font-size: 14px;
+    margin: 0;
+}
 
 /* Stats Grid */
 .stats-grid {
@@ -154,13 +171,36 @@ body {
     flex-shrink: 0;
 }
 
-.stat-primary .stat-icon { background: linear-gradient(135deg, var(--pharmacy-primary), var(--pharmacy-secondary)); }
-.stat-success .stat-icon { background: linear-gradient(135deg, #00b894, #00cec9); }
-.stat-warning .stat-icon { background: linear-gradient(135deg, #fdcb6e, #ffeaa7); }
-.stat-info .stat-icon { background: linear-gradient(135deg, #74b9ff, #0984e3); }
+.stat-primary .stat-icon {
+    background: linear-gradient(135deg, var(--pharmacy-primary), var(--pharmacy-secondary));
+}
 
-.stat-info h3 { font-size: 24px; margin: 0 0 5px 0; color: var(--pharmacy-text); }
-.stat-info p { margin: 0; color: #b2bec3; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-success .stat-icon {
+    background: linear-gradient(135deg, #00b894, #00cec9);
+}
+
+.stat-warning .stat-icon {
+    background: linear-gradient(135deg, #fdcb6e, #ffeaa7);
+}
+
+.stat-info .stat-icon {
+    background: linear-gradient(135deg, #74b9ff, #0984e3);
+}
+
+.stat-info h3 {
+    font-size: 24px;
+    margin: 0 0 5px 0;
+    color: var(--pharmacy-text);
+}
+
+.stat-info p {
+    margin: 0;
+    color: #b2bec3;
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
 
 /* Dashboard Grid */
 .dashboard-grid {
@@ -187,28 +227,109 @@ body {
     background: var(--white);
 }
 
-.card-header h3 { font-size: 16px; margin: 0; display: flex; align-items: center; gap: 10px; color: var(--pharmacy-text); }
-.btn-link { color: var(--pharmacy-primary); text-decoration: none; font-size: 13px; font-weight: 600; }
+.card-header h3 {
+    font-size: 16px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--pharmacy-text);
+}
 
-.card-body { padding: 0; }
+.btn-link {
+    color: var(--pharmacy-primary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.card-body {
+    padding: 0;
+}
 
 /* Tables */
-.simple-table { width: 100%; border-collapse: collapse; }
-.simple-table th { text-align: left; padding: 15px 25px; color: #b2bec3; font-size: 12px; font-weight: 600; text-transform: uppercase; background: #fdfdfd; border-bottom: 1px solid #f1f2f6; }
-.simple-table td { padding: 15px 25px; border-bottom: 1px solid #f1f2f6; font-size: 14px; color: var(--pharmacy-text); vertical-align: middle; }
-.simple-table tr:last-child td { border-bottom: none; }
-.simple-table tr:hover { background-color: #fbfbfb; }
+.simple-table {
+    width: 100%;
+    border-collapse: collapse;
+}
 
-.badge { padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; display: inline-block; }
-.badge-danger { background: rgba(255, 118, 117, 0.1); color: #d63031; }
-.badge-warning { background: rgba(253, 203, 110, 0.1); color: #e17055; }
-.badge-info { background: rgba(116, 185, 255, 0.1); color: #0984e3; }
-.badge-success { background: rgba(0, 184, 148, 0.1); color: #00b894; }
+.simple-table th {
+    text-align: left;
+    padding: 15px 25px;
+    color: #b2bec3;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    background: #fdfdfd;
+    border-bottom: 1px solid #f1f2f6;
+}
+
+.simple-table td {
+    padding: 15px 25px;
+    border-bottom: 1px solid #f1f2f6;
+    font-size: 14px;
+    color: var(--pharmacy-text);
+    vertical-align: middle;
+}
+
+.simple-table tr:last-child td {
+    border-bottom: none;
+}
+
+.simple-table tr:hover {
+    background-color: #fbfbfb;
+}
+
+.badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-block;
+}
+
+.badge-danger {
+    background: rgba(255, 118, 117, 0.1);
+    color: #d63031;
+}
+
+.badge-warning {
+    background: rgba(253, 203, 110, 0.1);
+    color: #e17055;
+}
+
+.badge-info {
+    background: rgba(116, 185, 255, 0.1);
+    color: #0984e3;
+}
+
+.badge-success {
+    background: rgba(0, 184, 148, 0.1);
+    color: #00b894;
+}
 
 /* Quick Actions */
-.quick-actions { background: var(--white); border-radius: var(--radius); padding: 25px; box-shadow: var(--shadow-sm); border: 1px solid #f0f0f0; }
-.quick-actions h3 { font-size: 18px; margin: 0 0 20px 0; color: var(--pharmacy-text); }
-.action-buttons { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; }
+.quick-actions {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 25px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid #f0f0f0;
+}
+
+.quick-actions h3 {
+    font-size: 18px;
+    margin: 0 0 20px 0;
+    color: var(--pharmacy-text);
+}
+
+.action-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 15px;
+}
 
 .action-btn {
     display: flex;
@@ -232,8 +353,16 @@ body {
     transform: translateY(-3px);
 }
 
-.action-btn i { font-size: 28px; margin-bottom: 10px; opacity: 0.8; }
-.action-btn span { font-weight: 600; font-size: 14px; }
+.action-btn i {
+    font-size: 28px;
+    margin-bottom: 10px;
+    opacity: 0.8;
+}
+
+.action-btn span {
+    font-weight: 600;
+    font-size: 14px;
+}
 
 /* Responsive Design */
 @media (max-width: 991px) {
@@ -243,7 +372,7 @@ body {
         top: 70px;
         bottom: 0;
         z-index: 999;
-        box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
         height: calc(100vh - 70px);
         overflow-y: auto;
     }
@@ -253,24 +382,49 @@ body {
         transform: translateX(0);
     }
 
-    .menu-toggle { display: block; }
+    .menu-toggle {
+        display: block;
+    }
 
-    .dashboard-grid { grid-template-columns: 1fr; }
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 576px) {
-    .pharmacy-header { padding: 15px 20px; }
-    .pharmacy-content { padding: 20px; }
-    .page-header h1 { font-size: 24px; }
-    
-    .stats-grid { grid-template-columns: 1fr; }
-    
-    .card-header { padding: 15px 20px; }
-    .simple-table th, .simple-table td { padding: 12px 15px; }
-    
+    .pharmacy-header {
+        padding: 15px 20px;
+    }
+
+    .pharmacy-content {
+        padding: 20px;
+    }
+
+    .page-header h1 {
+        font-size: 24px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card-header {
+        padding: 15px 20px;
+    }
+
+    .simple-table th,
+    .simple-table td {
+        padding: 12px 15px;
+    }
+
     /* Make tables horizontal scroll on very small screens */
-    .card-body { overflow-x: auto; }
-    .action-buttons { grid-template-columns: 1fr 1fr; }
+    .card-body {
+        overflow-x: auto;
+    }
+
+    .action-buttons {
+        grid-template-columns: 1fr 1fr;
+    }
 }
 
 .page-header {
@@ -302,7 +456,7 @@ body {
     display: flex;
     align-items: center;
     gap: 20px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
     transition: transform 0.3s;
 }
 
@@ -321,11 +475,25 @@ body {
     color: white;
 }
 
-.stat-primary .stat-icon { background: linear-gradient(135deg, var(--pharmacy-primary), var(--pharmacy-secondary)); }
-.stat-success .stat-icon { background: linear-gradient(135deg, #27ae60, #2ecc71); }
-.stat-warning .stat-icon { background: linear-gradient(135deg, #f39c12, #f1c40f); }
-.stat-info .stat-icon { background: linear-gradient(135deg, #3498db, #5dade2); }
-.stat-danger .stat-icon { background: linear-gradient(135deg, #e74c3c, #ec7063); }
+.stat-primary .stat-icon {
+    background: linear-gradient(135deg, var(--pharmacy-primary), var(--pharmacy-secondary));
+}
+
+.stat-success .stat-icon {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+}
+
+.stat-warning .stat-icon {
+    background: linear-gradient(135deg, #f39c12, #f1c40f);
+}
+
+.stat-info .stat-icon {
+    background: linear-gradient(135deg, #3498db, #5dade2);
+}
+
+.stat-danger .stat-icon {
+    background: linear-gradient(135deg, #e74c3c, #ec7063);
+}
 
 .stat-info h3 {
     font-size: 28px;
@@ -349,7 +517,7 @@ body {
 .dashboard-card {
     background: white;
     border-radius: 15px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
     overflow: hidden;
 }
 
@@ -413,10 +581,25 @@ body {
     text-transform: uppercase;
 }
 
-.badge-danger { background: #fee; color: #e74c3c; }
-.badge-warning { background: #fef5e7; color: #f39c12; }
-.badge-info { background: #ebf5fb; color: #3498db; }
-.badge-success { background: #eafaf1; color: #27ae60; }
+.badge-danger {
+    background: #fee;
+    color: #e74c3c;
+}
+
+.badge-warning {
+    background: #fef5e7;
+    color: #f39c12;
+}
+
+.badge-info {
+    background: #ebf5fb;
+    color: #3498db;
+}
+
+.badge-success {
+    background: #eafaf1;
+    color: #27ae60;
+}
 
 .empty-message {
     text-align: center;
@@ -428,7 +611,7 @@ body {
     background: white;
     border-radius: 15px;
     padding: 25px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
 }
 
 .quick-actions h3 {
@@ -477,7 +660,7 @@ body {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: rgba(255,255,255,0.2);
+    background: rgba(255, 255, 255, 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -486,7 +669,7 @@ body {
 }
 
 .profile-icon:hover {
-    background: rgba(255,255,255,0.3);
+    background: rgba(255, 255, 255, 0.3);
 }
 
 .profile-icon-initial {
@@ -501,7 +684,7 @@ body {
     top: 50px;
     background: white;
     min-width: 200px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
     border-radius: 12px;
     z-index: 1000;
     overflow: hidden;
@@ -541,11 +724,11 @@ body {
     .pharmacy-sidebar {
         width: 200px;
     }
-    
+
     .dashboard-grid {
         grid-template-columns: 1fr;
     }
-    
+
     .stats-grid {
         grid-template-columns: 1fr;
     }
@@ -730,11 +913,13 @@ body {
     border-top: 1px solid #f1f2f6;
 }
 
+
+
+
 /* Form Styles */
 .form-group {
     margin-bottom: 20px;
 }
-
 .form-group label {
     display: block;
     font-size: 13px;
@@ -744,6 +929,7 @@ body {
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
+
 
 .form-group input,
 .form-group select,
@@ -758,6 +944,7 @@ body {
     box-sizing: border-box;
 }
 
+
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
@@ -765,6 +952,7 @@ body {
     border-color: var(--pharmacy-primary);
     box-shadow: 0 0 0 3px rgba(78, 84, 200, 0.1);
 }
+
 
 .form-row {
     display: grid;
@@ -810,17 +998,28 @@ body {
     gap: 5px;
 }
 
-.status-active, .status-success, .status-available {
+.status-active,
+.status-success,
+.status-available {
     background: rgba(0, 184, 148, 0.1);
     color: #00b894;
 }
-
-.status-warning, .status-low {
+.status-warning,
+.status-low {
     background: rgba(253, 203, 110, 0.1);
     color: #fdcb6e;
 }
 
-.status-danger, .status-expired, .status-out {
+
+
+
+
+
+
+
+.status-danger,
+.status-expired,
+.status-out {
     background: rgba(255, 118, 117, 0.1);
     color: #ff7675;
 }
@@ -830,91 +1029,13 @@ body {
     .form-row {
         grid-template-columns: 1fr;
     }
-    
+
     .modal-actions {
         flex-direction: column-reverse;
     }
-    
+
     .modal-actions .btn {
         width: 100%;
         justify-content: center;
     }
-}
- 
- / *   C r e d e n t i a l s   B o x   ( S t a f f   P a g e )   * /  
- . c r e d e n t i a l s - b o x   {  
-         b a c k g r o u n d :   l i n e a r - g r a d i e n t ( 1 3 5 d e g ,   # 2 7 a e 6 0   0 % ,   # 1 e 8 4 4 9   1 0 0 % ) ;  
-         c o l o r :   w h i t e ;  
-         p a d d i n g :   2 5 p x ;  
-         b o r d e r - r a d i u s :   1 6 p x ;  
-         m a r g i n - b o t t o m :   2 5 p x ;  
-         b o x - s h a d o w :   0   1 0 p x   3 0 p x   r g b a ( 3 9 ,   1 7 4 ,   9 6 ,   0 . 3 ) ;  
- }  
-  
- . c r e d e n t i a l s - b o x   h 3   {  
-         m a r g i n :   0   0   1 5 p x   0 ;  
-         f o n t - s i z e :   2 0 p x ;  
-         d i s p l a y :   f l e x ;  
-         a l i g n - i t e m s :   c e n t e r ;  
-         g a p :   1 0 p x ;  
-         c o l o r :   w h i t e ;   / *   E n s u r e   h e a d i n g   i s   r e a d a b l e   * /  
- }  
-  
- . c r e d e n t i a l s - b o x   p   {  
-         m a r g i n :   8 p x   0 ;  
-         f o n t - s i z e :   1 5 p x ;  
-         c o l o r :   r g b a ( 2 5 5 ,   2 5 5 ,   2 5 5 ,   0 . 9 ) ;  
- }  
-  
- . c r e d e n t i a l s - b o x   c o d e   {  
-         b a c k g r o u n d :   r g b a ( 2 5 5 ,   2 5 5 ,   2 5 5 ,   0 . 2 ) ;  
-         p a d d i n g :   4 p x   1 0 p x ;  
-         b o r d e r - r a d i u s :   6 p x ;  
-         f o n t - f a m i l y :   m o n o s p a c e ;  
-         f o n t - s i z e :   1 6 p x ;  
-         f o n t - w e i g h t :   7 0 0 ;  
- }  
-  
- . w a r n i n g - t e x t   {  
-         b a c k g r o u n d :   r g b a ( 2 5 5 ,   2 5 5 ,   2 5 5 ,   0 . 1 ) ;  
-         p a d d i n g :   1 0 p x   1 5 p x ;  
-         b o r d e r - r a d i u s :   8 p x ;  
-         m a r g i n :   1 5 p x   0   ! i m p o r t a n t ;  
-         f o n t - s i z e :   1 3 p x ;  
-         d i s p l a y :   b l o c k ;  
- }  
-  
- / *   I n f o   B o x   ( M o d a l   H e l p e r s )   * /  
- . i n f o - b o x   {  
-         b a c k g r o u n d :   l i n e a r - g r a d i e n t ( 1 3 5 d e g ,   # e 3 f 2 f d   0 % ,   # b b d e f b   1 0 0 % ) ;  
-         p a d d i n g :   1 5 p x   1 8 p x ;  
-         b o r d e r - r a d i u s :   1 2 p x ;  
-         d i s p l a y :   f l e x ;  
-         a l i g n - i t e m s :   f l e x - s t a r t ;  
-         g a p :   1 2 p x ;  
-         m a r g i n - b o t t o m :   2 0 p x ;  
- }  
-  
- . i n f o - b o x   i   {  
-         c o l o r :   # 1 5 6 5 c 0 ;  
-         f o n t - s i z e :   2 0 p x ;  
-         m a r g i n - t o p :   2 p x ;  
- }  
-  
- . i n f o - b o x   p   {  
-         m a r g i n :   0 ;  
-         f o n t - s i z e :   1 4 p x ;  
-         c o l o r :   # 1 5 6 5 c 0 ;  
-         l i n e - h e i g h t :   1 . 5 ;  
- }  
-  
- / *   S p e c i f i c   b u t t o n   s t y l e s   f o r   s t a f f   a c t i o n s   i f   n o t   a l r e a d y   c o v e r e d   * /  
- . b t n - a c t i v a t e   {  
-         b a c k g r o u n d :   l i n e a r - g r a d i e n t ( 1 3 5 d e g ,   # 2 7 a e 6 0   0 % ,   # 2 e c c 7 1   1 0 0 % ) ;  
-         c o l o r :   w h i t e ;  
- }  
- . b t n - d e a c t i v a t e   {  
-         b a c k g r o u n d :   l i n e a r - g r a d i e n t ( 1 3 5 d e g ,   # f 3 9 c 1 2   0 % ,   # e 6 7 e 2 2   1 0 0 % ) ;  
-         c o l o r :   w h i t e ;  
- }  
- 
+}   

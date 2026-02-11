@@ -15,11 +15,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     // --- FINAL & CORRECTED QUERY for LOGIN ---
     // This query now ONLY joins with the `branch_admins` table to find the branch ID.
+    // Also fetches hospital status and license_expiry_date for license enforcement.
     $stmt = $conn->prepare("
         SELECT 
             u.id, u.full_name, u.password_hash, u.role, u.profile_image, u.is_active,
             ba.branch_id,
-            h.name AS hospital_name 
+            h.name AS hospital_name,
+            h.status AS hospital_status,
+            h.license_expiry_date
         FROM users u 
         LEFT JOIN branch_admins ba ON u.id = ba.user_id
         LEFT JOIN hospital_branches hb ON ba.branch_id = hb.id
@@ -35,6 +38,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         if ($user['is_active'] == 0) {
             $error = 'আপনার অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে।';
         } elseif (password_verify($password, $user['password_hash'])) {
+            
+            // --- LICENSE EXPIRY CHECK ---
+            // Block hospital admins if license has expired (SystemAdmin is exempt)
+            if ($user['role'] !== 'SystemAdmin' && 
+                in_array($user['role'], ['SuperHospitalAdmin', 'SubHospitalAdmin']) && 
+                isset($user['hospital_status']) && 
+                $user['hospital_status'] === 'LicenseExpired') {
+                $error = 'আপনার হাসপাতালের লাইসেন্সের মেয়াদ উত্তীর্ণ হয়েছে। অনুগ্রহ করে লাইসেন্স নবায়নের জন্য সিস্টেম অ্যাডমিনের সাথে যোগাযোগ করুন।';
+            } else {
             session_regenerate_id(true);
             
             $_SESSION['admin_user_id'] = $user['id'];
@@ -69,6 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     exit();
                 }
             }
+            } // end license check
         } else { 
             // Log failed admin login
             $activityLog = new ActivityLog($conn);

@@ -96,11 +96,19 @@ $applications = $conn->query("
         pa.created_at DESC
 ");
 
-// Get statistics
-$pending_count = $conn->query("SELECT COUNT(*) as count FROM pharmacy_applications WHERE status = 'Pending'")->fetch_assoc()['count'];
-$approved_count = $conn->query("SELECT COUNT(*) as count FROM pharmacy_applications WHERE status = 'Approved'")->fetch_assoc()['count'];
-$rejected_count = $conn->query("SELECT COUNT(*) as count FROM pharmacy_applications WHERE status = 'Rejected'")->fetch_assoc()['count'];
-$total_count = $conn->query("SELECT COUNT(*) as count FROM pharmacy_applications")->fetch_assoc()['count'];
+// Get statistics (single query instead of 4)
+$app_stats = $conn->query("
+    SELECT
+        COUNT(*) as total,
+        SUM(status = 'Pending') as pending,
+        SUM(status = 'Approved') as approved,
+        SUM(status = 'Rejected') as rejected
+    FROM pharmacy_applications
+")->fetch_assoc();
+$pending_count = $app_stats['pending'];
+$approved_count = $app_stats['approved'];
+$rejected_count = $app_stats['rejected'];
+$total_count = $app_stats['total'];
 
 include_once('includes/header.php');
 ?>

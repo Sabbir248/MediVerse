@@ -58,7 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             // Insert into unified bookings table
             $sql_insert = "INSERT INTO bookings (user_id, branch_id, booking_type, status, doctor_schedule_id, appointment_date, serial_number, consultation_type, final_cost, created_at) VALUES (?, ?, 'doctor', 'Scheduled', ?, ?, ?, 'In-Person', ?, NOW())";
             $stmt_insert = $conn->prepare($sql_insert);
-            $stmt_insert->bind_param("iisidd", $logged_in_patient_id, $branch_id, $schedule_id, $appointment_date, $next_serial, $schedule_details['consultation_fee']);
+            $stmt_insert->bind_param("iiisid", $logged_in_patient_id, $branch_id, $schedule_id, $appointment_date, $next_serial, $schedule_details['consultation_fee']);
             
             if ($stmt_insert->execute()) {
                 $appointment_id = $stmt_insert->insert_id;                

@@ -48,6 +48,27 @@ if ($matchKeyword('blood')) {
     $intent = 'doctor';
 }
 
+// Fallback: If intent is unknown, check if the userInput matches any doctor or hospital name directly
+if ($intent === 'unknown' && strlen($userInput) > 2) {
+    $search_param = "%$userInput%";
+    
+    // Check for doctor names (searching in users table linked to verified doctors)
+    $check_doc = $conn->prepare("SELECT d.id FROM doctors d JOIN users u ON d.user_id = u.id WHERE u.full_name LIKE ? AND d.is_verified = 'Verified' LIMIT 1");
+    $check_doc->bind_param("s", $search_param);
+    $check_doc->execute();
+    if ($check_doc->get_result()->num_rows > 0) {
+        $intent = 'doctor';
+    } else {
+        // Check for hospital names
+        $check_hosp = $conn->prepare("SELECT id FROM hospitals WHERE name LIKE ? LIMIT 1");
+        $check_hosp->bind_param("s", $search_param);
+        $check_hosp->execute();
+        if ($check_hosp->get_result()->num_rows > 0) {
+            $intent = 'hospital';
+        }
+    }
+}
+
 // =====================================================================
 // --- Process Request Based on Intent ---
 // =====================================================================
@@ -55,73 +76,133 @@ if ($matchKeyword('blood')) {
 $entity_name = trim(str_ireplace(array_merge($keywords['doctor'], $keywords['hospital'], $keywords['ignore']), '', $userInput));
 
 switch ($intent) {
+    // -------------------------------------------------------------
+    // CASE: HOSPITAL SEARCH (UPDATED: SHOW ALL BRANCHES)
+    // -------------------------------------------------------------
     case 'hospital':
         $all_hospitals_stmt = $conn->prepare("SELECT id, name FROM hospitals");
         $all_hospitals_stmt->execute();
         $all_hospitals_q = $all_hospitals_stmt->get_result();
         $all_hospitals = $all_hospitals_q->fetch_all(MYSQLI_ASSOC);
-        $best_match_id = null; $max_match_length = 0;
+        
+        $matched_hospital_id = null;
+        $max_match_length = 0;
+        
         foreach ($all_hospitals as $hospital) {
             if (stripos($userInput, $hospital['name']) !== false) {
                 if (strlen($hospital['name']) > $max_match_length) {
                     $max_match_length = strlen($hospital['name']);
-                    $best_match_id = $hospital['id'];
+                    $matched_hospital_id = $hospital['id'];
                 }
             }
         }
-        if ($best_match_id !== null) {
-            $stmt = $conn->prepare("SELECT h.name, hb.address, hb.hotline, AVG(r.rating) as avg_rating FROM hospitals h LEFT JOIN hospital_branches hb ON h.id = hb.hospital_id AND hb.is_main_branch = 1 LEFT JOIN ratings r ON h.id = r.rateable_id AND r.rateable_type = 'Hospital' WHERE h.id = ? GROUP BY h.id");
-            $stmt->bind_param("i", $best_match_id); $stmt->execute();
-            if ($hospital_details = $stmt->get_result()->fetch_assoc()) {
-                $rating = $hospital_details['avg_rating'] ? round($hospital_details['avg_rating'], 1) : null;
-                $response['reply'] = "🏥 **" . htmlspecialchars($hospital_details['name']) . "**\n\n" . "📍 ঠিকানা: " . htmlspecialchars($hospital_details['address'] ?? 'N/A') . "\n" . "📞 হটলাইন: " . htmlspecialchars($hospital_details['hotline'] ?? 'N/A') . "\n" . "⭐ গড় রেটিং: " . ($rating ? ($lang === 'bn' ? toBengaliNumerals($rating) . '/৫' : $rating . '/5') : 'নেই');
+        
+        if ($matched_hospital_id !== null) {
+            // Fetch all branches for this hospital
+            $stmt = $conn->prepare("
+                SELECT h.name as hospital_name, hb.branch_name, hb.address, hb.hotline, AVG(r.rating) as avg_rating
+                FROM hospital_branches hb
+                JOIN hospitals h ON hb.hospital_id = h.id
+                LEFT JOIN ratings r ON h.id = r.rateable_id AND r.rateable_type = 'Hospital'
+                WHERE h.id = ? AND hb.status = 'Active'
+                GROUP BY hb.id
+            ");
+            $stmt->bind_param("i", $matched_hospital_id);
+            $stmt->execute();
+            $branches = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+            
+            if (!empty($branches)) {
+                $h_name = $branches[0]['hospital_name'];
+                if ($lang === 'bn') {
+                    $reply = "🏥 **{$h_name}-এর শাখাসমূহ:**\n\n";
+                    foreach ($branches as $b) {
+                        $rating = $b['avg_rating'] ? toBengaliNumerals(round($b['avg_rating'], 1)) . '/৫' : 'নেই';
+                        $reply .= "📍 **" . htmlspecialchars($b['branch_name']) . "**\n";
+                        $reply .= "   ঠিকানা: " . htmlspecialchars($b['address']) . "\n";
+                        $reply .= "   📞 হটলান: " . htmlspecialchars($b['hotline']) . "\n";
+                        $reply .= "   ⭐ রেটিং: " . $rating . "\n\n";
+                    }
+                } else {
+                    $reply = "🏥 **Branches of {$h_name}:**\n\n";
+                    foreach ($branches as $b) {
+                        $rating = $b['avg_rating'] ? round($b['avg_rating'], 1) . '/5' : 'N/A';
+                        $reply .= "📍 **" . htmlspecialchars($b['branch_name']) . "**\n";
+                        $reply .= "   Address: " . htmlspecialchars($b['address']) . "\n";
+                        $reply .= "   Hotline: " . htmlspecialchars($b['hotline']) . "\n";
+                        $reply .= "   ⭐ Rating: " . $rating . "\n\n";
+                    }
+                }
+                $response['reply'] = $reply;
             } else {
-                $response['reply'] = ($lang === 'bn') ? 'এই হাসপাতালের বিস্তারিত তথ্য খুঁজে পাওয়া যায়নি।' : 'Could not find details for this hospital.';
+                $response['reply'] = ($lang === 'bn') ? 'এই হাসপাতালের কোনো চালু শাখা খুঁজে পাওয়া যায়নি।' : 'No active branches found for this hospital.';
             }
         } else {
             $response['reply'] = ($lang === 'bn') ? 'আপনার প্রশ্নে কোনো হাসপাতালের নাম খুঁজে পাওয়া যায়নি।' : 'No hospital name found in your query.';
         }
         break;
 
+    // -------------------------------------------------------------
+    // CASE: DOCTOR SEARCH (UPDATED: SHOW ALL MATCHES)
+    // -------------------------------------------------------------
     case 'doctor':
-        $all_doctors_stmt = $conn->prepare("SELECT d.id, u.full_name FROM doctors d JOIN users u ON d.user_id = u.id WHERE d.is_verified = 1");
-        $all_doctors_stmt->execute();
-        $all_doctors_q = $all_doctors_stmt->get_result();
-        $all_doctors = $all_doctors_q->fetch_all(MYSQLI_ASSOC);
-        $best_match_id = null; $max_match_length = 0;
-        foreach ($all_doctors as $doctor) {
-            if (stripos($userInput, $doctor['full_name']) !== false) {
-                if (strlen($doctor['full_name']) > $max_match_length) {
-                    $max_match_length = strlen($doctor['full_name']);
-                    $best_match_id = $doctor['id'];
-                }
+        // Search by name directly in query
+        // Clean name but also try a search with the raw name if no results
+        $cleaned_name = trim(str_ireplace(array_merge($keywords['doctor'], $keywords['ignore']), '', $userInput));
+        $search_paths = array_unique([$cleaned_name, $userInput]); // Try both cleaned and raw
+        
+        $doctors = [];
+        foreach ($search_paths as $path) {
+            if (strlen($path) < 3) continue;
+            $search_param = "%$path%";
+            $stmt = $conn->prepare("
+                SELECT u.full_name, s.name_bn as specialization_bn, s.name_en as specialization_en, 
+                       h.name as hospital_name, hb.branch_name, AVG(r.rating) as avg_rating
+                FROM doctors d 
+                JOIN users u ON d.user_id = u.id 
+                LEFT JOIN specializations s ON d.specialization_id = s.id 
+                LEFT JOIN doctor_schedules ds ON d.id = ds.doctor_id 
+                LEFT JOIN hospital_branches hb ON ds.branch_id = hb.id 
+                LEFT JOIN hospitals h ON hb.hospital_id = h.id 
+                LEFT JOIN ratings r ON d.id = r.rateable_id AND r.rateable_type = 'Doctor' 
+                WHERE (u.full_name LIKE ? OR u.phone LIKE ?) AND d.is_verified = 'Verified'
+                GROUP BY d.id
+                ORDER BY u.full_name
+            ");
+            $stmt->bind_param("ss", $search_param, $search_param);
+            $stmt->execute();
+            $results = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+            if (!empty($results)) {
+                $doctors = $results;
+                break; // Found matches, no need to try more paths
             }
         }
-        if ($best_match_id !== null) {
-            $stmt = $conn->prepare("SELECT u.full_name, s.name_bn as specialization, h.name as hospital_name, AVG(r.rating) as avg_rating FROM doctors d JOIN users u ON d.user_id = u.id JOIN specializations s ON d.specialization_id = s.id LEFT JOIN doctor_schedules ds ON d.id = ds.doctor_id LEFT JOIN hospital_branches hb ON ds.branch_id = hb.id LEFT JOIN hospitals h ON hb.hospital_id = h.id LEFT JOIN ratings r ON d.id = r.rateable_id AND r.rateable_type = 'Doctor' WHERE d.id = ? GROUP BY d.id");
-            $stmt->bind_param("i", $best_match_id); $stmt->execute();
-            if ($doctor_details = $stmt->get_result()->fetch_assoc()) {
-                $rating = $doctor_details['avg_rating'] ? round($doctor_details['avg_rating'], 1) : null;
+        
+        if (!empty($doctors)) {
                 if ($lang === 'bn') {
-                    $reply = "🩺 **" . htmlspecialchars($doctor_details['full_name']) . "**\n\n";
-                    $reply .= "বিশেষজ্ঞ: " . htmlspecialchars($doctor_details['specialization']) . "\n";
-                    $reply .= "🏥 হাসপাতাল: " . htmlspecialchars($doctor_details['hospital_name'] ?? 'Chamber/Online') . "\n";
-                    $reply .= "⭐ গড় রেটিং: " . ($rating ? toBengaliNumerals($rating) . '/৫' : 'নেই') . "\n\n";
-                    $reply .= "আপনি তার প্রোফাইল দেখে অ্যাপয়েন্টমেন্ট নিতে পারেন।";
+                    $reply = "🩺 **ডাক্তার খুঁজে পাওয়া গেছে:**\n\n";
+                    foreach ($doctors as $d) {
+                        $spec = $d['specialization_bn'] ?: $d['specialization_en'];
+                        $rating = $d['avg_rating'] ? toBengaliNumerals(round($d['avg_rating'], 1)) . '/৫' : 'নেই';
+                        $reply .= "👤 **" . htmlspecialchars($d['full_name']) . "**\n";
+                        $reply .= "   বিশেষজ্ঞ: " . htmlspecialchars($spec) . "\n";
+                        $reply .= "   🏥 " . htmlspecialchars($d['hospital_name'] ?? 'চেম্বার') . ($d['branch_name'] ? " (" . htmlspecialchars($d['branch_name']) . ")" : "") . "\n";
+                        $reply .= "   ⭐ " . $rating . "\n\n";
+                    }
                 } else {
-                    $reply = "🩺 **" . htmlspecialchars($doctor_details['full_name']) . "**\n\n";
-                    $reply .= "Specialist: " . htmlspecialchars($doctor_details['specialization']) . "\n";
-                    $reply .= "🏥 Hospital: " . htmlspecialchars($doctor_details['hospital_name'] ?? 'Chamber/Online') . "\n";
-                    $reply .= "⭐ Average Rating: " . ($rating ? $rating . '/5' : 'N/A') . "\n\n";
-                    $reply .= "You can view their profile to book an appointment.";
+                    $reply = "🩺 **Doctors Found:**\n\n";
+                    foreach ($doctors as $d) {
+                        $spec = $d['specialization_en'];
+                        $rating = $d['avg_rating'] ? round($d['avg_rating'], 1) . '/5' : 'N/A';
+                        $reply .= "👤 **" . htmlspecialchars($d['full_name']) . "**\n";
+                        $reply .= "   Specialist: " . htmlspecialchars($spec) . "\n";
+                        $reply .= "   🏥 " . htmlspecialchars($d['hospital_name'] ?? 'Chamber') . ($d['branch_name'] ? " (" . htmlspecialchars($d['branch_name']) . ")" : "") . "\n";
+                        $reply .= "   ⭐ " . $rating . "\n\n";
+                    }
                 }
                 $response['reply'] = $reply;
             } else {
-                $response['reply'] = ($lang === 'bn') ? 'এই ডাক্তারের বিস্তারিত তথ্য খুঁজে পাওয়া যায়নি।' : 'Could not find details for this doctor.';
+                $response['reply'] = ($lang === 'bn') ? 'এই নামে কোনো ডাক্তার খুঁজে পাওয়া যায়নি।' : 'No doctor found with this name.';
             }
-        } else {
-            $response['reply'] = ($lang === 'bn') ? 'আপনার প্রশ্নে কোনো ডাক্তারের নাম খুঁজে পাওয়া যায়নি।' : 'No doctor name found in your query.';
-        }
         break;
 
     // -------------------------------------------------------------
@@ -341,7 +422,7 @@ switch ($intent) {
         break;
 
     // -------------------------------------------------------------
-    // CASE: USER IS DESCRIBING SYMPTOMS (FULL AND CORRECTED LOGIC)
+    // CASE: USER IS DESCRIBING SYMPTOMS (UPDATED: DISTRICT-WISE SUGGESTIONS)
     // -------------------------------------------------------------
     case 'symptom':
         // Step 1: Find all symptoms mentioned in the user's input
@@ -354,18 +435,23 @@ switch ($intent) {
                 $found_symptoms_en[] = $row['symptom_name_en'];
             }
         }
+        $found_symptoms_en = array_unique($found_symptoms_en);
 
-        // Step 2: If any symptoms were found, find the best doctor
+        // Step 2: If any symptoms were found, find the best doctor PER DISTRICT
         if (!empty($found_symptoms_en)) {
             $placeholders = str_repeat('?,', count($found_symptoms_en) - 1) . '?';
             $types = str_repeat('s', count($found_symptoms_en));
 
+            // Query to get doctors relevant to symptoms, including district info
+            // Joining properly to get district from Hospital Branch OR User Address (fallback)
             $query = "
                 SELECT
                     u.full_name,
-                    s.name_bn as specialization,
+                    s.name_bn as specialization_bn,
+                    s.name_en as specialization_en,
                     h.name as hospital_name,
-                    d.id as doctor_id,
+                    hb.branch_name,
+                    dist.name as district_name,
                     AVG(r.rating) as avg_rating
                 FROM doctors d
                 JOIN users u ON d.user_id = u.id
@@ -375,41 +461,62 @@ switch ($intent) {
                 LEFT JOIN doctor_schedules ds ON d.id = ds.doctor_id
                 LEFT JOIN hospital_branches hb ON ds.branch_id = hb.id
                 LEFT JOIN hospitals h ON hb.hospital_id = h.id
+                LEFT JOIN upazilas up ON hb.upazila_id = up.id
+                LEFT JOIN districts dist ON up.district_id = dist.id
                 LEFT JOIN ratings r ON d.id = r.rateable_id AND r.rateable_type = 'Doctor'
-                WHERE sym.symptom_name_en IN ($placeholders) AND d.is_verified = 1
+                WHERE sym.symptom_name_en IN ($placeholders) AND d.is_verified = 'Verified' AND dist.name IS NOT NULL
                 GROUP BY d.id
-                ORDER BY avg_rating DESC
-                LIMIT 1
+                ORDER BY dist.name, avg_rating DESC
             ";
 
             $stmt = $conn->prepare($query);
             $stmt->bind_param($types, ...$found_symptoms_en);
             $stmt->execute();
             $result = $stmt->get_result();
-            if ($doctor = $result->fetch_assoc()) {
+            
+            $districts_covered = [];
+            $output_doctors = [];
+            
+            // Pick the top doctor per district
+            while ($row = $result->fetch_assoc()) {
+                $dist = $row['district_name'];
+                if (!in_array($dist, $districts_covered)) {
+                    $districts_covered[] = $dist;
+                    $output_doctors[] = $row;
+                }
+            }
+
+            if (!empty($output_doctors)) {
                 if ($lang === 'bn') {
-                    $reply = "আপনার লক্ষণ অনুযায়ী, আপনার জন্য সেরা পরামর্শ হতে পারেন:\n\n";
-                    $reply .= "🩺 **" . htmlspecialchars($doctor['full_name']) . "**\n";
-                    $reply .= "বিশেষজ্ঞ: " . htmlspecialchars($doctor['specialization']) . "\n";
-                    $reply .= "🏥 হাসপাতাল: " . htmlspecialchars($doctor['hospital_name'] ?? 'Chamber/Online') . "\n\n";
-                    $reply .= "তিনি একজন উচ্চ-রেটিং সম্পন্ন ডাক্তার। আপনি তার প্রোফাইল দেখে অ্যাপয়েন্টমেন্ট নিতে পারেন।";
+                    $reply = "আপনার লক্ষণ অনুযায়ী, জেলাভিত্তিক সেরা ডাক্তারদের তালিকা:\n\n";
+                    foreach ($output_doctors as $doc) {
+                        $spec = $doc['specialization_bn'] ?: $doc['specialization_en'];
+                        $rating = $doc['avg_rating'] ? toBengaliNumerals(round($doc['avg_rating'], 1)) . '⭐' : '';
+                        $reply .= "📍 **" . htmlspecialchars($doc['district_name']) . "**\n";
+                        $reply .= "   👨‍⚕️ " . htmlspecialchars($doc['full_name']) . " ($spec)\n";
+                        $reply .= "   🏥 " . htmlspecialchars($doc['hospital_name']) . " " . $rating . "\n\n";
+                    }
+                    $reply .= "বিস্তারিত দেখতে ডাক্তারদের প্রোফাইল ভিসিট করুন।";
                 } else {
-                    $reply = "Based on your symptoms, the best suggestion could be:\n\n";
-                    $reply .= "🩺 **" . htmlspecialchars($doctor['full_name']) . "**\n";
-                    $reply .= "Specialist: " . htmlspecialchars($doctor['specialization']) . "\n";
-                    $reply .= "🏥 Hospital: " . htmlspecialchars($doctor['hospital_name'] ?? 'Chamber/Online') . "\n\n";
-                    $reply .= "This is a highly-rated doctor. You can view their profile to book an appointment.";
+                    $reply = "Based on your symptoms, here are the best doctors by district:\n\n";
+                    foreach ($output_doctors as $doc) {
+                        $spec = $doc['specialization_en'];
+                        $rating = $doc['avg_rating'] ? round($doc['avg_rating'], 1) . '⭐' : '';
+                        $reply .= "📍 **" . htmlspecialchars($doc['district_name']) . "**\n";
+                        $reply .= "   👨‍⚕️ " . htmlspecialchars($doc['full_name']) . " ($spec)\n";
+                        $reply .= "   🏥 " . htmlspecialchars($doc['hospital_name']) . " " . $rating . "\n\n";
+                    }
+                    $reply .= "Visit doctor profiles for more details.";
                 }
                 $response['reply'] = $reply;
             } else {
-                 $response['reply'] = ($lang === 'bn') ? 'আপনার লক্ষণের জন্য এই মুহূর্তে কোনো বিশেষজ্ঞ ডাক্তারের পরামর্শ খুঁজে পাওয়া যায়নি।' : 'Could not find a specialist suggestion for your symptoms at this time.';
+                  $response['reply'] = ($lang === 'bn') ? 'আপনার লক্ষণের জন্য এই মুহূর্তে কোনো বিশেষজ্ঞ ডাক্তারের তথ্য আমাদের ডাটাবেসে নেই।' : 'No specialist suggestions found in our database for your symptoms at this time.';
             }
         } else {
             $response['reply'] = ($lang === 'bn') ? 'আপনার বর্ণিত লক্ষণগুলো চিনতে পারিনি। অনুগ্রহ করে আরও বিস্তারিত বলুন।' : 'I could not recognize the symptoms you described. Please provide more details.';
         }
         break;
 }
-
 echo json_encode($response);
 $conn->close();
 ?>

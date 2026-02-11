@@ -3,6 +3,7 @@ include_once('includes/db_config.php');
 include_once('includes/header.php');
 
 $search_term = isset($_GET['query']) ? trim($_GET['query']) : '';
+$like_term = "%{$search_term}%";
 $filter_type = $_GET['type'] ?? 'all';
 $filter_specialization = $_GET['specialization'] ?? '';
 $filter_district = $_GET['district'] ?? '';
@@ -84,10 +85,9 @@ $districts = $conn->query("SELECT id, name FROM districts ORDER BY name")->fetch
                 <?php if ($filter_type === 'all' || $filter_type === 'doctor'): ?>
                 <!-- Doctors -->
                 <?php
-                $like_term = "%{$search_term}%";
                 $sql = "
                     SELECT d.id, u.full_name, s.name_bn as specialization, h.name as hospital_name,
-                           AVG(r.rating) as avg_rating, d.consultation_fee
+                           AVG(r.rating) as avg_rating, MIN(ds.consultation_fee) as consultation_fee
                     FROM doctors d
                     JOIN users u ON d.user_id = u.id
                     JOIN specializations s ON d.specialization_id = s.id
@@ -242,23 +242,24 @@ $districts = $conn->query("SELECT id, name FROM districts ORDER BY name")->fetch
                 <!-- Lab Tests -->
                 <?php
                 $sql = "
-                    SELECT lt.id, lt.name, lt.price, lt.description, h.name as hospital_name
+                    SELECT lt.id, lt.test_name as name, blt.price, h.name as hospital_name
                     FROM lab_tests lt
-                    LEFT JOIN hospital_branches hb ON lt.branch_id = hb.id
+                    JOIN branch_lab_tests blt ON lt.id = blt.test_id
+                    LEFT JOIN hospital_branches hb ON blt.branch_id = hb.id
                     LEFT JOIN hospitals h ON hb.hospital_id = h.id
-                    WHERE lt.is_available = 1
+                    WHERE lt.deleted_at IS NULL AND blt.is_available = 1
                 ";
                 $params = [];
                 $types = '';
                 
                 if (!empty($search_term)) {
-                    $sql .= " AND (lt.name LIKE ? OR lt.description LIKE ?)";
+                    $sql .= " AND (lt.test_name LIKE ? OR lt.test_code LIKE ?)";
                     $params[] = $like_term;
                     $params[] = $like_term;
                     $types .= 'ss';
                 }
                 
-                $sql .= " ORDER BY lt.price ASC LIMIT 10";
+                $sql .= " ORDER BY blt.price ASC LIMIT 10";
                 
                 $stmt = $conn->prepare($sql);
                 if (!empty($params)) {
@@ -296,9 +297,9 @@ $districts = $conn->query("SELECT id, name FROM districts ORDER BY name")->fetch
                 <?php
                 if (!empty($search_term)) {
                     $stmt = $conn->prepare("
-                        SELECT id, medicine_name, generic_name, manufacturer, dosage_form
+                        SELECT id, name, generic_name, manufacturer
                         FROM medicines
-                        WHERE medicine_name LIKE ? OR generic_name LIKE ?
+                        WHERE name LIKE ? OR generic_name LIKE ?
                         LIMIT 10
                     ");
                     $stmt->bind_param("ss", $like_term, $like_term);
@@ -317,10 +318,10 @@ $districts = $conn->query("SELECT id, name FROM districts ORDER BY name")->fetch
                     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px;">
                         <?php foreach ($medicines as $med): ?>
                             <div style="padding: 15px; border: 1px solid #eee; border-radius: 10px;">
-                                <strong style="color: #333; display: block; margin-bottom: 5px;"><?= htmlspecialchars($med['medicine_name']) ?></strong>
+                                <strong style="color: #333; display: block; margin-bottom: 5px;"><?= htmlspecialchars($med['name']) ?></strong>
                                 <small style="color: #666;">জেনেরিক: <?= htmlspecialchars($med['generic_name'] ?? 'N/A') ?></small>
                                 <div style="margin-top: 5px; font-size: 12px; color: #888;">
-                                    <?= htmlspecialchars($med['manufacturer'] ?? '') ?> | <?= htmlspecialchars($med['dosage_form'] ?? '') ?>
+                                    <?= htmlspecialchars($med['manufacturer'] ?? '') ?>
                                 </div>
                             </div>
                         <?php endforeach; ?>
@@ -346,8 +347,7 @@ $districts = $conn->query("SELECT id, name FROM districts ORDER BY name")->fetch
                     $stmt = $conn->prepare("
                         SELECT u.full_name, u.phone, u.blood_group, d.name as district_name
                         FROM users u
-                        LEFT JOIN upazilas up ON u.upazila_id = up.id
-                        LEFT JOIN districts d ON up.district_id = d.id
+                        LEFT JOIN districts d ON u.district_id = d.id
                         WHERE u.blood_group = ? AND u.is_donor = 1 AND u.donor_availability = 'Available' AND u.is_active = 1
                         LIMIT 20
                     ");

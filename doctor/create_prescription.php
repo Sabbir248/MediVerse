@@ -16,15 +16,17 @@ if (!isset($_GET['appointment_id'])) {
 }
 $appointment_id = (int)$_GET['appointment_id'];
 
-$check_stmt = $conn->prepare("SELECT a.id, a.user_id, u.full_name as patient_name FROM bookings a 
+// Check if appointment exists and belongs to doctor
+// Allow 'Completed' for viewing/editing existing, 'InProgress' for creating new
+$check_stmt = $conn->prepare("SELECT a.id, a.user_id, a.status, u.full_name as patient_name FROM bookings a 
     JOIN doctor_schedules ds ON a.doctor_schedule_id = ds.id 
     JOIN users u ON a.user_id = u.id
-    WHERE a.id = ? AND ds.doctor_id = ? AND a.status = 'Completed'");
+    WHERE a.id = ? AND ds.doctor_id = ? AND a.status IN ('InProgress', 'Completed')");
 $check_stmt->bind_param("ii", $appointment_id, $doctor_id);
 $check_stmt->execute();
 $booking_result = $check_stmt->get_result();
 if ($booking_result->num_rows === 0) {
-    echo "<p class='admin-content'>You do not have permission to create a prescription for this appointment, or it is not marked as completed.</p>"; 
+    echo "<p class='admin-content'>You do not have permission to access this prescription, or the appointment is not in progress.</p>"; 
     include_once('includes/footer.php'); 
     exit();
 }
@@ -147,6 +149,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['create_prescription'])
             $med_rec_stmt->bind_param("issss", $booking_data['user_id'], $record_title, $record_desc, $prescription_url, $record_date);
             $med_rec_stmt->execute();
             $med_rec_stmt->close();
+
+            $stmt_trans = $conn->prepare("UPDATE bookings SET status = 'Completed' WHERE id = ?");
+            $stmt_trans->bind_param("i", $appointment_id);
+            $stmt_trans->execute();
+            $stmt_trans->close();
 
             $conn->commit();
             header("Location: dashboard.php?success=prescription_created");
@@ -316,11 +323,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['create_prescription'])
             <div class="patient-info-bar">
                 <h4><i class="fas fa-user"></i> রোগী: <?= htmlspecialchars($booking_data['patient_name']) ?></h4>
                 <span>Appointment #<?= $appointment_id ?></span>
+                <button type="button" class="btn-view-records" onclick="openRecordsModal(<?= $booking_data['user_id'] ?>, <?= $appointment_id ?>)">
+                    <i class="fas fa-file-medical"></i> মেডিকেল রেকর্ডস দেখুন
+                </button>
             </div>
             
             <?php if($error): ?><div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> <?= $error ?></div><?php endif; ?>
             
             <form action="create_prescription.php?appointment_id=<?= $appointment_id ?>" method="POST" class="data-form">
+                <input type="hidden" name="complete_appointment" value="1">
                 
                 <!-- Section 1: Diagnosis -->
                 <div class="form-section">
@@ -424,7 +435,157 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['create_prescription'])
         </div>
     </section>
 
+<!-- Patient Records Modal -->
+<div id="recordsModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2><i class="fas fa-file-medical"></i> মেডিকেল রেকর্ডস</h2>
+            <span class="close" onclick="document.getElementById('recordsModal').style.display='none'">&times;</span>
+        </div>
+        <div class="modal-body" id="records-container">
+            <div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> লোড হচ্ছে...</div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Modal Styles */
+.modal {
+    display: none; 
+    position: fixed; 
+    z-index: 1000; 
+    left: 0;
+    top: 0;
+    width: 100%; 
+    height: 100%; 
+    overflow: auto; 
+    background-color: rgba(0,0,0,0.5); 
+}
+.modal-content {
+    background-color: #fefefe;
+    margin: 5% auto; 
+    padding: 0;
+    border: 1px solid #888;
+    width: 80%; 
+    max-width: 800px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    animation: slideIn 0.3s;
+}
+@keyframes slideIn {
+    from {transform: translateY(-50px); opacity: 0;}
+    to {transform: translateY(0); opacity: 1;}
+}
+.modal-header {
+    padding: 15px 20px;
+    background: #667eea;
+    color: white;
+    border-radius: 12px 12px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.modal-header h2 { margin: 0; font-size: 20px; }
+.close { color: white; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+.close:hover { color: #ddd; }
+.modal-body { padding: 20px; max-height: 70vh; overflow-y: auto; }
+
+.record-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+    gap: 15px;
+}
+.record-item:last-child { border-bottom: none; }
+.record-icon {
+    font-size: 24px;
+    color: #3498db;
+    background: #e3f2fd;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.record-info { flex: 1; }
+.record-info h4 { margin: 0 0 5px 0; color: #333; }
+.record-info p { margin: 0; font-size: 13px; color: #777; }
+.btn-view-record {
+    padding: 8px 15px;
+    background: #667eea;
+    color: white;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+}
+.loading-spinner { text-align: center; padding: 20px; color: #667eea; font-size: 18px; }
+.btn-view-records {
+    background: #fff;
+    color: #667eea;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+}
+.btn-view-records:hover { background: #f0f0f0; transform: translateY(-2px); }
+</style>
+
 <script>
+function openRecordsModal(patientId, appointmentId) {
+    const modal = document.getElementById('recordsModal');
+    const container = document.getElementById('records-container');
+    modal.style.display = 'block';
+    container.innerHTML = '<div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> রেকর্ড অনুসন্ধান করা হচ্ছে...</div>';
+    
+    // Fetch records via AJAX
+    fetch(`fetch_patient_records.php?patient_id=${patientId}&appointment_id=${appointmentId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                if (data.records.length === 0) {
+                    container.innerHTML = '<div style="text-align:center; padding:20px; color:#777;"><i class="fas fa-folder-open" style="font-size:30px; margin-bottom:10px;"></i><p>কোনো রেকর্ড পাওয়া যায়নি।</p></div>';
+                } else {
+                    let html = '';
+                    data.records.forEach(record => {
+                        html += `
+                            <div class="record-item">
+                                <div class="record-icon"><i class="fas fa-file-medical"></i></div>
+                                <div class="record-info">
+                                    <h4>${record.title}</h4>
+                                    <p>${record.record_type} &bull; ${record.date_formatted}</p>
+                                </div>
+                                <a href="../${record.file_path}" target="_blank" class="btn-view-record"><i class="fas fa-eye"></i> দেখুন</a>
+                            </div>
+                        `;
+                    });
+                    container.innerHTML = html;
+                }
+            } else {
+                container.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            container.innerHTML = '<div class="alert alert-danger">রেকর্ড লোড করতে সমস্যা হয়েছে।</div>';
+        });
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('recordsModal');
+    if (event.target == modal) {
+        modal.style.display = "none";
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     // Medicine rows
     const medContainer = document.getElementById('medicines-container');

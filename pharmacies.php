@@ -27,19 +27,24 @@ if (!empty($search_type)) {
 
 $where_sql = implode(' AND ', $where_clauses);
 
-// Fetch pharmacies
+// Fetch pharmacies (correlated subquery replaced with LEFT JOIN)
 $sql = "
     SELECT 
         p.*,
         hb.branch_name,
         IF(p.pharmacy_type = 'Hospital', d.name, SUBSTRING_INDEX(p.address, ',', -1)) as district,
         h.name as hospital_name,
-        (SELECT COUNT(*) FROM pharmacy_stock ps WHERE ps.pharmacy_id = p.id AND ps.quantity > 0) as available_medicines
+        COALESCE(stock.med_count, 0) as available_medicines
     FROM pharmacies p
     LEFT JOIN hospital_branches hb ON p.branch_id = hb.id
     LEFT JOIN hospitals h ON hb.hospital_id = h.id
     LEFT JOIN upazilas u ON hb.upazila_id = u.id
     LEFT JOIN districts d ON u.district_id = d.id
+    LEFT JOIN (
+        SELECT pharmacy_id, COUNT(*) as med_count
+        FROM pharmacy_stock WHERE quantity > 0
+        GROUP BY pharmacy_id
+    ) stock ON stock.pharmacy_id = p.id
     WHERE $where_sql
     ORDER BY p.pharmacy_type, p.name
 ";
@@ -51,22 +56,20 @@ if (!empty($params)) {
 $stmt->execute();
 $pharmacies = $stmt->get_result();
 
-// Get unique districts for filter
-$districts = $conn->query("
-    SELECT DISTINCT d.name as district 
-    FROM hospital_branches hb 
-    JOIN upazilas u ON hb.upazila_id = u.id 
-    JOIN districts d ON u.district_id = d.id 
-    WHERE hb.status = 'Active'
-    UNION
-    SELECT DISTINCT SUBSTRING_INDEX(address, ',', -1) as district FROM pharmacies WHERE pharmacy_type = 'Outside' AND status = 'Active'
-    ORDER BY district
-");
+// Get all districts for filter (show all 64 districts)
+$districts = $conn->query("SELECT name as district FROM districts ORDER BY district ASC");
 
-// Get statistics
-$pharmacy_count = $conn->query("SELECT COUNT(*) as count FROM pharmacies WHERE status = 'Active'")->fetch_assoc()['count'];
-$hospital_pharmacy_count = $conn->query("SELECT COUNT(*) as count FROM pharmacies WHERE pharmacy_type = 'Hospital' AND status = 'Active'")->fetch_assoc()['count'];
-$outside_pharmacy_count = $conn->query("SELECT COUNT(*) as count FROM pharmacies WHERE pharmacy_type = 'Outside' AND status = 'Active'")->fetch_assoc()['count'];
+// Get statistics (single query instead of 3)
+$pharmacy_stats = $conn->query("
+    SELECT
+        COUNT(*) as total,
+        SUM(pharmacy_type = 'Hospital' AND status = 'Active') as hospital,
+        SUM(pharmacy_type = 'Outside' AND status = 'Active') as outside_count
+    FROM pharmacies WHERE status = 'Active'
+")->fetch_assoc();
+$pharmacy_count = $pharmacy_stats['total'];
+$hospital_pharmacy_count = $pharmacy_stats['hospital'];
+$outside_pharmacy_count = $pharmacy_stats['outside_count'];
 
 include_once('includes/header.php');
 ?>

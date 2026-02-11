@@ -477,11 +477,137 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_application'])
                                 <input type="tel" name="phone" required placeholder="Business Phone" value="<?= htmlspecialchars($_POST['phone'] ?? '') ?>">
                             </div>
                         </div>
-                        <div class="form-group">
-                            <label>Pharmacy Address *</label>
-                            <textarea name="address" required rows="2" placeholder="Full address including area/district"><?= htmlspecialchars($_POST['address'] ?? '') ?></textarea>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Division *</label>
+                                <select name="division" id="division" required>
+                                    <option value="">Select Division</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>District *</label>
+                                <select name="district" id="district" required disabled>
+                                    <option value="">Select District</option>
+                                </select>
+                            </div>
                         </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Upazila *</label>
+                                <select name="upazila" id="upazila" required disabled>
+                                    <option value="">Select Upazila</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Pharmacy Address (Details) *</label>
+                                <textarea name="address_details" id="address_details" required rows="2" placeholder="House No, Road No, Area, etc."><?= htmlspecialchars($_POST['address_details'] ?? '') ?></textarea>
+                            </div>
+                        </div>
+                        <input type="hidden" name="address" id="full_address">
                     </div>
+
+                    <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const divisionSelect = document.getElementById('division');
+                        const districtSelect = document.getElementById('district');
+                        const upazilaSelect = document.getElementById('upazila');
+                        const addressDetails = document.getElementById('address_details');
+                        const fullAddressInput = document.getElementById('full_address');
+                        
+                        // PHP values for retention
+                        const oldDivision = "<?= $_POST['division'] ?? '' ?>";
+                        const oldDistrict = "<?= $_POST['district'] ?? '' ?>";
+                        const oldUpazila = "<?= $_POST['upazila'] ?? '' ?>";
+                        
+                        // Load Divisions
+                        fetch('ajax_handler.php?action=get_divisions')
+                            .then(response => response.json())
+                            .then(data => {
+                                data.forEach(item => {
+                                    const option = document.createElement('option');
+                                    option.value = item.id;
+                                    option.textContent = item.name;
+                                    option.dataset.name = item.name;
+                                    if (item.id == oldDivision) option.selected = true;
+                                    divisionSelect.appendChild(option);
+                                });
+                                // Trigger change if retained value exists
+                                if(oldDivision) divisionSelect.dispatchEvent(new Event('change'));
+                            });
+                            
+                        // Load Districts
+                        divisionSelect.addEventListener('change', function() {
+                            districtSelect.innerHTML = '<option value="">Select District</option>';
+                            upazilaSelect.innerHTML = '<option value="">Select Upazila</option>';
+                            districtSelect.disabled = true;
+                            upazilaSelect.disabled = true;
+                            
+                            if(this.value) {
+                                fetch(`ajax_handler.php?action=get_districts&division_id=${this.value}`)
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        data.forEach(item => {
+                                            const option = document.createElement('option');
+                                            option.value = item.id;
+                                            option.textContent = item.name;
+                                            option.dataset.name = item.name;
+                                            if (item.id == oldDistrict) option.selected = true;
+                                            districtSelect.appendChild(option);
+                                        });
+                                        districtSelect.disabled = false;
+                                        // Trigger change if retained value exists
+                                        if(oldDistrict && districtSelect.value == oldDistrict) {
+                                            districtSelect.dispatchEvent(new Event('change'));
+                                        }
+                                    });
+                            }
+                        });
+                        
+                        // Load Upazilas
+                        districtSelect.addEventListener('change', function() {
+                            upazilaSelect.innerHTML = '<option value="">Select Upazila</option>';
+                            upazilaSelect.disabled = true;
+                            
+                            if(this.value) {
+                                fetch(`ajax_handler.php?action=get_upazilas&district_id=${this.value}`)
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        data.forEach(item => {
+                                            const option = document.createElement('option');
+                                            option.value = item.id;
+                                            option.textContent = item.name;
+                                            option.dataset.name = item.name;
+                                            if (item.id == oldUpazila) option.selected = true;
+                                            upazilaSelect.appendChild(option);
+                                        });
+                                        upazilaSelect.disabled = false;
+                                        // Trigger update to set full address
+                                        updateFullAddress();
+                                    });
+                            }
+                        });
+                        
+                        // Update Full Address
+                        function updateFullAddress() {
+                            const division = divisionSelect.options[divisionSelect.selectedIndex]?.dataset.name || '';
+                            const district = districtSelect.options[districtSelect.selectedIndex]?.dataset.name || '';
+                            const upazila = upazilaSelect.options[upazilaSelect.selectedIndex]?.dataset.name || '';
+                            const details = addressDetails.value.trim();
+                            
+                            let fullAddress = details;
+                            if(upazila) fullAddress += `, ${upazila}`;
+                            if(district) fullAddress += `, ${district}`;
+                            if(division) fullAddress += `, ${division}`;
+                            
+                            fullAddressInput.value = fullAddress;
+                        }
+                        
+                        divisionSelect.addEventListener('change', updateFullAddress);
+                        districtSelect.addEventListener('change', updateFullAddress);
+                        upazilaSelect.addEventListener('change', updateFullAddress);
+                        addressDetails.addEventListener('input', updateFullAddress);
+                    });
+                    </script>
 
                     <div class="form-section">
                         <h3><i class="fas fa-user-tie"></i> Owner Information</h3>

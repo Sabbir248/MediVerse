@@ -42,8 +42,7 @@ $stats_sql = "
     SELECT 
         (SELECT COUNT(*) FROM users WHERE deleted_at IS NULL) as total_patients,
         (SELECT COUNT(*) FROM v_verified_doctors_details) as total_doctors,
-        (SELECT COUNT(DISTINCT branch_id) FROM v_hospital_details) as total_hospitals,
-        (SELECT COUNT(*) FROM v_verified_doctors_details) as available_doctors
+        (SELECT COUNT(DISTINCT branch_id) FROM v_hospital_details) as total_hospitals
 ";
 $stats_stmt = $conn->prepare($stats_sql);
 $stats_stmt->execute();
@@ -84,7 +83,7 @@ $stats_stmt->close();
                     <div class="stat-label">হাসপাতাল</div>
                 </div>
                 <div class="stat-item">
-                    <div class="stat-number"><?= number_format($stats['available_doctors'] ?? 0) ?>+</div>
+                    <div class="stat-number"><?= number_format($stats['total_doctors'] ?? 0) ?>+</div>
                     <div class="stat-label">উপলব্ধ ডাক্তার</div>
                 </div>
             </div>

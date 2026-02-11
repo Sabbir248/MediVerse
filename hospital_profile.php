@@ -51,16 +51,16 @@ $sql_doctors = "
     JOIN specializations s ON d.specialization_id = s.id
     JOIN doctor_schedules ds ON d.id = ds.doctor_id
     JOIN hospital_branches hb ON ds.branch_id = hb.id
-    WHERE hb.hospital_id = ? AND d.is_verified = 'Verified' AND hb.status = 'Active'
+    WHERE hb.id = ? AND d.is_verified = 'Verified' AND hb.status = 'Active'
     GROUP BY d.id
     LIMIT 12
 ";
-$stmt_docs = $conn->prepare($sql_doctors); $stmt_docs->bind_param("i", $hospital_id); $stmt_docs->execute();
+$stmt_docs = $conn->prepare($sql_doctors); $stmt_docs->bind_param("i", $branch_id); $stmt_docs->execute();
 $doctors_result = $stmt_docs->get_result();
 
 // --- SQL to fetch specializations ---
-$sql_specs = "SELECT DISTINCT s.id, s.name_bn FROM specializations s JOIN doctors d ON s.id = d.specialization_id JOIN doctor_schedules ds ON d.id = ds.doctor_id JOIN hospital_branches hb ON ds.branch_id = hb.id WHERE hb.hospital_id = ? AND d.is_verified = 'Verified' AND hb.status = 'Active' ORDER BY s.name_bn ASC";
-$stmt_specs = $conn->prepare($sql_specs); $stmt_specs->bind_param("i", $hospital_id); $stmt_specs->execute();
+$sql_specs = "SELECT DISTINCT s.id, s.name_bn FROM specializations s JOIN doctors d ON s.id = d.specialization_id JOIN doctor_schedules ds ON d.id = ds.doctor_id JOIN hospital_branches hb ON ds.branch_id = hb.id WHERE hb.id = ? AND d.is_verified = 'Verified' AND hb.status = 'Active' ORDER BY s.name_bn ASC";
+$stmt_specs = $conn->prepare($sql_specs); $stmt_specs->bind_param("i", $branch_id); $stmt_specs->execute();
 $specializations = $stmt_specs->get_result();
 
 // --- SQL to fetch reviews ---

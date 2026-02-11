@@ -3,7 +3,7 @@ include_once('includes/db_config.php');
 include_once('includes/header.php');
 
 
-$divisions_stmt = $conn->prepare("SELECT * FROM divisions ORDER BY name ASC");
+$divisions_stmt = $conn->prepare("SELECT id, name FROM divisions ORDER BY name ASC");
 $divisions_stmt->execute();
 $divisions_result = $divisions_stmt->get_result();
 $divisions = [];
@@ -33,10 +33,6 @@ if (isset($_GET['search'])) {
     $search_performed = true;
 
     if ($search_type == 'donor') {
-        // Debug: Count total available donors
-        $debug_count = $conn->query("SELECT COUNT(*) as total FROM users WHERE is_donor = 1 AND (donor_availability = 'Available' OR donor_availability = '') AND is_active = 1 AND deleted_at IS NULL");
-        $debug_data = $debug_count->fetch_assoc();
-        echo "<!-- Debug: Total available donors: " . $debug_data['total'] . " -->\n";
         
         $sql = "SELECT u.full_name, u.phone, u.blood_group, 
                 COALESCE(d.name, 'Unknown') as district_name,
@@ -73,11 +69,7 @@ if (isset($_GET['search'])) {
 
         $sql .= " ORDER BY d.name ASC, u.full_name ASC LIMIT 20";
 
-        // Debug output for SQL and parameters
-        echo "<!-- Debug: Donor SQL: " . htmlspecialchars($sql) . " -->\n";
-        echo "<!-- Debug: Donor Params: " . json_encode($params) . " -->\n";
-        echo "<!-- Debug: Donor Types: " . $types . " -->\n";
-        echo "<!-- Debug: Blood Group: '" . htmlspecialchars($blood_group) . "', Division ID: $division_id, District ID: $district_id -->\n";
+
 
         // Execute query if at least one filter is provided
         if (count($params) > 0) {
@@ -88,19 +80,15 @@ if (isset($_GET['search'])) {
                 }
                 if ($stmt->execute()) {
                     $donors = $stmt->get_result();
-                    echo "<!-- Debug: Donor query returned " . $donors->num_rows . " results -->\n";
                 } else {
-                    echo "<!-- Debug: Execute failed: " . $stmt->error . " -->\n";
                     $donors = null;
                 }
             } else {
-                echo "<!-- Debug: Prepare failed: " . $conn->error . " -->\n";
                 $donors = null;
             }
         } else {
             // If no filters provided, don't return all donors
             $donors = null;
-            echo "<!-- Debug: No filters provided, returning no results -->\n";
         }
     } else {
         // Check if blood_bank_stock table exists
@@ -140,10 +128,7 @@ if (isset($_GET['search'])) {
             
             $sql .= " ORDER BY d.name ASC, h.name ASC, bs.units_available DESC LIMIT 20";
             
-            // Debug output
-            echo "<!-- Debug: Hospital SQL: " . htmlspecialchars($sql) . " -->\n";
-            echo "<!-- Debug: Hospital Params: " . json_encode($params) . " -->\n";
-            echo "<!-- Debug: Hospital Types: " . $types . " -->\n";
+
             
             if (count($params) > 0) {
                 $stmt = $conn->prepare($sql);
@@ -153,19 +138,15 @@ if (isset($_GET['search'])) {
                     }
                     if ($stmt->execute()) {
                         $hospitals = $stmt->get_result();
-                        echo "<!-- Debug: Hospital query returned " . $hospitals->num_rows . " results -->\n";
                     } else {
-                        echo "<!-- Debug: Hospital execute failed: " . $stmt->error . " -->\n";
                         $hospitals = null;
                     }
                 } else {
-                    echo "<!-- Debug: Hospital prepare failed: " . $conn->error . " -->\n";
                     $hospitals = null;
                 }
             } else {
                 // No filters - don't show all hospitals
                 $hospitals = null;
-                echo "<!-- Debug: No filters provided for hospital search, returning no results -->\n";
             }
         } else {
             $hospitals = null;
@@ -786,6 +767,14 @@ if (isset($_GET['search'])) {
     }
 </style>
 
+<?php
+// Get Blood Statistics for the stats section
+$total_donors = $conn->query("SELECT COUNT(*) FROM users WHERE is_donor = 1 AND (donor_availability = 'Available' OR donor_availability = '') AND is_active = 1 AND deleted_at IS NULL")->fetch_row()[0];
+$hospitals_with_blood = $conn->query("SELECT COUNT(DISTINCT hb.hospital_id) FROM blood_bank_stock bs JOIN hospital_branches hb ON bs.branch_id = hb.id WHERE bs.units_available > 0")->fetch_row()[0];
+$total_blood_units = $conn->query("SELECT SUM(units_available) FROM blood_bank_stock")->fetch_row()[0] ?? 0;
+$lives_saved = $conn->query("SELECT COUNT(*) FROM bookings WHERE status = 'Completed'")->fetch_row()[0];
+?>
+
 <!-- Hero Section -->
 <section class="blood-hero">
     <div class="blood-hero-content">
@@ -802,22 +791,22 @@ if (isset($_GET['search'])) {
     <div class="stats-container">
         <div class="stat-card">
             <div class="stat-icon"><i class="fas fa-users"></i></div>
-            <div class="stat-number">2,500+</div>
+            <div class="stat-number"><?php echo number_format($total_donors); ?></div>
             <div class="stat-label">Active Donors</div>
         </div>
         <div class="stat-card">
             <div class="stat-icon"><i class="fas fa-hospital"></i></div>
-            <div class="stat-number">150+</div>
+            <div class="stat-number"><?php echo number_format($hospitals_with_blood); ?></div>
             <div class="stat-label">Hospitals</div>
         </div>
         <div class="stat-card">
             <div class="stat-icon"><i class="fas fa-tint"></i></div>
-            <div class="stat-number">5,000+</div>
+            <div class="stat-number"><?php echo number_format($total_blood_units); ?></div>
             <div class="stat-label">Blood Units</div>
         </div>
         <div class="stat-card">
             <div class="stat-icon"><i class="fas fa-heart"></i></div>
-            <div class="stat-number">10,000+</div>
+            <div class="stat-number"><?php echo number_format($lives_saved); ?></div>
             <div class="stat-label">Lives Saved</div>
         </div>
     </div>
@@ -938,7 +927,7 @@ if (isset($_GET['search'])) {
             
             <div class="search-legend">
                 <div class="legend-item"><i class="fas fa-tint"></i> 8 Blood Groups</div>
-                <div class="legend-item"><i class="fas fa-hospital"></i> 150+ Hospitals</div>
+                <div class="legend-item"><i class="fas fa-hospital"></i> <?= number_format($hospitals_with_blood) ?> Hospitals</div>
                 <div class="legend-item"><i class="fas fa-clock"></i> Real-time Data</div>
             </div>
         </div>

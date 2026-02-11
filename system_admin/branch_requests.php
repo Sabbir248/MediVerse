@@ -25,15 +25,15 @@ if (isset($_GET['action']) && isset($_GET['branch_id'])) {
             $stmt_update->bind_param("si", $status, $branch_id);
             $stmt_update->execute();
             
-            $stmt_admin = $conn->prepare("SELECT admin_id FROM hospital_branches WHERE id = ?");
+            $stmt_admin = $conn->prepare("SELECT user_id FROM branch_admins WHERE branch_id = ? LIMIT 1");
             $stmt_admin->bind_param("i", $branch_id);
             $stmt_admin->execute();
             $branch_admin = $stmt_admin->get_result()->fetch_assoc();
             
-            if($branch_admin && $branch_admin['admin_id']) {
+            if($branch_admin && $branch_admin['user_id']) {
                 $message = "আপনার হাসপাতাল শাখার স্ট্যাটাস '{$status}'-এ পরিবর্তন করা হয়েছে।";
                 $stmt_notify = $conn->prepare("INSERT INTO notifications (user_id, message) VALUES (?, ?)");
-                $stmt_notify->bind_param("is", $branch_admin['admin_id'], $message);
+                $stmt_notify->bind_param("is", $branch_admin['user_id'], $message);
                 $stmt_notify->execute();
             }
             $conn->commit();
@@ -42,7 +42,12 @@ if (isset($_GET['action']) && isset($_GET['branch_id'])) {
             $conn->rollback(); 
             $error = "একটি ত্রুটি ঘটেছে: " . $e->getMessage(); 
         }
-        header("Location: branch_requests.php?success=" . urlencode($success ?? '') . "&error=" . urlencode($error ?? '')); 
+        // Determine redirect tab based on new status
+        $redirect_tab = 'pending';
+        if ($status === 'Active') $redirect_tab = 'active';
+        elseif ($status === 'Suspended') $redirect_tab = 'suspended';
+
+        header("Location: branch_requests.php?tab=$redirect_tab&success=" . urlencode($success ?? '') . "&error=" . urlencode($error ?? '')); 
         exit();
     }
 }

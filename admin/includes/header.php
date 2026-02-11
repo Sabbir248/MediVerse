@@ -85,4 +85,36 @@ include_once('../includes/db_config.php');
             </div>
         </div>
     </header>
+<?php
+// --- LICENSE EXPIRY WARNING BANNER ---
+$license_warning_days = null;
+$license_expiry_display = null;
+if (in_array($_SESSION['admin_user_role'], ['SuperHospitalAdmin', 'SubHospitalAdmin'])) {
+    $admin_branch_id_for_license = $_SESSION['admin_branch_id'] ?? 0;
+    if ($admin_branch_id_for_license) {
+        $lic_stmt = $conn->prepare("
+            SELECT h.license_expiry_date, DATEDIFF(h.license_expiry_date, CURDATE()) AS days_remaining
+            FROM hospital_branches hb
+            JOIN hospitals h ON hb.hospital_id = h.id
+            WHERE hb.id = ?
+            LIMIT 1
+        ");
+        $lic_stmt->bind_param("i", $admin_branch_id_for_license);
+        $lic_stmt->execute();
+        $lic_result = $lic_stmt->get_result()->fetch_assoc();
+        if ($lic_result && $lic_result['license_expiry_date']) {
+            $license_warning_days = (int)$lic_result['days_remaining'];
+            $license_expiry_display = date("d M, Y", strtotime($lic_result['license_expiry_date']));
+        }
+    }
+}
+if ($license_warning_days !== null && $license_warning_days <= 30):
+    $banner_color = $license_warning_days <= 5 ? '#e74c3c' : ($license_warning_days <= 15 ? '#e67e22' : '#f39c12');
+?>
+<div style="background: <?= $banner_color ?>; color: white; padding: 12px 20px; text-align: center; font-weight: 600; font-size: 14px; position: relative; z-index: 999;">
+    <i class="fas fa-exclamation-triangle"></i>
+    ⚠️ আপনার হাসপাতালের লাইসেন্স <?= $license_warning_days > 0 ? $license_warning_days . ' দিনের মধ্যে' : 'আজই' ?> মেয়াদ উত্তীর্ণ হবে (<?= $license_expiry_display ?>)। 
+    লাইসেন্স নবায়নের জন্য সিস্টেম অ্যাডমিনের সাথে যোগাযোগ করুন।
+</div>
+<?php endif; ?>
     <div class="admin-body-container">

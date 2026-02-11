@@ -52,7 +52,7 @@ if (isset($_SESSION['user_id'])) {
         <div class="container">
             <nav class="navbar">
                 <a href="index.php" class="logo">
-                    <img src="logo.svg" alt="MediVerse Logo" style="height: 45px;">
+                    <img src="logo.svg" alt="MediVerse Logo" >
                 </a>
                 
                 <div class="mobile-menu-icon">

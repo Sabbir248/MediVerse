@@ -96,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $earning_stmt->bind_param("iidddd", $driver['id'], $ride_id, $fare_amount, $commission_percent, $commission_amount, $net_earning);
                         $earning_stmt->execute();
                         
-                        $conn->query("UPDATE ambulance_drivers SET total_rides = total_rides + 1 WHERE id = {$driver['id']}");
+                    $conn->query("UPDATE ambulance_drivers SET total_rides = total_rides + 1 WHERE id = " . (int)$driver['id']);
                     }
                 }
                 
@@ -136,19 +136,22 @@ if ($driver['is_online'] && $driver['is_available'] && $driver['current_latitude
     $lat = $driver['current_latitude'];
     $lng = $driver['current_longitude'];
     
-    $pending_rides = $conn->query("
-        SELECT ar.*, 
-               (6371 * acos(cos(radians($lat)) * cos(radians(pickup_latitude)) 
-               * cos(radians(pickup_longitude) - radians($lng)) 
-               + sin(radians($lat)) * sin(radians(pickup_latitude)))) AS distance
+    $pending_stmt = $conn->prepare("
+        SELECT ar.id, ar.pickup_address, ar.destination_address, ar.ambulance_type, ar.estimated_fare, ar.requested_at,
+               (6371 * acos(cos(radians(?)) * cos(radians(pickup_latitude)) 
+               * cos(radians(pickup_longitude) - radians(?)) 
+               + sin(radians(?)) * sin(radians(pickup_latitude)))) AS distance
         FROM ambulance_rides ar
         WHERE ar.status = 'Requested'
-            AND ar.ambulance_type = '{$driver['ambulance_type']}'
+            AND ar.ambulance_type = ?
             AND ar.requested_at > DATE_SUB(NOW(), INTERVAL 30 MINUTE)
         HAVING distance < 5
         ORDER BY distance ASC
         LIMIT 5
-    ")->fetch_all(MYSQLI_ASSOC);
+    ");
+    $pending_stmt->bind_param("ddds", $lat, $lng, $lat, $driver['ambulance_type']);
+    $pending_stmt->execute();
+    $pending_rides = $pending_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 }
 
 // Get current active ride
@@ -164,52 +167,71 @@ $stmt->execute();
 $active_ride = $stmt->get_result()->fetch_assoc();
 
 // Get today's stats from driver_earnings table
-$today_stats = $conn->query("
+$today_str = date('Y-m-d');
+$tomorrow_str = date('Y-m-d', strtotime('+1 day'));
+$stats_stmt = $conn->prepare("
     SELECT 
         COUNT(*) as total_rides,
         COUNT(*) as completed,
         COALESCE(SUM(net_earning), 0) as earnings
     FROM driver_earnings
-    WHERE driver_id = {$driver['id']} AND earning_date = CURDATE()
-")->fetch_assoc();
+    WHERE driver_id = ? AND earning_date = CURDATE()
+");
+$stats_stmt->bind_param("i", $driver['id']);
+$stats_stmt->execute();
+$today_stats = $stats_stmt->get_result()->fetch_assoc();
 
 // If no earnings today, check ambulance_rides for today's ride count
 if (!$today_stats['total_rides']) {
-    $today_rides = $conn->query("
+    $today_rides_stmt = $conn->prepare("
         SELECT COUNT(*) as total, SUM(CASE WHEN status = 'Completed' THEN 1 ELSE 0 END) as completed
-        FROM ambulance_rides WHERE driver_id = {$driver['id']} AND DATE(created_at) = CURDATE()
-    ")->fetch_assoc();
+        FROM ambulance_rides WHERE driver_id = ? AND created_at >= ? AND created_at < ?
+    ");
+    $today_rides_stmt->bind_param("iss", $driver['id'], $today_str, $tomorrow_str);
+    $today_rides_stmt->execute();
+    $today_rides = $today_rides_stmt->get_result()->fetch_assoc();
     $today_stats['total_rides'] = $today_rides['total'] ?? 0;
     $today_stats['completed'] = $today_rides['completed'] ?? 0;
 }
 
-// Get recent completed rides
-$recent_rides = $conn->query("
-    SELECT ar.*
+// Get recent completed rides (specific columns instead of SELECT *)
+$recent_stmt = $conn->prepare("
+    SELECT ar.id, ar.pickup_address, ar.destination_address, ar.final_fare, ar.estimated_fare, ar.completed_at
     FROM ambulance_rides ar
-    WHERE ar.driver_id = {$driver['id']} AND ar.status = 'Completed'
+    WHERE ar.driver_id = ? AND ar.status = 'Completed'
     ORDER BY ar.completed_at DESC
     LIMIT 5
-")->fetch_all(MYSQLI_ASSOC);
+");
+$recent_stmt->bind_param("i", $driver['id']);
+$recent_stmt->execute();
+$recent_rides = $recent_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
 // Get earnings summary from driver_earnings table
-$weekly_earnings = $conn->query("
+$weekly_stmt = $conn->prepare("
     SELECT COALESCE(SUM(net_earning), 0) as total
     FROM driver_earnings
-    WHERE driver_id = {$driver['id']} 
+    WHERE driver_id = ? 
         AND earning_date >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
-")->fetch_assoc()['total'] ?? 0;
+");
+$weekly_stmt->bind_param("i", $driver['id']);
+$weekly_stmt->execute();
+$weekly_earnings = $weekly_stmt->get_result()->fetch_assoc()['total'] ?? 0;
 
-$monthly_earnings = $conn->query("
+$monthly_stmt = $conn->prepare("
     SELECT COALESCE(SUM(net_earning), 0) as total
     FROM driver_earnings
-    WHERE driver_id = {$driver['id']} 
-        AND MONTH(earning_date) = MONTH(CURDATE())
-        AND YEAR(earning_date) = YEAR(CURDATE())
-")->fetch_assoc()['total'] ?? 0;
+    WHERE driver_id = ? 
+        AND earning_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+");
+$monthly_stmt->bind_param("i", $driver['id']);
+$monthly_stmt->execute();
+$monthly_earnings = $monthly_stmt->get_result()->fetch_assoc()['total'] ?? 0;
 
-// Get pricing
-$pricing = $conn->query("SELECT * FROM ambulance_pricing WHERE ambulance_type = '{$driver['ambulance_type']}'")->fetch_assoc();
+// Get pricing (specific columns instead of SELECT *)
+$pricing_stmt = $conn->prepare("SELECT base_fare, per_km_rate, ambulance_type FROM ambulance_pricing WHERE ambulance_type = ?");
+$pricing_stmt->bind_param("s", $driver['ambulance_type']);
+$pricing_stmt->execute();
+$pricing = $pricing_stmt->get_result()->fetch_assoc();
 
 $page_title = "ড্যাশবোর্ড";
 include 'includes/header.php';

@@ -59,30 +59,52 @@ if ($role && in_array($role, ['SuperHospitalAdmin', 'SubHospitalAdmin'])) {
             $stats['pending_requests'] = $result->fetch_assoc()['count'] ?? 0;
             $stmt->close();
             
-            // Get today's appointments (using branch_id directly from doctor_schedules)
+            // Get appointment stats for today (Optimized single query)
+            $stmt = $conn->prepare("
+                SELECT 
+                    COUNT(*) as total,
+                    SUM(CASE WHEN status = 'Completed' THEN 1 ELSE 0 END) as completed,
+                    SUM(CASE WHEN status = 'Confirmed' THEN 1 ELSE 0 END) as confirmed,
+                    SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) as cancelled,
+                    SUM(CASE WHEN status = 'Pending' THEN 1 ELSE 0 END) as pending
+                FROM bookings 
+                WHERE branch_id = ? AND booking_type = 'doctor' AND DATE(appointment_date) = ? AND deleted_at IS NULL
+            ");
             $today = date('Y-m-d');
-            $stmt = $conn->prepare("
-                SELECT COUNT(b.id) as count 
-                FROM bookings b 
-                WHERE b.branch_id = ? AND b.booking_type = 'doctor' AND DATE(b.appointment_date) = ? AND b.deleted_at IS NULL
-            ");
             $stmt->bind_param("is", $branch_id, $today);
             $stmt->execute();
-            $result = $stmt->get_result();
-            $stats['total_appointments'] = $result->fetch_assoc()['count'] ?? 0;
+            $appt_stats = $stmt->get_result()->fetch_assoc();
+            $stats['total_appointments'] = $appt_stats['total'] ?? 0;
+            $stats['completed_today'] = $appt_stats['completed'] ?? 0;
+            $stats['confirmed_today'] = $appt_stats['confirmed'] ?? 0;
+            $stats['cancelled_today'] = $appt_stats['cancelled'] ?? 0;
+            $stats['pending_today'] = $appt_stats['pending'] ?? 0;
             $stmt->close();
+
+            // Get 7-day Bed Stats
+            $bed_labels = [];
+            $bed_requests = [];
+            $bed_confirmed = [];
             
-            // Get completed today
-            $stmt = $conn->prepare("
-                SELECT COUNT(b.id) as count 
-                FROM bookings b 
-                WHERE b.branch_id = ? AND b.booking_type = 'doctor' AND DATE(b.appointment_date) = ? AND b.status = 'Completed' AND b.deleted_at IS NULL
-            ");
-            $stmt->bind_param("is", $branch_id, $today);
-            $stmt->execute();
-            $result = $stmt->get_result();
-            $stats['completed_today'] = $result->fetch_assoc()['count'] ?? 0;
-            $stmt->close();
+            for ($i = 6; $i >= 0; $i--) {
+                $date = date('Y-m-d', strtotime("-$i days"));
+                $bed_labels[] = date('d M', strtotime($date));
+                
+                // Get counts for this date
+                $stmt = $conn->prepare("
+                    SELECT 
+                        count(*) as total_requests,
+                        SUM(CASE WHEN status = 'Confirmed' THEN 1 ELSE 0 END) as confirmed
+                    FROM bookings 
+                    WHERE branch_id = ? AND booking_type = 'bed' AND DATE(created_at) = ? AND deleted_at IS NULL
+                ");
+                $stmt->bind_param("is", $branch_id, $date);
+                $stmt->execute();
+                $day_data = $stmt->get_result()->fetch_assoc();
+                $bed_requests[] = $day_data['total_requests'] ?? 0;
+                $bed_confirmed[] = $day_data['confirmed'] ?? 0;
+                $stmt->close();
+            }
             
             // Get recent activities - fix column names based on actual table structure
             $stmt = $conn->prepare("
@@ -92,7 +114,7 @@ if ($role && in_array($role, ['SuperHospitalAdmin', 'SubHospitalAdmin'])) {
                 UNION ALL
                 (SELECT 'bed_booking' as type, id, user_id as patient_id, status, created_at as date, created_at 
                  FROM bookings WHERE branch_id = ? AND booking_type = 'bed' AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 5)
-                ORDER BY date DESC LIMIT 10
+                ORDER BY created_at DESC LIMIT 10
             ");
             $stmt->bind_param("ii", $branch_id, $branch_id);
             $stmt->execute();
@@ -498,11 +520,11 @@ if ($role && in_array($role, ['SuperHospitalAdmin', 'SubHospitalAdmin'])) {
             <!-- Charts Section -->
             <div class="charts-grid">
                 <div class="chart-card">
-                    <h3>📊 বেড ব্যবহার (শেষ 7 দিন)</h3>
+                    <h3>📊 বেড রিকুয়েস্ট স্ট্যাটাস (শেষ ৭ দিন)</h3>
                     <canvas id="bedChart" height="250"></canvas>
                 </div>
                 <div class="chart-card">
-                    <h3>📈 অ্যাপয়েন্টমেন্ট স্ট্যাটাস</h3>
+                    <h3>📈 আজকের অ্যাপয়েন্টমেন্ট স্ট্যাটাস</h3>
                     <canvas id="appointmentChart" height="250"></canvas>
                 </div>
             </div>
@@ -553,17 +575,17 @@ const bedCtx = document.getElementById('bedChart').getContext('2d');
 new Chart(bedCtx, {
     type: 'line',
     data: {
-        labels: ['<?= date('d M', strtotime('-6 days')) ?>', '<?= date('d M', strtotime('-5 days')) ?>', '<?= date('d M', strtotime('-4 days')) ?>', '<?= date('d M', strtotime('-3 days')) ?>', '<?= date('d M', strtotime('-2 days')) ?>', '<?= date('d M', strtotime('-1 days')) ?>', '<?= date('d M') ?>'],
+        labels: <?= json_encode($bed_labels) ?>,
         datasets: [{
-            label: 'ব্যবহৃত বেড',
-            data: [12, 19, 15, 17, 14, 18, 20],
+            label: 'কনফার্মড বেড',
+            data: <?= json_encode($bed_confirmed) ?>,
             borderColor: '#667eea',
             backgroundColor: 'rgba(102, 126, 234, 0.1)',
             fill: true,
             tension: 0.4
         }, {
-            label: 'নতুন বুকিং',
-            data: [5, 8, 6, 7, 4, 9, 6],
+            label: 'মোট বেড রিকুয়েস্ট',
+            data: <?= json_encode($bed_requests) ?>,
             borderColor: '#764ba2',
             backgroundColor: 'rgba(118, 75, 162, 0.1)',
             fill: true,
@@ -579,7 +601,10 @@ new Chart(bedCtx, {
         },
         scales: {
             y: {
-                beginAtZero: true
+                beginAtZero: true,
+                ticks: {
+                    precision: 0
+                }
             }
         }
     }
@@ -592,12 +617,17 @@ new Chart(appointmentCtx, {
     data: {
         labels: ['সম্পন্ন', 'পেন্ডিং', 'নিশ্চিত', 'বাতিল'],
         datasets: [{
-            data: [<?= $stats['completed_today'] ?>, <?= max(0, $stats['total_appointments'] - $stats['completed_today']) ?>, 8, 3],
+            data: [
+                <?= $stats['completed_today'] ?>, 
+                <?= $stats['pending_today'] ?>, 
+                <?= $stats['confirmed_today'] ?>, 
+                <?= $stats['cancelled_today'] ?>
+            ],
             backgroundColor: [
-                '#27ae60',
-                '#f39c12',
-                '#3498db',
-                '#e74c3c'
+                '#27ae60', // Completed - Green
+                '#f39c12', // Pending - Orange
+                '#3498db', // Confirmed - Blue
+                '#e74c3c'  // Cancelled - Red
             ]
         }]
     },

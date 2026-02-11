@@ -410,7 +410,7 @@ function togglePassword(inputId, icon) {
 }
 
 .form-group {
-    margin-bottom: 0;
+    margin-bottom: 18px;
 }
 
 .form-group label {

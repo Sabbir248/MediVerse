@@ -28,39 +28,51 @@ if (!$pharmacy_admin) {
 $pharmacy_id = $pharmacy_admin['pharmacy_id'];
 $pharmacy_name = $pharmacy_admin['name'];
 
-// Get statistics
+// Get statistics (optimized: prepared statements, merged COUNTs, DATE() range)
 $stats = [];
 
-// Total medicines in stock
-$result = $conn->query("SELECT COUNT(*) as count FROM pharmacy_stock WHERE pharmacy_id = $pharmacy_id");
-$stats['total_medicines'] = $result->fetch_assoc()['count'];
+// Stock Stats (2 COUNTs merged into 1 query)
+$stock_stmt = $conn->prepare("SELECT COUNT(*) as total_medicines, SUM(quantity <= reorder_level) as low_stock FROM pharmacy_stock WHERE pharmacy_id = ?");
+$stock_stmt->bind_param("i", $pharmacy_id);
+$stock_stmt->execute();
+$stock_data = $stock_stmt->get_result()->fetch_assoc();
+$stats['total_medicines'] = $stock_data['total_medicines'] ?? 0;
+$stats['low_stock'] = $stock_data['low_stock'] ?? 0;
+$stock_stmt->close();
 
-// Low stock items
-$result = $conn->query("SELECT COUNT(*) as count FROM pharmacy_stock WHERE pharmacy_id = $pharmacy_id AND quantity <= reorder_level");
-$stats['low_stock'] = $result->fetch_assoc()['count'];
-
-// Today's sales
-$result = $conn->query("SELECT COUNT(*) as count, COALESCE(SUM(total_amount), 0) as total FROM pharmacy_invoices WHERE pharmacy_id = $pharmacy_id AND DATE(created_at) = CURDATE()");
-$today = $result->fetch_assoc();
+// Today's sales (range comparison instead of DATE())
+$today_str = date('Y-m-d');
+$tomorrow_str = date('Y-m-d', strtotime('+1 day'));
+$sales_stmt = $conn->prepare("SELECT COUNT(*) as count, COALESCE(SUM(total_amount), 0) as total FROM pharmacy_invoices WHERE pharmacy_id = ? AND created_at >= ? AND created_at < ?");
+$sales_stmt->bind_param("iss", $pharmacy_id, $today_str, $tomorrow_str);
+$sales_stmt->execute();
+$today = $sales_stmt->get_result()->fetch_assoc();
 $stats['today_invoices'] = $today['count'];
 $stats['today_sales'] = $today['total'];
+$sales_stmt->close();
 
 // Total staff
-$result = $conn->query("SELECT COUNT(*) as count FROM pharmacy_staff WHERE pharmacy_id = $pharmacy_id AND status = 'Active'");
-$stats['total_staff'] = $result->fetch_assoc()['count'];
+$staff_stmt = $conn->prepare("SELECT COUNT(*) as count FROM pharmacy_staff WHERE pharmacy_id = ? AND status = 'Active'");
+$staff_stmt->bind_param("i", $pharmacy_id);
+$staff_stmt->execute();
+$stats['total_staff'] = $staff_stmt->get_result()->fetch_assoc()['count'];
+$staff_stmt->close();
 
-// Recent invoices
-$recent_invoices = $conn->query("
-    SELECT * FROM pharmacy_invoices 
-    WHERE pharmacy_id = $pharmacy_id 
+// Recent invoices (specific columns instead of SELECT *)
+$inv_stmt = $conn->prepare("
+    SELECT id, invoice_number, customer_name, total_amount, created_at FROM pharmacy_invoices 
+    WHERE pharmacy_id = ? 
     ORDER BY created_at DESC 
     LIMIT 5
 ");
+$inv_stmt->bind_param("i", $pharmacy_id);
+$inv_stmt->execute();
+$recent_invoices = $inv_stmt->get_result();
 
-// Stock alerts
-$stock_alerts = $conn->query("
-    SELECT * FROM vw_pharmacy_stock_status 
-    WHERE pharmacy_id = $pharmacy_id 
+// Stock alerts (specific columns instead of SELECT *)
+$alerts_stmt = $conn->prepare("
+    SELECT medicine_name, generic_name, quantity, stock_status FROM vw_pharmacy_stock_status 
+    WHERE pharmacy_id = ? 
     AND stock_status IN ('Low Stock', 'Out of Stock', 'Expiring Soon', 'Expired')
     ORDER BY 
         CASE stock_status
@@ -71,6 +83,9 @@ $stock_alerts = $conn->query("
         END
     LIMIT 10
 ");
+$alerts_stmt->bind_param("i", $pharmacy_id);
+$alerts_stmt->execute();
+$stock_alerts = $alerts_stmt->get_result();
 
 include_once('includes/header.php');
 ?>

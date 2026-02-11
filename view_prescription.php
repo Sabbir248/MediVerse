@@ -58,10 +58,21 @@ if (!$prescription) {
     exit();
 }
 
-// --- Fetch Child Data ---
-$medicines = $conn->query("SELECT * FROM prescription_medicines WHERE prescription_id = $prescription_id");
-$lab_tests = $conn->query("SELECT *, COALESCE(custom_test_name, (SELECT test_name FROM lab_tests WHERE id = lab_test_id)) as display_name FROM prescription_lab_tests WHERE prescription_id = $prescription_id");
-$admission = $conn->query("SELECT * FROM prescription_admission_recommendations WHERE prescription_id = $prescription_id")->fetch_assoc();
+// --- Fetch Child Data (prepared statements + specific columns) ---
+$med_stmt = $conn->prepare("SELECT medicine_name, dosage, duration FROM prescription_medicines WHERE prescription_id = ?");
+$med_stmt->bind_param("i", $prescription_id);
+$med_stmt->execute();
+$medicines = $med_stmt->get_result();
+
+$lab_stmt = $conn->prepare("SELECT plt.custom_test_name, plt.lab_test_id, COALESCE(plt.custom_test_name, lt.test_name) as display_name FROM prescription_lab_tests plt LEFT JOIN lab_tests lt ON plt.lab_test_id = lt.id WHERE plt.prescription_id = ?");
+$lab_stmt->bind_param("i", $prescription_id);
+$lab_stmt->execute();
+$lab_tests = $lab_stmt->get_result();
+
+$adm_stmt = $conn->prepare("SELECT reason, department, urgency, notes FROM prescription_admission_recommendations WHERE prescription_id = ?");
+$adm_stmt->bind_param("i", $prescription_id);
+$adm_stmt->execute();
+$admission = $adm_stmt->get_result()->fetch_assoc();
 
 // Calculate age
 $age = 'N/A';

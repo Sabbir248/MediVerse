@@ -111,6 +111,15 @@ switch ($action) {
         echo json_encode($dates);
         break;
 
+    case 'get_divisions':
+        $divisions = [];
+        $result = $conn->query("SELECT id, name FROM divisions ORDER BY name");
+        if ($result) {
+            $divisions = $result->fetch_all(MYSQLI_ASSOC);
+        }
+        echo json_encode($divisions);
+        break;
+
     case 'get_districts':
         $division_id = (int)($_GET['division_id'] ?? 0);
         $districts = [];

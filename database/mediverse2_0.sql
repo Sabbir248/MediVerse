@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Feb 07, 2026 at 01:09 PM
+-- Generation Time: Feb 11, 2026 at 03:32 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -238,7 +238,41 @@ INSERT INTO `activity_logs` (`id`, `user_id`, `action_id`, `entity_type`, `entit
 (208, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-07 11:39:21', '2026-02-07', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
 (209, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-07 11:39:46', '2026-02-07', 12, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
 (210, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 11:39:53', '2026-02-07', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(211, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 11:58:30', '2026-02-07', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)');
+(211, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 11:58:30', '2026-02-07', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(212, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 12:20:12', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(213, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-07 12:20:31', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(214, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-07 12:21:03', '2026-02-07', 13, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(215, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 12:21:10', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(216, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-07 12:21:33', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(217, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-07 12:21:46', '2026-02-07', 13, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(218, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-07 12:21:52', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(219, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-07 12:26:23', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(220, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-07 12:26:45', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(221, 20, 1, 'user', 20, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"technician@gmail.com\",\"role\":\"Technician\"}', '2026-02-07 12:27:53', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(222, 20, 2, 'user', 20, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-07 12:28:07', '2026-02-07', 13, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(223, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-07 12:28:21', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(224, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-07 12:28:39', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(225, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbir@gamil.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Doctor\"}', '2026-02-07 12:35:14', '2026-02-07', 13, NULL, NULL, 'LOGIN_FAILED', 'Failed login attempt', 'WARNING', 'AUTH', 'User authentication activities (login, logout, register)'),
+(226, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbir@gamil.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Doctor\"}', '2026-02-07 12:35:28', '2026-02-07', 13, NULL, NULL, 'LOGIN_FAILED', 'Failed login attempt', 'WARNING', 'AUTH', 'User authentication activities (login, logout, register)'),
+(227, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbir@gamil.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Doctor\"}', '2026-02-07 12:35:37', '2026-02-07', 13, NULL, NULL, 'LOGIN_FAILED', 'Failed login attempt', 'WARNING', 'AUTH', 'User authentication activities (login, logout, register)'),
+(228, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-07 12:36:00', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(229, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"user@gmail.com\"}', '2026-02-11 06:58:45', '2026-02-11', 7, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(230, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-11 07:31:57', '2026-02-11', 8, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(231, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-11 07:32:57', '2026-02-11', 8, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(232, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-11 07:33:02', '2026-02-11', 8, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(233, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-11 07:33:26', '2026-02-11', 8, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(234, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-11 07:41:24', '2026-02-11', 8, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(235, 42, 1, 'user', 42, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"shinchan@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-11 07:48:01', '2026-02-11', 8, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(236, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"user@gmail.com\"}', '2026-02-11 09:33:59', '2026-02-11', 10, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(237, 25, 5, 'appointment', 21, 'Appointment booked with Dr. Md. Sabbir Rahman Samir on 2026-02-14', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"doctor_id\":3,\"doctor_name\":\"Md. Sabbir Rahman Samir\",\"appointment_date\":\"2026-02-14\",\"serial_number\":1,\"consultation_fee\":\"500.00\",\"patient_id\":25}', '2026-02-11 09:42:03', '2026-02-11', 10, NULL, NULL, 'APPOINTMENT_BOOKED', 'Appointment successfully booked', 'INFO', 'APPOINTMENT', 'Appointment related activities (booking, cancellation, status change)'),
+(238, 25, 5, 'appointment', 22, 'Appointment booked with Dr. Dr. Badrul Alam on 2026-02-21', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"doctor_id\":1,\"doctor_name\":\"Dr. Badrul Alam\",\"appointment_date\":\"2026-02-21\",\"serial_number\":1,\"consultation_fee\":\"90.00\",\"patient_id\":25}', '2026-02-11 09:46:46', '2026-02-11', 10, NULL, NULL, 'APPOINTMENT_BOOKED', 'Appointment successfully booked', 'INFO', 'APPOINTMENT', 'Appointment related activities (booking, cancellation, status change)'),
+(239, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbir@gamil.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Doctor\"}', '2026-02-11 09:47:08', '2026-02-11', 10, NULL, NULL, 'LOGIN_FAILED', 'Failed login attempt', 'WARNING', 'AUTH', 'User authentication activities (login, logout, register)'),
+(240, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-11 09:47:18', '2026-02-11', 10, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(241, 15, 22, 'prescription', 20, 'Prescription created for patient', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"appointment_id\":21,\"diagnosis\":\"gff\",\"has_lab_tests\":false,\"has_admission\":false,\"is_signed\":1,\"patient_id\":25,\"doctor_id\":3}', '2026-02-11 09:53:30', '2026-02-11', 10, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
+(242, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-11 13:24:18', '2026-02-11', 14, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(243, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-11 13:35:19', '2026-02-11', 14, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(244, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-11 13:35:26', '2026-02-11', 14, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
+(245, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-11 13:47:27', '2026-02-11', 14, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)');
 
 -- --------------------------------------------------------
 
@@ -390,7 +424,7 @@ CREATE TABLE `ambulance_drivers` (
 --
 
 INSERT INTO `ambulance_drivers` (`id`, `user_id`, `driver_type`, `branch_id`, `driving_license_number`, `license_document`, `ambulance_number`, `ambulance_type`, `vehicle_document`, `current_latitude`, `current_longitude`, `last_location_update`, `is_available`, `is_online`, `total_rides`, `status`, `verified_by`, `verified_at`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 19, 'Independent', NULL, '9950059669', 'license_19_1770029988.jpg', '56678898', 'Basic', 'vehicle_19_1770029988.png', 23.87307029, 90.37652500, '2026-02-02 19:24:37', 1, 0, 14, 'Verified', 10, '2026-02-02 11:08:07', '2026-02-02 10:59:48', '2026-02-07 07:48:12', NULL),
+(1, 19, 'Independent', NULL, '9950059669', 'license_19_1770029988.jpg', '56678898', 'Basic', 'vehicle_19_1770029988.png', 23.87307029, 90.37652500, '2026-02-02 19:24:37', 1, 0, 14, 'Verified', 10, '2026-02-02 11:08:07', '2026-02-02 10:59:48', '2026-02-07 12:55:35', NULL),
 (2, 29, 'Independent', NULL, '2154263', 'uploads/driver_docs/license_29_1770377859.png', '121212', 'Advanced', 'uploads/driver_docs/vehicle_29_1770377859.png', NULL, NULL, NULL, 1, 1, 0, 'Verified', 25, '2026-02-06 11:39:17', '2026-02-06 11:37:39', '2026-02-06 11:44:58', NULL);
 
 -- --------------------------------------------------------
@@ -713,7 +747,9 @@ INSERT INTO `bookings` (`id`, `user_id`, `branch_id`, `booking_type`, `reference
 (17, 29, 1, 'lab_test', 1, 'Report_Ready', '2026-02-06 12:29:59', '2026-02-06 18:38:00', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_29_1770380999_6985dec7dec0b.png', NULL, 2, 7, '2026-02-14', NULL, NULL, NULL, 'uploads/lab_reports/report_29_1_1770403080.jpg', NULL, NULL, NULL, NULL, NULL, NULL),
 (18, 29, 1, 'lab_test', 1, 'Report_Ready', '2026-02-06 12:50:21', '2026-02-06 12:52:19', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_29_1770382221_6985e38d8a243.png', NULL, 3, NULL, '2026-02-15', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
 (19, 29, 1, 'bed', 1, 'Released', '2026-02-06 12:55:48', '2026-02-06 12:57:27', NULL, NULL, NULL, NULL, 'ICU', '2026-02-06 18:57:09', '2026-02-06 13:57:27', 'some', 'uploads/prescriptions/bed_prescription_29_1770382548_6985e4d480d41.png', NULL, NULL, NULL, NULL, NULL, NULL, 2000.00, NULL, 'user', '01234563214', NULL, NULL, NULL, NULL),
-(20, 10, 1, 'lab_test', 1, 'Report_Ready', '2026-02-06 18:39:32', '2026-02-06 18:56:23', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_10_1770403172_6986356483436.jpg', NULL, 3, 7, '2026-02-08', NULL, NULL, NULL, 'uploads/lab_reports/report_10_1_1770404183.png', NULL, NULL, NULL, NULL, NULL, NULL);
+(20, 10, 1, 'lab_test', 1, 'Report_Ready', '2026-02-06 18:39:32', '2026-02-06 18:56:23', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_10_1770403172_6986356483436.jpg', NULL, 3, 7, '2026-02-08', NULL, NULL, NULL, 'uploads/lab_reports/report_10_1_1770404183.png', NULL, NULL, NULL, NULL, NULL, NULL),
+(21, 25, 1, 'doctor', NULL, 'Completed', '2026-02-11 09:42:03', '2026-02-11 09:53:30', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2, NULL, '0000-00-00', 1, 'In-Person', 500.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(22, 25, 1, 'doctor', NULL, 'Scheduled', '2026-02-11 09:46:46', '2026-02-11 09:46:46', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 4, NULL, '2026-02-21', 1, 'In-Person', 90.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -740,7 +776,9 @@ INSERT INTO `branch_admins` (`id`, `branch_id`, `user_id`, `role`, `created_at`,
 (2, 2, 6, 'SubHospitalAdmin', '2026-01-20 06:05:21', NULL, NULL),
 (3, 1, 7, 'LabAdmin', '2026-01-20 06:05:21', NULL, NULL),
 (13, 1, 12, 'LabAdmin', '2026-01-27 14:36:51', NULL, NULL),
-(14, 4, 17, 'SubHospitalAdmin', '2026-01-29 15:20:11', NULL, NULL);
+(14, 4, 17, 'SubHospitalAdmin', '2026-01-29 15:20:11', NULL, NULL),
+(20, 12, 41, 'SuperHospitalAdmin', '2026-02-11 07:28:47', NULL, NULL),
+(21, 13, 42, 'SuperHospitalAdmin', '2026-02-11 07:47:35', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -971,7 +1009,7 @@ CREATE TABLE `doctors` (
 
 INSERT INTO `doctors` (`id`, `user_id`, `specialization_id`, `qualifications`, `is_verified`, `application_date`, `created_at`, `updated_at`, `deleted_at`, `deleted_by`) VALUES
 (1, 3, 1, 'MBBS, FCPS', 'Verified', '2026-01-20 06:05:21', '2026-01-20 06:05:21', '2026-01-27 17:37:33', NULL, NULL),
-(2, 4, 6, 'MBBS, DDV', 'Verified', '2026-01-20 06:05:21', '2026-01-20 06:05:21', '2026-01-29 15:14:00', NULL, NULL),
+(2, 4, 6, 'MBBS, DDV', 'Verified', '2026-01-20 06:05:21', '2026-01-20 06:05:21', '2026-02-11 13:26:44', NULL, NULL),
 (3, 15, 8, 'MBBS,FCPS', 'Verified', '2026-01-27 14:42:57', '2026-01-27 14:42:57', '2026-01-27 14:43:57', NULL, NULL);
 
 -- --------------------------------------------------------
@@ -1048,7 +1086,7 @@ CREATE TABLE `doctor_signatures` (
 --
 
 INSERT INTO `doctor_signatures` (`id`, `doctor_id`, `signature_type`, `signature_text`, `signature_image`, `is_default`, `created_at`, `updated_at`) VALUES
-(2, 3, 'Text', 'yo', NULL, 1, '2026-02-06 12:01:47', '2026-02-06 12:01:47');
+(3, 3, 'Text', 'Md. Sabbir Rahman Samir', NULL, 1, '2026-02-11 09:49:49', '2026-02-11 09:49:49');
 
 -- --------------------------------------------------------
 
@@ -1115,7 +1153,7 @@ CREATE TABLE `hospitals` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(150) NOT NULL,
   `hospital_type` enum('Government','Private') NOT NULL,
-  `status` enum('Active','Inactive') NOT NULL DEFAULT 'Active',
+  `status` enum('Active','Inactive','LicenseExpired') NOT NULL DEFAULT 'Active',
   `license_number` varchar(50) DEFAULT NULL,
   `license_expiry_date` date DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -1129,8 +1167,10 @@ CREATE TABLE `hospitals` (
 --
 
 INSERT INTO `hospitals` (`id`, `name`, `hospital_type`, `status`, `license_number`, `license_expiry_date`, `created_at`, `updated_at`, `deleted_at`, `deleted_by`) VALUES
-(1, 'Square Hospitals Ltd.', 'Private', 'Active', 'SQL-001', NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL),
-(2, 'Dhaka Medical College', 'Government', 'Active', 'DMCH-001', NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL);
+(1, 'Square Hospitals Ltd.', 'Private', 'Active', 'SQL-001', '2028-02-11', '2026-01-20 06:05:21', '2026-02-11 07:42:32', NULL, NULL),
+(2, 'Dhaka Medical College', 'Government', 'Active', 'DMCH-001', NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL),
+(10, 'Test Hospital - Expired', 'Private', 'Active', 'LIC-TEST-001', '2028-02-11', '2026-02-11 07:28:47', '2026-02-11 07:36:16', NULL, NULL),
+(11, 'Popular', 'Private', 'Active', 'ty566744', '2028-02-11', '2026-02-11 07:47:35', '2026-02-11 07:47:35', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -1146,7 +1186,7 @@ CREATE TABLE `hospital_branches` (
   `address` text NOT NULL,
   `hotline` varchar(255) DEFAULT NULL,
   `is_main_branch` tinyint(1) DEFAULT 0,
-  `status` enum('Active','Inactive','Pending','Rejected') NOT NULL DEFAULT 'Pending',
+  `status` varchar(50) DEFAULT 'Pending',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
@@ -1160,9 +1200,11 @@ CREATE TABLE `hospital_branches` (
 INSERT INTO `hospital_branches` (`id`, `hospital_id`, `branch_name`, `upazila_id`, `address`, `hotline`, `is_main_branch`, `status`, `created_at`, `updated_at`, `deleted_at`, `deleted_by`) VALUES
 (1, 1, 'Dhanmondi Branch', 2, 'Panthapath, Dhaka', '999, 888', 1, 'Active', '2026-01-20 06:05:21', '2026-02-02 20:44:59', NULL, NULL),
 (2, 1, 'Gulshan Branch', 1, 'Gulshan 2, Dhaka', '666', 0, 'Active', '2026-01-20 06:05:21', '2026-02-07 11:43:13', NULL, NULL),
-(3, 2, 'Main Campus', 1, 'Ramna, Dhaka', NULL, 1, 'Active', '2026-01-20 06:05:21', '2026-01-27 17:36:37', NULL, NULL),
-(4, 1, 's', 25, 'dw3rq', '333', 0, 'Inactive', '2026-01-29 15:15:04', '2026-02-01 06:51:43', NULL, NULL),
-(5, 1, 's', 25, 'dw3rq', '333', 0, 'Rejected', '2026-01-29 15:16:51', '2026-02-01 06:46:58', NULL, NULL);
+(3, 2, 'Main Campus', 1, 'Ramna, Dhaka', NULL, 1, 'Active', '2026-01-20 06:05:21', '2026-02-11 13:35:07', NULL, NULL),
+(4, 1, 's', 25, 'dw3rq', '333', 0, 'Suspended', '2026-01-29 15:15:04', '2026-02-11 13:34:46', NULL, NULL),
+(5, 1, 's', 25, 'dw3rq', '333', 0, 'Suspended', '2026-01-29 15:16:51', '2026-02-11 13:34:46', NULL, NULL),
+(12, 10, 'Main Branch', 6, 'Test Address', '12345', 1, 'Active', '2026-02-11 07:28:47', '2026-02-11 13:35:03', NULL, NULL),
+(13, 11, 'Main Branch', 2, 'house 87 road 17 sector 11', '6665', 1, 'Active', '2026-02-11 07:47:35', '2026-02-11 07:47:35', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -1334,7 +1376,7 @@ INSERT INTO `lab_technicians` (`id`, `user_id`, `qualifications`, `status`, `ver
 (1, 9, 'B.Sc in Pathology', 'Verified', NULL, NULL, NULL, NULL, NULL, '2026-01-20 06:05:21', NULL, NULL),
 (2, 13, 'Bsc', 'Verified', NULL, NULL, NULL, NULL, NULL, '2026-01-27 14:39:40', NULL, NULL),
 (3, 16, 'Bsc', 'Verified', NULL, NULL, NULL, NULL, NULL, '2026-01-29 14:40:38', NULL, NULL),
-(4, 18, 'Bsc', 'Verified', NULL, NULL, NULL, NULL, NULL, '2026-01-31 10:42:48', NULL, NULL),
+(4, 18, 'Bsc', 'Inactive', NULL, NULL, 'e', NULL, NULL, '2026-01-31 10:42:48', NULL, NULL),
 (5, 20, 'Bsc', 'Verified', '2026-02-02 13:28:10', '2026-02-02 19:28:10', NULL, NULL, 10, '2026-02-02 18:15:02', NULL, NULL),
 (6, 30, 'B.SC in Microbiology', 'Verified', '2026-02-06 06:52:14', '2026-02-06 12:52:14', NULL, NULL, 25, '2026-02-06 11:51:22', NULL, NULL),
 (7, 31, 'B.SC in Cardiology', 'Verified', '2026-02-06 07:47:00', '2026-02-06 13:47:00', NULL, NULL, 25, '2026-02-06 12:46:11', NULL, NULL);
@@ -1596,6 +1638,19 @@ INSERT INTO `lab_test_categories` (`id`, `category_name`, `category_name_bn`, `d
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `license_notifications`
+--
+
+CREATE TABLE `license_notifications` (
+  `id` int(11) NOT NULL,
+  `hospital_id` int(11) NOT NULL,
+  `days_remaining` int(11) NOT NULL,
+  `sent_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `medical_records`
 --
 
@@ -1618,7 +1673,8 @@ CREATE TABLE `medical_records` (
 --
 
 INSERT INTO `medical_records` (`id`, `user_id`, `record_type`, `title`, `description`, `file_path`, `file_type`, `file_size`, `record_date`, `uploaded_at`, `deleted_at`) VALUES
-(1, 10, 'Prescription', 'Prescription - 03 Feb 2026', 'Diagnosis: s', 'view_prescription.php?id=19', 'prescription', NULL, '2026-02-03', '2026-02-03 09:03:22', NULL);
+(1, 10, 'Prescription', 'Prescription - 03 Feb 2026', 'Diagnosis: s', 'view_prescription.php?id=19', 'prescription', NULL, '2026-02-03', '2026-02-03 09:03:22', NULL),
+(2, 25, 'Prescription', 'Prescription - 11 Feb 2026', 'Diagnosis: gff', 'view_prescription.php?id=20', 'prescription', NULL, '2026-02-11', '2026-02-11 09:53:30', NULL);
 
 -- --------------------------------------------------------
 
@@ -1702,7 +1758,22 @@ INSERT INTO `notifications` (`id`, `user_id`, `message`, `is_read`, `created_at`
 (29, 29, '🏥 আপনার Square Hospitals Ltd. থেকে বেড রিলিজ করা হয়েছে।\n📋 ইনভয়েস নম্বর: BED-20260206-00019\n📅 মোট থাকা: 1 দিন\n💰 মোট বিল: ৳2,000.00', 0, '2026-02-06 12:57:27', NULL, NULL),
 (30, 19, 'আপনার \'Complete Blood Count (CBC)\' টেস্টের রিপোর্ট তৈরি হয়েছে।', 1, '2026-02-06 18:35:13', NULL, NULL),
 (31, 29, 'আপনার \'Complete Blood Count (CBC)\' টেস্টের রিপোর্ট তৈরি হয়েছে।', 0, '2026-02-06 18:38:00', NULL, NULL),
-(32, 10, 'আপনার \'Complete Blood Count (CBC)\' টেস্টের রিপোর্ট তৈরি হয়েছে।', 1, '2026-02-06 18:56:23', NULL, NULL);
+(32, 10, 'আপনার \'Complete Blood Count (CBC)\' টেস্টের রিপোর্ট তৈরি হয়েছে।', 1, '2026-02-06 18:56:23', NULL, NULL),
+(37, 41, 'আপনার হাসপাতালের (Test Hospital - Expired) লাইসেন্সের মেয়াদ উত্তীর্ণ হয়েছে। সিস্টেম অ্যাক্সেস ব্লক করা হয়েছে। অনুগ্রহ করে লাইসেন্স নবায়নের জন্য সিস্টেম অ্যাডমিনের সাথে যোগাযোগ করুন।', 0, '2026-02-11 07:28:47', NULL, NULL),
+(38, 11, 'আপনার হাসপাতালের লাইসেন্স নবায়ন করা হয়েছে। নতুন মেয়াদ: 11 Feb, 2028। সিস্টেম অ্যাক্সেস পুনরায় সক্রিয় করা হয়েছে।', 0, '2026-02-11 07:36:10', NULL, NULL),
+(39, 41, 'আপনার হাসপাতালের লাইসেন্স নবায়ন করা হয়েছে। নতুন মেয়াদ: 11 Feb, 2028। সিস্টেম অ্যাক্সেস পুনরায় সক্রিয় করা হয়েছে।', 0, '2026-02-11 07:36:16', NULL, NULL),
+(40, 4, 'আপনার ডাক্তার প্রোফাইলের স্ট্যাটাস \'Inactive\'-এ পরিবর্তন করা হয়েছে।', 0, '2026-02-11 07:37:53', NULL, NULL),
+(41, 4, 'আপনার ডাক্তার প্রোফাইলের স্ট্যাটাস \'Verified\'-এ পরিবর্তন করা হয়েছে।', 0, '2026-02-11 07:37:57', NULL, NULL),
+(42, 11, 'আপনার হাসপাতালের লাইসেন্স নবায়ন করা হয়েছে। নতুন মেয়াদ: 12 Feb, 2026। সিস্টেম অ্যাক্সেস পুনরায় সক্রিয় করা হয়েছে।', 0, '2026-02-11 07:41:48', NULL, NULL),
+(43, 11, 'আপনার হাসপাতালের লাইসেন্স নবায়ন করা হয়েছে। নতুন মেয়াদ: 11 Feb, 2028। সিস্টেম অ্যাক্সেস পুনরায় সক্রিয় করা হয়েছে।', 0, '2026-02-11 07:42:32', NULL, NULL),
+(44, 25, 'Dr. Md. Sabbir Rahman Samir এর সাথে আপনার অ্যাপয়েন্টমেন্টটি 2026-02-14 তারিখে সফলভাবে বুক করা হয়েছে। আপনার সিরিয়াল নম্বর: 1।', 1, '2026-02-11 09:42:03', NULL, NULL),
+(45, 25, 'Dr. Dr. Badrul Alam এর সাথে আপনার অ্যাপয়েন্টমেন্টটি 2026-02-21 তারিখে সফলভাবে বুক করা হয়েছে। আপনার সিরিয়াল নম্বর: 1।', 1, '2026-02-11 09:46:46', NULL, NULL),
+(46, 17, 'আপনার হাসপাতাল শাখার স্ট্যাটাস \'Suspended\'-এ পরিবর্তন করা হয়েছে।', 0, '2026-02-11 13:24:33', NULL, NULL),
+(47, 4, 'আপনার ডাক্তার প্রোফাইলের স্ট্যাটাস \'Inactive\'-এ পরিবর্তন করা হয়েছে।', 0, '2026-02-11 13:26:41', NULL, NULL),
+(48, 4, 'আপনার ডাক্তার প্রোফাইলের স্ট্যাটাস \'Verified\'-এ পরিবর্তন করা হয়েছে।', 0, '2026-02-11 13:26:44', NULL, NULL),
+(49, 18, 'আপনার ল্যাব টেকনিশিয়ান অ্যাকাউন্ট নিষ্ক্রিয় করা হয়েছে। কারণ: e', 0, '2026-02-11 13:26:55', NULL, NULL),
+(50, 41, 'আপনার হাসপাতাল শাখার স্ট্যাটাস \'Suspended\'-এ পরিবর্তন করা হয়েছে।', 0, '2026-02-11 13:34:59', NULL, NULL),
+(51, 41, 'আপনার হাসপাতাল শাখার স্ট্যাটাস \'Active\'-এ পরিবর্তন করা হয়েছে।', 0, '2026-02-11 13:35:03', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -1730,8 +1801,9 @@ CREATE TABLE `pharmacies` (
 
 INSERT INTO `pharmacies` (`id`, `pharmacy_type`, `name`, `branch_id`, `license_number`, `phone`, `email`, `address`, `status`, `created_at`, `updated_at`) VALUES
 (1, 'Outside', 'Lazz Pharma', NULL, '88765jhg875', '222', 'pharmacy@gmail.com', 'house 87 road 17 sector 11,uttara,dhaka', 'Active', '2026-02-03 09:51:59', '2026-02-03 09:51:59'),
-(2, 'Hospital', 'Square Hospitals pharmacy', 1, '1232SFF676', '33556778', 'hospitalpharmacyadmin@gmail.com', 'Panthapath, Dhaka', 'Active', '2026-02-07 11:51:30', '2026-02-07 11:59:00'),
-(3, 'Hospital', 'Square Hospitals pharmacy', 2, '34235fdsfd', '6575678676', 'hospitalpharmacyadmin2@gmail.com', 'Gulshan 2, Dhaka', 'Active', '2026-02-07 12:00:55', '2026-02-07 12:00:55');
+(2, 'Hospital', 'Square Hospitals pharmacy', 1, '1232SFF676', '33556778', 'hospitalpharmacyadmin@gmail.com', 'Panthapath, Dhaka', 'Active', '2026-02-07 11:51:30', '2026-02-11 13:27:28'),
+(3, 'Hospital', 'Square Hospitals pharmacy', 2, '34235fdsfd', '6575678676', 'hospitalpharmacyadmin2@gmail.com', 'Gulshan 2, Dhaka', 'Active', '2026-02-07 12:00:55', '2026-02-07 12:00:55'),
+(4, 'Outside', 'sabbir Pharma', NULL, 'kghui0940950', '999222', 'shinchanadmin@gmail.com', 'house 3 , road 11, Sitakunda, Chattogram, Chattogram', 'Active', '2026-02-11 13:47:32', '2026-02-11 13:47:32');
 
 -- --------------------------------------------------------
 
@@ -1753,7 +1825,8 @@ CREATE TABLE `pharmacy_admins` (
 INSERT INTO `pharmacy_admins` (`id`, `pharmacy_id`, `user_id`, `assigned_at`) VALUES
 (1, 1, 22, '2026-02-03 09:51:59'),
 (2, 2, 32, '2026-02-07 11:51:30'),
-(3, 3, 33, '2026-02-07 12:00:55');
+(3, 3, 33, '2026-02-07 12:00:55'),
+(4, 4, 43, '2026-02-11 13:47:32');
 
 -- --------------------------------------------------------
 
@@ -1784,7 +1857,8 @@ CREATE TABLE `pharmacy_applications` (
 --
 
 INSERT INTO `pharmacy_applications` (`id`, `pharmacy_name`, `owner_name`, `email`, `phone`, `address`, `license_number`, `license_document`, `trade_license`, `other_documents`, `status`, `rejection_reason`, `reviewed_by`, `reviewed_at`, `created_at`) VALUES
-(1, 'Lazz Pharma', 'pharmacy', 'pharmacy@gmail.com', '222', 'house 87 road 17 sector 11,uttara,dhaka', '88765jhg875', 'uploads/pharmacy_applications/6981c4711fc54_544629906_808510351708736_7670690992914183445_n.jpg', 'uploads/pharmacy_applications/6981c47120156_Screenshot 2025-03-25 004215.png', NULL, 'Approved', NULL, 10, '2026-02-03 09:51:59', '2026-02-03 09:48:33');
+(1, 'Lazz Pharma', 'pharmacy', 'pharmacy@gmail.com', '222', 'house 87 road 17 sector 11,uttara,dhaka', '88765jhg875', 'uploads/pharmacy_applications/6981c4711fc54_544629906_808510351708736_7670690992914183445_n.jpg', 'uploads/pharmacy_applications/6981c47120156_Screenshot 2025-03-25 004215.png', NULL, 'Approved', NULL, 10, '2026-02-03 09:51:59', '2026-02-03 09:48:33'),
+(2, 'sabbir Pharma', 'shinchan', 'shinchanadmin@gmail.com', '999222', 'house 3 , road 11, Sitakunda, Chattogram, Chattogram', 'kghui0940950', 'uploads/pharmacy_applications/698c884da26e7_10643.jpg', 'uploads/pharmacy_applications/698c884da297f_10641.jpg', NULL, 'Approved', NULL, 10, '2026-02-11 13:47:32', '2026-02-11 13:46:53');
 
 -- --------------------------------------------------------
 
@@ -1933,7 +2007,8 @@ INSERT INTO `prescriptions` (`id`, `booking_id`, `diagnosis`, `advice`, `doctor_
 (16, 7, 'ss', '', NULL, NULL, '2026-01-29 15:54:07', '2026-01-29 15:54:07', NULL, NULL),
 (17, 2, 'hhh', '', NULL, NULL, '2026-02-02 10:00:33', '2026-02-02 10:00:33', NULL, NULL),
 (18, 6, 's', '', 1, '2026-02-03 03:52:05', '2026-02-03 08:52:05', '2026-02-03 08:52:05', NULL, NULL),
-(19, 5, 's', '', 1, '2026-02-03 04:03:22', '2026-02-03 09:03:22', '2026-02-03 09:03:22', NULL, NULL);
+(19, 5, 's', '', 1, '2026-02-03 04:03:22', '2026-02-03 09:03:22', '2026-02-03 09:03:22', NULL, NULL),
+(20, 21, 'gff', 'ghhg', 3, '2026-02-11 04:53:30', '2026-02-11 09:53:30', '2026-02-11 09:53:30', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -1995,7 +2070,8 @@ INSERT INTO `prescription_medicines` (`id`, `prescription_id`, `medicine_name`, 
 (4, 16, 'Napa', '1+1+1', '30days'),
 (5, 17, 'Napa', '1+1+1', '30days'),
 (6, 18, 'Napa', '1+1+1', '30days'),
-(7, 19, 'Napa', '1+1+1', '30days');
+(7, 19, 'Napa', '1+1+1', '30days'),
+(8, 20, 'Napa', '1+1+1', '2');
 
 -- --------------------------------------------------------
 
@@ -2077,7 +2153,68 @@ INSERT INTO `specializations` (`id`, `name_en`, `name_bn`) VALUES
 (5, 'General Surgery', 'জেনারেল সার্জারি'),
 (6, 'Dermatology', 'ডার্মাটোলজি'),
 (7, 'Gastroenterology', 'গ্যাস্ট্রোএন্টারোলজি'),
-(8, 'ENT', 'ইএনটি');
+(8, 'ENT', 'ইএনটি'),
+(9, 'General Physician', 'সাধারণ চিকিৎসক'),
+(10, 'Cardiology', 'হৃদরোগ বিশেষজ্ঞ'),
+(11, 'Dermatology', 'চর্ম ও যৌন রোগ বিশেষজ্ঞ'),
+(12, 'Pediatrics', 'শিশু রোগ বিশেষজ্ঞ'),
+(13, 'Gynecology & Obstetrics', 'গাইনোকোলজি ও অবস্টেট্রিক্স'),
+(14, 'Neurology', 'নিউরোলজি (স্নায়ুরোগ)'),
+(15, 'Orthopedics', 'অর্থোপেডিকস (হাড় ও জোড়)'),
+(16, 'Gastroenterology', 'গ্যাস্ট্রোলিভার (পরিপাকতন্ত্র)'),
+(17, 'ENT (Ear, Nose, Throat)', 'নাক, কান, গলা রোগ বিশেষজ্ঞ'),
+(18, 'Urology', 'ইউরোলজি (মূত্রনালী ও কিডনি)'),
+(19, 'Nephrology', 'নেফ্রোলজি (কিডনি রোগ)'),
+(20, 'Psychiatry', 'মানসিক রোগ'),
+(21, 'Oncology', 'অনকোলজি (ক্যান্সার)'),
+(22, 'Pulmonology', 'বক্ষব্যাধি ও এজমা'),
+(23, 'Endocrinology & Diabetes', 'ডায়াবেটিস ও হরমোন'),
+(24, 'Ophthalmology', 'চক্ষু বিশেষজ্ঞ'),
+(25, 'Dental Surgery', 'ডেন্টাল (দাঁত ও মুখ)'),
+(26, 'Physical Medicine', 'ফিজিক্যাল মেডিসিন'),
+(27, 'Nutritionist', 'পুষ্টিবিদ'),
+(28, 'Hematology', 'হেমাটোলজি (রক্ত রোগ)'),
+(29, 'Rheumatology', 'বাত ও ব্যথা'),
+(30, 'Anesthesiology', 'অ্যানেস্থেসিয়া'),
+(31, 'Plastic Surgery', 'প্লাস্টিক সার্জারি'),
+(32, 'Neurosurgery', 'নিউরোসার্জারি'),
+(33, 'Cardiothoracic Surgery', 'কার্ডিওথোরাসিক সার্জারি'),
+(34, 'Vascular Surgery', 'ভাস্কুলার সার্জারি'),
+(35, 'Pediatric Surgery', 'শিশু সার্জারি'),
+(36, 'Colorectal Surgery', 'কলোরেক্টাল সার্জারি'),
+(37, 'Hepatology', 'হেপাটোলজি (লিভার)'),
+(38, 'Neonatology', 'নবজাতক'),
+(39, 'Infectious Disease', 'সংক্রামক রোগ'),
+(40, 'Internal Medicine', 'ইন্টারনাল মেডিসিন'),
+(41, 'General Surgery', 'জেনারেল সার্জারি'),
+(42, 'Radiology & Imaging', 'রেডিওলজি ও ইমেজিং'),
+(43, 'Pathology', 'প্যাথলজি'),
+(44, 'Microbiology', 'মাইক্রোবায়োলজি'),
+(45, 'Biochemistry', 'বায়োকেমিস্ট্রি'),
+(46, 'Forensic Medicine', 'ফরেনসিক মেডিসিন'),
+(47, 'Community Medicine', 'কমিউনিটি মেডিসিন'),
+(48, 'Pharmacology', 'ফার্মাকোলজি'),
+(49, 'Physiology', 'ফিজিওলজি'),
+(50, 'Anatomy', 'অ্যানাটমি'),
+(51, 'Family Medicine', 'ফ্যামিলি মেডিসিন'),
+(52, 'Geriatrics', 'জেরিয়াট্রিক্স (বার্ধক্যজনিত রোগ)'),
+(53, 'Pain Management', 'পেইন ম্যানেজমেন্ট'),
+(54, 'Sexual Medicine', 'সেক্সুয়াল মেডিসিন'),
+(55, 'Allergy & Immunology', 'এলার্জি ও ইমিউনোলজি'),
+(56, 'Burn & Plastic Surgery', 'বার্ন ও প্লাস্টিক সার্জারি'),
+(57, 'Occupational Therapy', 'অকুপেশনাল থেরাপি'),
+(58, 'Physiotherapy', 'ফিজিওথেরাপি'),
+(59, 'Speech Therapy', 'স্পিচ থেরাপি'),
+(60, 'Clinical Psychology', 'ক্লিনিক্যাল সাইকোলজি'),
+(61, 'Critical Care Medicine', 'ক্রিটিক্যাল কেয়ার মেডিসিন'),
+(62, 'Emergency Medicine', 'ইমার্জেন্সি মেডিসিন'),
+(63, 'Nuclear Medicine', 'নিউক্লিয়ার মেডিসিন'),
+(64, 'Transfusion Medicine', 'ট্রান্সফিউশন মেডিসিন'),
+(65, 'Virology', 'ভাইরোলজি'),
+(66, 'Parasitology', 'প্যারাসাইটোলজি'),
+(67, 'Oral & Maxillofacial Surgery', 'ওরাল ও ম্যাক্সিলোফেসিয়াল সার্জারি'),
+(68, 'Orthodontics', 'অর্থোডন্টিক্স (দাঁত সোজা করা)'),
+(69, 'Prosthodontics', 'প্রস্থোডন্টিক্স (কৃত্রিম দাঁত)');
 
 -- --------------------------------------------------------
 
@@ -2103,7 +2240,61 @@ INSERT INTO `symptoms` (`id`, `symptom_name_en`, `symptom_name_bn`) VALUES
 (5, 'Persistent Cough', 'কাশি'),
 (6, 'Abdominal Pain', 'পেটে ব্যথা'),
 (7, 'Skin Rash', 'ত্বকে ফুসকুড়ি'),
-(8, 'Dizziness', 'মাথা ঘোরা');
+(8, 'Dizziness', 'মাথা ঘোরা'),
+(9, 'Weight Gain', 'ওজন বেড়ে যাওয়া'),
+(10, 'Loss of Appetite', 'ক্ষুধা মন্দা / অরুচি'),
+(11, 'Excessive Thirst', 'অতিরিক্ত পিপাসা'),
+(12, 'Frequent Urination', 'ঘন ঘন প্রস্রাব'),
+(13, 'Burning Urination', 'প্রস্রাবে জ্বালাপোড়া'),
+(14, 'Blood in Urine', 'প্রস্রাবে রক্ত'),
+(15, 'Insomnia', 'অনিদ্রা / ঘুম না আসা'),
+(16, 'Excessive Sleep', 'অতিরিক্ত ঘুম'),
+(17, 'Anxiety', 'দুশ্চিন্তা / উদ্বেগ'),
+(18, 'Depression', 'বিষণ্নতা'),
+(19, 'Mood Swings', 'মেজাজ খিটখিটে হওয়া'),
+(20, 'Memory Loss', 'স্মৃতিশক্তি কমে যাওয়া'),
+(21, 'Vision Problems', 'চোখে ঝাপসা দেখা'),
+(22, 'Eye Pain', 'চোখ ব্যথা'),
+(23, 'Red Eyes', 'চোখ লাল হওয়া'),
+(24, 'Ear Pain', 'কান ব্যথা'),
+(25, 'Hearing Loss', 'কানে কম শোনা'),
+(26, 'Ringing in Ears', 'কানে ভোঁ ভোঁ শব্দ'),
+(27, 'Nose Bleed', 'নাক দিয়ে রক্ত পড়া'),
+(28, 'Toothache', 'দাঁত ব্যথা'),
+(29, 'Bleeding Gums', 'মাড়ি দিয়ে রক্ত পড়া'),
+(30, 'Bad Breath', 'মুখে দুর্গন্ধ'),
+(31, 'Dry Mouth', 'মুখ শুকিয়ে যাওয়া'),
+(32, 'Mouth Ulcer', 'মুখে ঘা'),
+(33, 'Difficulty Swallowing', 'গিলতে সমস্যা'),
+(34, 'Hoarseness', 'গলার স্বর বসে যাওয়া'),
+(35, 'Shivering', 'কাঁপুনি'),
+(36, 'Sweating', 'অতিরিক্ত ঘাম'),
+(37, 'Cold Hands/Feet', 'হাত-পা ঠান্ডা হয়ে যাওয়া'),
+(38, 'Numbness', 'হাত-পা অবশ লাগা'),
+(39, 'Tremors', 'হাত-পা কাঁপা'),
+(40, 'Fainting', 'জ্ঞান হারানো / অজ্ঞান হওয়া'),
+(41, 'Seizures', 'খিঁচুনি'),
+(42, 'Paralysis', 'পক্ষাঘাত / প্যারালাইসিস'),
+(43, 'Speech Difficulty', 'কথা বলতে সমস্যা'),
+(44, 'Confusion', 'বিভ্রান্তি'),
+(45, 'Indigestion', 'বদহজম'),
+(46, 'Bloating', 'পেট ফাঁপা'),
+(47, 'Heartburn', 'বুক জ্বালাপোড়া'),
+(48, 'Blood in Stool', 'পায়খানার সাথে রক্ত'),
+(49, 'Anal Pain', 'মলদ্বারে ব্যথা'),
+(50, 'Menstrual Pain', 'মাসিকের সময় ব্যথা'),
+(51, 'Irregular Periods', 'অনিয়মিত মাসিক'),
+(52, 'Heavy Bleeding', 'মাসিকে অতিরিক্ত রক্তক্ষরণ'),
+(53, 'Vaginal Discharge', 'সাদাস্রাব'),
+(54, 'Breast Pain', 'স্তনে ব্যথা'),
+(55, 'Lump in Breast', 'স্তনে চাকা'),
+(56, 'Erectile Dysfunction', 'যৌন অক্ষমতা'),
+(57, 'Low Libido', 'যৌন আগ্রহ কমে যাওয়া'),
+(58, 'Infertility', 'বন্ধ্যাত্ব'),
+(59, 'Snoring', 'নাক ডাকা'),
+(60, 'Sleep Apnea', 'ঘুমের মধ্যে শ্বাস বন্ধ হওয়া'),
+(61, 'Allergic Reaction', 'এলার্জি'),
+(62, 'Sneezing', 'হাঁচি');
 
 -- --------------------------------------------------------
 
@@ -2122,11 +2313,125 @@ CREATE TABLE `symptom_specialization_mapping` (
 
 INSERT INTO `symptom_specialization_mapping` (`symptom_id`, `specialization_id`) VALUES
 (1, 1),
+(1, 9),
+(1, 10),
 (2, 1),
+(2, 10),
+(2, 22),
+(2, 40),
 (3, 2),
+(4, 4),
+(4, 9),
+(4, 12),
+(4, 40),
 (6, 7),
 (7, 6),
-(8, 2);
+(7, 11),
+(8, 2),
+(8, 9),
+(8, 14),
+(8, 17),
+(9, 23),
+(9, 27),
+(9, 40),
+(10, 23),
+(10, 27),
+(10, 40),
+(11, 23),
+(11, 40),
+(12, 23),
+(12, 40),
+(13, 18),
+(13, 19),
+(14, 18),
+(14, 19),
+(15, 2),
+(15, 14),
+(15, 20),
+(15, 60),
+(16, 2),
+(16, 14),
+(16, 20),
+(16, 60),
+(17, 2),
+(17, 14),
+(17, 20),
+(17, 60),
+(18, 2),
+(18, 14),
+(18, 20),
+(18, 60),
+(19, 2),
+(19, 14),
+(19, 20),
+(19, 60),
+(20, 2),
+(20, 14),
+(20, 20),
+(20, 60),
+(21, 24),
+(22, 24),
+(23, 24),
+(24, 17),
+(25, 17),
+(26, 17),
+(27, 17),
+(28, 25),
+(28, 67),
+(29, 25),
+(29, 67),
+(30, 25),
+(30, 67),
+(32, 25),
+(32, 67),
+(35, 23),
+(35, 40),
+(36, 23),
+(36, 40),
+(38, 2),
+(38, 14),
+(38, 32),
+(39, 2),
+(39, 14),
+(39, 32),
+(40, 2),
+(40, 14),
+(40, 32),
+(41, 2),
+(41, 14),
+(41, 32),
+(42, 2),
+(42, 14),
+(42, 32),
+(43, 2),
+(43, 14),
+(43, 32),
+(44, 2),
+(44, 14),
+(44, 20),
+(44, 60),
+(45, 7),
+(45, 9),
+(45, 16),
+(46, 7),
+(46, 9),
+(46, 16),
+(48, 7),
+(48, 9),
+(48, 16),
+(48, 36),
+(50, 13),
+(51, 13),
+(52, 13),
+(53, 13),
+(54, 13),
+(55, 13),
+(56, 18),
+(56, 54),
+(57, 18),
+(57, 54),
+(58, 18),
+(58, 54);
 
 -- --------------------------------------------------------
 
@@ -2767,12 +3072,15 @@ INSERT INTO `users` (`id`, `full_name`, `email`, `phone`, `password_hash`, `date
 (22, 'pharmacy', 'pharmacy@gmail.com', '222', '$2y$10$YQqSZ9E3nolRcvzHo0rwS.VB5LsUNa0ZnkTgjRalvv55Nd.Fjxi4C', NULL, NULL, 'PharmacyAdmin', 1, 'uploads/profiles/profile_6981c9520a497.png', 0, NULL, 'Unavailable', NULL, NULL, '2026-02-03 09:51:59', '2026-02-03 10:09:22', NULL, NULL),
 (23, 'staff', 'staff@gmail.com', '01625896999', '$2y$10$h2a8ew4i/fmiJFdN4qxmjO3LIQ4m5AdoQtavtzJKIhknVlwlQGm/y', NULL, NULL, 'PharmacyStaff', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-02-03 10:11:44', '2026-02-03 10:11:44', NULL, NULL),
 (24, 'staff1', 'staff1@gmail.com', '01625893333', '$2y$10$/2Ouc1PK8UXUy3KtKY5sZ.hRuBDEqxfuwGEOeFgG0FluNGcMVunVG', NULL, NULL, 'PharmacyStaff', 1, 'uploads/profiles/profile_6981cdb971986.jpg', 0, NULL, 'Unavailable', NULL, NULL, '2026-02-03 10:20:19', '2026-02-03 10:28:09', NULL, NULL),
-(25, 'user', 'user@gmail.com', '01301201201', '$2y$10$u6jrw1VfM8a2.aEOQtxgcu3bx/PBMxLjPDChmwJa8j1rxpxIudX/S', NULL, NULL, 'Patient', 1, NULL, 0, NULL, 'Unavailable', NULL, 14, '2026-02-06 11:33:39', '2026-02-07 07:35:06', NULL, NULL),
+(25, 'user', 'user@gmail.com', '01301201201', '$2y$10$u6jrw1VfM8a2.aEOQtxgcu3bx/PBMxLjPDChmwJa8j1rxpxIudX/S', '2003-01-05', NULL, 'Patient', 1, NULL, 0, NULL, 'Unavailable', NULL, 14, '2026-02-06 11:33:39', '2026-02-11 09:54:36', NULL, NULL),
 (29, 'driver1', 'driver1@gmail.com', '01521010101', '$2y$10$KgrNFkMtXI5LLtL.tIhU3./o8ViaMjiPwSYavykDcwyh.eb6r91zm', NULL, NULL, 'AmbulanceDriver', 1, NULL, 0, NULL, 'Unavailable', NULL, 14, '2026-02-06 11:37:39', '2026-02-06 11:37:39', NULL, NULL),
 (30, 'tech', 'tech@gmail.com', '01710101010', '$2y$10$Lv4q1BflDoQwkC.r2.usiOa/cm/s6NdVRIVBX1evVPrfxG/DYK2iu', NULL, NULL, 'Technician', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-02-06 11:51:22', '2026-02-06 11:51:22', NULL, NULL),
 (31, 'blood', 'blood@gmail.com', '01510121201', '$2y$10$KZYRbSI4ArJCsDxbznB5Luhk4gCSXXUjlTZuYNGfUCpGGiJds7veO', NULL, NULL, 'Technician', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-02-06 12:46:11', '2026-02-06 12:46:11', NULL, NULL),
 (32, 'hospitalpharmacyadmin', 'hospitalpharmacyadmin@gmail.com', '012764643394', '$2y$10$COHvEb/IGaInEqsq2XOuSufoSSkeaSf4AGWJ1SC.qL33.Ig5EM4Wy', NULL, NULL, 'PharmacyAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-02-07 11:51:30', '2026-02-07 11:52:23', NULL, NULL),
-(33, 'hospitalpharmacyadmin2', 'hospitalpharmacyadmin2@gmail.com', '28687548457', '$2y$10$.q3WLtRZDuDcq9edZw34B..a.xnCg2CPfvQlHNojgg9.UmsiC3YD2', NULL, NULL, 'PharmacyAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-02-07 12:00:55', '2026-02-07 12:01:31', NULL, NULL);
+(33, 'hospitalpharmacyadmin2', 'hospitalpharmacyadmin2@gmail.com', '28687548457', '$2y$10$.q3WLtRZDuDcq9edZw34B..a.xnCg2CPfvQlHNojgg9.UmsiC3YD2', NULL, NULL, 'PharmacyAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-02-07 12:00:55', '2026-02-07 12:01:31', NULL, NULL),
+(41, 'Test Admin', 'admin@expired.test', '01999999999', 'hash', NULL, NULL, 'SuperHospitalAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-02-11 07:28:47', '2026-02-11 07:28:47', NULL, NULL),
+(42, 'shinchan', 'shinchan@gmail.com', '01625896000', '$2y$10$TmW9XRK1R8l5hoWYdXcQfemKufhiAIgZHlDXVVFIWDYSjagDWZ.Y.', NULL, NULL, 'SuperHospitalAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-02-11 07:47:35', '2026-02-11 07:48:14', NULL, NULL),
+(43, 'shinchan', 'shinchanadmin@gmail.com', '999222', '$2y$10$cIc4xjiaFit94j8XGWyyzejQIQUEG0QaKMN9Am4ED/hWGHrnAft/a', NULL, NULL, 'PharmacyAdmin', 1, 'uploads/profiles/profile_698c8f64c7255.jpg', 0, NULL, 'Unavailable', NULL, NULL, '2026-02-11 13:47:32', '2026-02-11 14:17:08', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -2861,7 +3169,7 @@ CREATE TABLE `vw_active_branches` (
 ,`branch_name` varchar(150)
 ,`address` text
 ,`hotline` varchar(255)
-,`status` enum('Active','Inactive','Pending','Rejected')
+,`status` varchar(50)
 ,`is_main_branch` tinyint(1)
 ,`created_at` timestamp
 ,`updated_at` timestamp
@@ -2904,7 +3212,7 @@ CREATE TABLE `vw_active_hospitals` (
 ,`hospital_type` enum('Government','Private')
 ,`license_number` varchar(50)
 ,`license_expiry_date` date
-,`status` enum('Active','Inactive')
+,`status` enum('Active','Inactive','LicenseExpired')
 ,`created_at` timestamp
 ,`updated_at` timestamp
 ,`deleted_at` timestamp
@@ -3231,7 +3539,7 @@ CREATE TABLE `vw_branches_with_services` (
 ,`hospital_name` varchar(150)
 ,`address` text
 ,`hotline` varchar(255)
-,`status` enum('Active','Inactive','Pending','Rejected')
+,`status` varchar(50)
 ,`division_name` varchar(50)
 ,`district_name` varchar(50)
 ,`upazila_name` varchar(50)
@@ -3272,7 +3580,7 @@ CREATE TABLE `vw_open_branches` (
 ,`branch_name` varchar(150)
 ,`address` text
 ,`hotline` varchar(255)
-,`status` enum('Active','Inactive','Pending','Rejected')
+,`status` varchar(50)
 ,`is_main_branch` tinyint(1)
 ,`created_at` timestamp
 ,`updated_at` timestamp
@@ -3967,7 +4275,10 @@ ALTER TABLE `ambulance_rides`
   ADD KEY `idx_pickup_location` (`pickup_latitude`,`pickup_longitude`),
   ADD KEY `idx_requested_at` (`requested_at`),
   ADD KEY `destination_hospital_id` (`destination_hospital_id`),
-  ADD KEY `destination_branch_id` (`destination_branch_id`);
+  ADD KEY `destination_branch_id` (`destination_branch_id`),
+  ADD KEY `idx_driver_status` (`driver_id`,`status`),
+  ADD KEY `idx_status_type_requested` (`status`,`ambulance_type`,`requested_at`),
+  ADD KEY `idx_driver_created` (`driver_id`,`created_at`);
 
 --
 -- Indexes for table `beds`
@@ -4183,7 +4494,8 @@ ALTER TABLE `driver_earnings`
   ADD UNIQUE KEY `uk_ride_id` (`ride_id`),
   ADD KEY `idx_driver` (`driver_id`),
   ADD KEY `idx_ride` (`ride_id`),
-  ADD KEY `idx_date` (`earning_date`);
+  ADD KEY `idx_date` (`earning_date`),
+  ADD KEY `idx_driver_date` (`driver_id`,`earning_date`);
 
 --
 -- Indexes for table `hospitals`
@@ -4288,6 +4600,13 @@ ALTER TABLE `lab_test_categories`
   ADD KEY `deleted_by` (`deleted_by`);
 
 --
+-- Indexes for table `license_notifications`
+--
+ALTER TABLE `license_notifications`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `unique_notification` (`hospital_id`,`days_remaining`);
+
+--
 -- Indexes for table `medical_records`
 --
 ALTER TABLE `medical_records`
@@ -4361,7 +4680,8 @@ ALTER TABLE `pharmacy_invoices`
   ADD UNIQUE KEY `invoice_number` (`invoice_number`),
   ADD KEY `idx_invoice_number` (`invoice_number`),
   ADD KEY `idx_pharmacy_date` (`pharmacy_id`,`created_at`),
-  ADD KEY `idx_payment_status` (`payment_status`);
+  ADD KEY `idx_payment_status` (`payment_status`),
+  ADD KEY `idx_pharmacy_created` (`pharmacy_id`,`created_at`);
 
 --
 -- Indexes for table `pharmacy_invoice_items`
@@ -4377,7 +4697,8 @@ ALTER TABLE `pharmacy_invoice_items`
 ALTER TABLE `pharmacy_orders`
   ADD PRIMARY KEY (`id`),
   ADD KEY `pharmacy_id` (`pharmacy_id`),
-  ADD KEY `user_id` (`user_id`);
+  ADD KEY `user_id` (`user_id`),
+  ADD KEY `idx_pharmacy_status` (`pharmacy_id`,`status`);
 
 --
 -- Indexes for table `pharmacy_staff`
@@ -4395,7 +4716,9 @@ ALTER TABLE `pharmacy_stock`
   ADD UNIQUE KEY `unique_pharmacy_medicine_batch` (`pharmacy_id`,`medicine_id`,`batch_number`),
   ADD KEY `idx_pharmacy` (`pharmacy_id`),
   ADD KEY `idx_medicine` (`medicine_id`),
-  ADD KEY `idx_expiry` (`expiry_date`);
+  ADD KEY `idx_expiry` (`expiry_date`),
+  ADD KEY `idx_pharmacy_quantity` (`pharmacy_id`,`quantity`),
+  ADD KEY `idx_pharmacy_reorder` (`pharmacy_id`,`quantity`,`reorder_level`);
 
 --
 -- Indexes for table `prescriptions`
@@ -4431,7 +4754,8 @@ ALTER TABLE `prescription_lab_tests`
 --
 ALTER TABLE `prescription_medicines`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `prescription_id` (`prescription_id`);
+  ADD KEY `prescription_id` (`prescription_id`),
+  ADD KEY `idx_prescription` (`prescription_id`);
 
 --
 -- Indexes for table `ratings`
@@ -4522,7 +4846,8 @@ ALTER TABLE `users`
   ADD KEY `idx_users_role_status` (`role`,`is_active`),
   ADD KEY `idx_deleted_at` (`deleted_at`),
   ADD KEY `idx_users_deleted_at` (`deleted_at`),
-  ADD KEY `idx_users_deleted_by` (`deleted_by`);
+  ADD KEY `idx_users_deleted_by` (`deleted_by`),
+  ADD KEY `idx_donor_search` (`is_donor`,`donor_availability`,`is_active`,`deleted_at`,`blood_group`,`district_id`);
 ALTER TABLE `users` ADD FULLTEXT KEY `ft_users_name` (`full_name`);
 
 --
@@ -4533,7 +4858,7 @@ ALTER TABLE `users` ADD FULLTEXT KEY `ft_users_name` (`full_name`);
 -- AUTO_INCREMENT for table `activity_logs`
 --
 ALTER TABLE `activity_logs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=212;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=246;
 
 --
 -- AUTO_INCREMENT for table `activity_log_actions`
@@ -4611,13 +4936,13 @@ ALTER TABLE `blood_requests`
 -- AUTO_INCREMENT for table `bookings`
 --
 ALTER TABLE `bookings`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
 
 --
 -- AUTO_INCREMENT for table `branch_admins`
 --
 ALTER TABLE `branch_admins`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
 
 --
 -- AUTO_INCREMENT for table `branch_availability`
@@ -4677,7 +5002,7 @@ ALTER TABLE `doctor_schedules`
 -- AUTO_INCREMENT for table `doctor_signatures`
 --
 ALTER TABLE `doctor_signatures`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `doctor_verification_history`
@@ -4695,13 +5020,13 @@ ALTER TABLE `driver_earnings`
 -- AUTO_INCREMENT for table `hospitals`
 --
 ALTER TABLE `hospitals`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT for table `hospital_branches`
 --
 ALTER TABLE `hospital_branches`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT for table `hospital_doctor_assoc`
@@ -4752,10 +5077,16 @@ ALTER TABLE `lab_test_categories`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
+-- AUTO_INCREMENT for table `license_notifications`
+--
+ALTER TABLE `license_notifications`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `medical_records`
 --
 ALTER TABLE `medical_records`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `medicines`
@@ -4767,25 +5098,25 @@ ALTER TABLE `medicines`
 -- AUTO_INCREMENT for table `notifications`
 --
 ALTER TABLE `notifications`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=52;
 
 --
 -- AUTO_INCREMENT for table `pharmacies`
 --
 ALTER TABLE `pharmacies`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `pharmacy_admins`
 --
 ALTER TABLE `pharmacy_admins`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `pharmacy_applications`
 --
 ALTER TABLE `pharmacy_applications`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `pharmacy_delivery_orders`
@@ -4827,7 +5158,7 @@ ALTER TABLE `pharmacy_stock`
 -- AUTO_INCREMENT for table `prescriptions`
 --
 ALTER TABLE `prescriptions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
 -- AUTO_INCREMENT for table `prescription_admission_recommendations`
@@ -4845,7 +5176,7 @@ ALTER TABLE `prescription_lab_tests`
 -- AUTO_INCREMENT for table `prescription_medicines`
 --
 ALTER TABLE `prescription_medicines`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `ratings`
@@ -4863,13 +5194,13 @@ ALTER TABLE `soft_delete_audit_trail`
 -- AUTO_INCREMENT for table `specializations`
 --
 ALTER TABLE `specializations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=70;
 
 --
 -- AUTO_INCREMENT for table `symptoms`
 --
 ALTER TABLE `symptoms`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=719;
 
 --
 -- AUTO_INCREMENT for table `technician_documents`
@@ -4899,7 +5230,7 @@ ALTER TABLE `upazilas`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=34;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=44;
 
 --
 -- Constraints for dumped tables

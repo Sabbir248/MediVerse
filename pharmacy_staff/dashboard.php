@@ -26,31 +26,45 @@ $profile_image = $user_data['profile_image'] ?? '';
 
 // Get Stats
 $today = date('Y-m-d');
+$tomorrow = date('Y-m-d', strtotime('+1 day'));
 $stats = [];
 
-// Today's Sales
-$result = $conn->query("SELECT COUNT(*) as count, COALESCE(SUM(total_amount), 0) as total FROM pharmacy_invoices WHERE pharmacy_id = $pharmacy_id AND DATE(created_at) = '$today'");
-$sales_data = $result->fetch_assoc();
+// Today's Sales (prepared statement + range comparison instead of DATE())
+$sales_stmt = $conn->prepare("SELECT COUNT(*) as count, COALESCE(SUM(total_amount), 0) as total FROM pharmacy_invoices WHERE pharmacy_id = ? AND created_at >= ? AND created_at < ?");
+$sales_stmt->bind_param("iss", $pharmacy_id, $today, $tomorrow);
+$sales_stmt->execute();
+$sales_data = $sales_stmt->get_result()->fetch_assoc();
 $stats['today_invoices'] = $sales_data['count'];
 $stats['today_sales'] = $sales_data['total'];
+$sales_stmt->close();
 
-// Low Stock
-$result = $conn->query("SELECT COUNT(*) as count FROM pharmacy_stock WHERE pharmacy_id = $pharmacy_id AND quantity <= reorder_level");
-$stats['low_stock'] = $result->fetch_assoc()['count'];
-
-// Total Medicines
-$result = $conn->query("SELECT COUNT(*) as count FROM pharmacy_stock WHERE pharmacy_id = $pharmacy_id AND quantity > 0");
-$stats['total_medicines'] = $result->fetch_assoc()['count'];
+// Stock Stats (2 COUNTs merged into 1 query)
+$stock_stmt = $conn->prepare("SELECT SUM(quantity > 0) as total_medicines, SUM(quantity <= reorder_level) as low_stock FROM pharmacy_stock WHERE pharmacy_id = ?");
+$stock_stmt->bind_param("i", $pharmacy_id);
+$stock_stmt->execute();
+$stock_data = $stock_stmt->get_result()->fetch_assoc();
+$stats['total_medicines'] = $stock_data['total_medicines'] ?? 0;
+$stats['low_stock'] = $stock_data['low_stock'] ?? 0;
+$stock_stmt->close();
 
 // Pending Orders
-$result = $conn->query("SELECT COUNT(*) as count FROM pharmacy_orders WHERE pharmacy_id = $pharmacy_id AND status = 'Pending'");
-$stats['pending_orders'] = $result->fetch_assoc()['count'];
+$orders_stmt = $conn->prepare("SELECT COUNT(*) as count FROM pharmacy_orders WHERE pharmacy_id = ? AND status = 'Pending'");
+$orders_stmt->bind_param("i", $pharmacy_id);
+$orders_stmt->execute();
+$stats['pending_orders'] = $orders_stmt->get_result()->fetch_assoc()['count'];
+$orders_stmt->close();
 
-// Recent Invoices
-$recent_invoices = $conn->query("SELECT * FROM pharmacy_invoices WHERE pharmacy_id = $pharmacy_id ORDER BY created_at DESC LIMIT 5");
+// Recent Invoices (SELECT specific columns instead of *)
+$inv_stmt = $conn->prepare("SELECT id, invoice_number, total_amount, created_at FROM pharmacy_invoices WHERE pharmacy_id = ? ORDER BY created_at DESC LIMIT 5");
+$inv_stmt->bind_param("i", $pharmacy_id);
+$inv_stmt->execute();
+$recent_invoices = $inv_stmt->get_result();
 
-// Recent Orders
-$recent_orders = $conn->query("SELECT * FROM pharmacy_orders WHERE pharmacy_id = $pharmacy_id ORDER BY created_at DESC LIMIT 5");
+// Recent Orders (SELECT specific columns instead of *)
+$ord_stmt = $conn->prepare("SELECT id, status, total_amount, created_at FROM pharmacy_orders WHERE pharmacy_id = ? ORDER BY created_at DESC LIMIT 5");
+$ord_stmt->bind_param("i", $pharmacy_id);
+$ord_stmt->execute();
+$recent_orders = $ord_stmt->get_result();
 
 include_once('includes/header.php');
 ?>

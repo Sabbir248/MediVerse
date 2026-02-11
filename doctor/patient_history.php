@@ -22,11 +22,30 @@ if (isset($_GET['id']) && !empty($_GET['id'])) {
         if ($patient_result->num_rows === 0) {
             $error_message = "রোগী পাওয়া যায়নি। অনুগ্রহ করে রোগীর আইডি যাচাই করুন।";
         } else {
+        // --- Access Control Check ---
+        // Doctors can only view history of patients they have treated or are scheduled to treat.
+        $access_check = $conn->prepare("
+            SELECT 1 
+            FROM bookings b 
+            JOIN doctor_schedules ds ON b.doctor_schedule_id = ds.id 
+            WHERE b.user_id = ? AND ds.doctor_id = ?
+            LIMIT 1
+        ");
+        $access_check->bind_param("ii", $patient_id, $_SESSION['doctor_id']);
+        $access_check->execute();
+        if ($access_check->get_result()->num_rows === 0) {
+            $error_message = "আপনি এই রোগীর ইতিহাস দেখার জন্য অনুমোদিত নন। (আপনার সাথে কোনো অ্যাপয়েন্টমেন্ট নেই)";
+            $patient_id = null; // Hide data
+        }
+        $access_check->close();
+
+        if ($patient_id) {
             $patient_row = $patient_result->fetch_assoc();
             $patient_name = $patient_row['full_name'];
             $patient_phone = $patient_row['phone'];
             $patient_email = $patient_row['email'];
             $patient_profile_image = $patient_row['profile_image'];
+        }
         }
         $patient_stmt->close();
     }
@@ -483,35 +502,43 @@ $sql_appointments = "
     LEFT JOIN
         hospitals h ON hb.hospital_id = h.id
     WHERE
-        a.booking_type = 'doctor' AND a.user_id = ?
+        a.booking_type = 'doctor' AND a.user_id = ? AND ds.doctor_id = ?
     ORDER BY
         a.appointment_date DESC
 ";
 $stmt_app = $conn->prepare($sql_appointments);
-$stmt_app->bind_param("i", $patient_id);
+$stmt_app->bind_param("ii", $patient_id, $doctor_id);
 $stmt_app->execute();
 $appointments_with_prescriptions = $stmt_app->get_result();
 
 
-// --- Fetch medical records for this patient ---
-$records_stmt = $conn->prepare("SELECT record_type, title, file_path, record_date FROM medical_records WHERE user_id = ? AND deleted_at IS NULL ORDER BY record_date DESC");
-$records_stmt->bind_param("i", $patient_id);
-$records_stmt->execute();
-$records = $records_stmt->get_result();
-$records_stmt->close();
-// --- Fetch Total Stats ---
+// --- Fetch medical records REMOVED FOR DOCTOR PRIVACY ---
+// Doctors should only see records during active counseling session.
+
+// --- Fetch Total Stats for THIS doctor ---
 $total_appointments = 0;
 $total_prescriptions = 0;
-$total_records = 0;
+$doctor_id = $_SESSION['doctor_id'];
 
-$count_stmt = $conn->prepare("SELECT COUNT(*) as count FROM bookings WHERE booking_type = 'doctor' AND user_id = ?");
-$count_stmt->bind_param("i", $patient_id);
+$count_stmt = $conn->prepare("
+    SELECT COUNT(b.id) as count 
+    FROM bookings b 
+    JOIN doctor_schedules ds ON b.doctor_schedule_id = ds.id 
+    WHERE b.user_id = ? AND ds.doctor_id = ? AND b.booking_type = 'doctor'
+");
+$count_stmt->bind_param("ii", $patient_id, $doctor_id);
 $count_stmt->execute();
 $total_appointments = $count_stmt->get_result()->fetch_assoc()['count'];
 $count_stmt->close();
 
-$pres_count_stmt = $conn->prepare("SELECT COUNT(*) as count FROM prescriptions p JOIN bookings a ON p.booking_id = a.id WHERE a.user_id = ?");
-$pres_count_stmt->bind_param("i", $patient_id);
+$pres_count_stmt = $conn->prepare("
+    SELECT COUNT(p.id) as count 
+    FROM prescriptions p 
+    JOIN bookings a ON p.booking_id = a.id 
+    JOIN doctor_schedules ds ON a.doctor_schedule_id = ds.id
+    WHERE a.user_id = ? AND ds.doctor_id = ?
+");
+$pres_count_stmt->bind_param("ii", $patient_id, $doctor_id);
 $pres_count_stmt->execute();
 $total_prescriptions = $pres_count_stmt->get_result()->fetch_assoc()['count'];
 $pres_count_stmt->close();
@@ -570,15 +597,6 @@ $pres_count_stmt->close();
                     <span class="stat-label">প্রেসক্রিপশন</span>
                 </div>
             </div>
-            <div class="stat-box">
-                <div class="stat-icon records">
-                    <i class="fas fa-file-medical"></i>
-                </div>
-                <div class="stat-details">
-                    <span class="stat-number"><?= $records->num_rows ?></span>
-                    <span class="stat-label">মেডিকেল রেকর্ড</span>
-                </div>
-            </div>
         </div>
 
         <!-- Appointments & Prescriptions -->
@@ -632,38 +650,7 @@ $pres_count_stmt->close();
             </div>
         </div>
 
-        <!-- Medical Records -->
-        <div class="content-card">
-            <div class="card-header">
-                <h3><i class="fas fa-folder-medical"></i> রোগীর আপলোডকৃত রেকর্ডস</h3>
-            </div>
-            <div class="card-body">
-                <?php if($records && $records->num_rows > 0): ?>
-                    <div class="records-grid">
-                        <?php while($rec = $records->fetch_assoc()): ?>
-                            <div class="record-item">
-                                <div class="record-icon">
-                                    <i class="fas fa-file-alt"></i>
-                                </div>
-                                <div class="record-info">
-                                    <h4><?= htmlspecialchars($rec['record_type']) ?></h4>
-                                    <p><i class="fas fa-calendar"></i> <?= date('d M, Y', strtotime($rec['record_date'])) ?></p>
-                                </div>
-                                <a href="../<?= htmlspecialchars($rec['file_path']) ?>" target="_blank" class="btn-record">
-                                    <i class="fas fa-download"></i> ডাউনলোড/দেখুন
-                                </a>
-                            </div>
-                        <?php endwhile; ?>
-                    </div>
-                <?php else: ?>
-                    <div class="empty-state">
-                        <i class="fas fa-folder-open"></i>
-                        <h3>কোনো রেকর্ড নেই</h3>
-                        <p>রোগী কোনো রেকর্ড আপলোড করেননি।</p>
-                    </div>
-                <?php endif; ?>
-            </div>
-        </div>
+
     </section>
 
 <style>

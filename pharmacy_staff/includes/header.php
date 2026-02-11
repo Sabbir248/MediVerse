@@ -41,7 +41,7 @@ $user_full_name = $user_data['full_name'];
                 </button>
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <a href="dashboard.php" style="display: flex; align-items: center;">
-                        <img src="../logo.svg" alt="MediVerse Logo" style="height: 35px;">
+                        <img src="../logo.svg" alt="MediVerse Logo" >
                     </a>
                     <span style="font-size: 16px; font-weight: bold; color: var(--pharmacy-text);" class="d-none d-sm-inline"><?= htmlspecialchars($pharmacy_name) ?></span>
                 </div>

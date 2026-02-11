@@ -77,12 +77,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update_user'])) {
                 if (empty($branch_id)) throw new Exception("অনুগ্রহ করে হাসপাতাল/ল্যাব শাখা নির্বাচন করুন।");
                 
                 // First, remove this user from any other branch they might be admin of
-                $stmt_remove = $conn->prepare("UPDATE hospital_branches SET admin_id = NULL WHERE admin_id = ?");
+                $stmt_remove = $conn->prepare("DELETE FROM branch_admins WHERE user_id = ?");
                 $stmt_remove->bind_param("i", $user_id);
                 $stmt_remove->execute();
+                
                 // Then, assign them to the new branch
-                $stmt_branch = $conn->prepare("UPDATE hospital_branches SET admin_id = ? WHERE id = ?");
-                $stmt_branch->bind_param("ii", $user_id, $branch_id);
+                $stmt_branch = $conn->prepare("INSERT INTO branch_admins (branch_id, user_id, role) VALUES (?, ?, ?)");
+                $stmt_branch->bind_param("iis", $branch_id, $user_id, $new_role);
                 $stmt_branch->execute();
             } 
             elseif ($new_role === 'Doctor') {

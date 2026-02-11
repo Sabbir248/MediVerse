@@ -44,12 +44,21 @@ $pharmacies = $conn->query("
     ORDER BY p.created_at DESC
 ");
 
-// Get statistics
-$total_pharmacies = $conn->query("SELECT COUNT(*) as count FROM pharmacies")->fetch_assoc()['count'];
-$hospital_pharmacies = $conn->query("SELECT COUNT(*) as count FROM pharmacies WHERE pharmacy_type = 'Hospital'")->fetch_assoc()['count'];
-$outside_pharmacies = $conn->query("SELECT COUNT(*) as count FROM pharmacies WHERE pharmacy_type = 'Outside'")->fetch_assoc()['count'];
-$active_pharmacies = $conn->query("SELECT COUNT(*) as count FROM pharmacies WHERE status = 'Active'")->fetch_assoc()['count'];
-$suspended_pharmacies = $conn->query("SELECT COUNT(*) as count FROM pharmacies WHERE status = 'Suspended'")->fetch_assoc()['count'];
+// Get statistics (single query instead of 5)
+$pharmacy_stats = $conn->query("
+    SELECT
+        COUNT(*) as total,
+        SUM(pharmacy_type = 'Hospital') as hospital,
+        SUM(pharmacy_type = 'Outside') as outside,
+        SUM(status = 'Active') as active,
+        SUM(status = 'Suspended') as suspended
+    FROM pharmacies
+")->fetch_assoc();
+$total_pharmacies = $pharmacy_stats['total'];
+$hospital_pharmacies = $pharmacy_stats['hospital'];
+$outside_pharmacies = $pharmacy_stats['outside'];
+$active_pharmacies = $pharmacy_stats['active'];
+$suspended_pharmacies = $pharmacy_stats['suspended'];
 
 include_once('includes/header.php');
 ?>

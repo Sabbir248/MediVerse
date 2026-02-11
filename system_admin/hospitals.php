@@ -36,8 +36,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_hospital'])) {
         $stmt_user->execute();
         $new_admin_user_id = $stmt_user->insert_id;
 
-        // Step 2: Create the main Hospital
-        $stmt_hosp = $conn->prepare("INSERT INTO hospitals (name, hospital_type, license_number, status) VALUES (?, ?, ?, 'Active')");
+        // Step 2: Create the main Hospital (with 2-year license for Private hospitals)
+        if ($hospital_type === 'Private') {
+            $stmt_hosp = $conn->prepare("INSERT INTO hospitals (name, hospital_type, license_number, license_expiry_date, status) VALUES (?, ?, ?, DATE_ADD(CURDATE(), INTERVAL 2 YEAR), 'Active')");
+        } else {
+            $stmt_hosp = $conn->prepare("INSERT INTO hospitals (name, hospital_type, license_number, status) VALUES (?, ?, ?, 'Active')");
+        }
         $stmt_hosp->bind_param("sss", $hospital_name, $hospital_type, $license_number);
         $stmt_hosp->execute();
         $new_hospital_id = $stmt_hosp->insert_id;
@@ -76,10 +80,73 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_hospital'])) {
         }
     }
 }
+// Handle License Renewal
+elseif ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['renew_license'])) {
+    $hospital_id_to_renew = (int)$_POST['hospital_id'];
+    $new_expiry_date = $_POST['new_expiry_date'];
+    
+    // Validate date
+    if (!empty($new_expiry_date) && strtotime($new_expiry_date) > time()) {
+        try {
+            $conn->begin_transaction();
+            
+            // Update hospital: set new expiry date and reactivate
+            $stmt = $conn->prepare("UPDATE hospitals SET license_expiry_date = ?, status = 'Active' WHERE id = ?");
+            $stmt->bind_param("si", $new_expiry_date, $hospital_id_to_renew);
+            $stmt->execute();
+            
+            // Reactivate all branches
+            $stmt_branch = $conn->prepare("UPDATE hospital_branches SET status = 'Active' WHERE hospital_id = ? AND deleted_at IS NULL");
+            $stmt_branch->bind_param("i", $hospital_id_to_renew);
+            $stmt_branch->execute();
+            
+            // Clear notification history for fresh tracking
+            $stmt_clear = $conn->prepare("DELETE FROM license_notifications WHERE hospital_id = ?");
+            $stmt_clear->bind_param("i", $hospital_id_to_renew);
+            $stmt_clear->execute();
+            
+            // Send reactivation notification to Super Admin(s)
+            $admin_stmt = $conn->prepare("
+                SELECT u.id AS user_id FROM users u
+                JOIN branch_admins ba ON u.id = ba.user_id
+                JOIN hospital_branches hb ON ba.branch_id = hb.id
+                WHERE hb.hospital_id = ? AND u.role = 'SuperHospitalAdmin' AND hb.deleted_at IS NULL
+            ");
+            $admin_stmt->bind_param("i", $hospital_id_to_renew);
+            $admin_stmt->execute();
+            $admins = $admin_stmt->get_result();
+            
+            $reactivation_msg = "আপনার হাসপাতালের লাইসেন্স নবায়ন করা হয়েছে। নতুন মেয়াদ: " . date('d M, Y', strtotime($new_expiry_date)) . "। সিস্টেম অ্যাক্সেস পুনরায় সক্রিয় করা হয়েছে।";
+            while ($admin = $admins->fetch_assoc()) {
+                $notif_stmt = $conn->prepare("INSERT INTO notifications (user_id, message, is_read, created_at) VALUES (?, ?, 0, NOW())");
+                $notif_stmt->bind_param("is", $admin['user_id'], $reactivation_msg);
+                $notif_stmt->execute();
+            }
+            
+            $conn->commit();
+            $success = "হাসপাতালের লাইসেন্স সফলভাবে নবায়ন করা হয়েছে। নতুন মেয়াদ: " . date('d M, Y', strtotime($new_expiry_date));
+        } catch (Exception $e) {
+            $conn->rollback();
+            $error = "লাইসেন্স নবায়নে সমস্যা হয়েছে: " . $e->getMessage();
+        }
+    } else {
+        $error = "অনুগ্রহ করে একটি বৈধ ভবিষ্যত তারিখ নির্বাচন করুন।";
+    }
+}
 // Handle Status Toggle
 elseif (isset($_GET['action']) && isset($_GET['hospital_id'])) {
     $hospital_id_to_toggle = (int)$_GET['hospital_id'];
-    $status = ($_GET['action'] === 'activate') ? 'Active' : 'Inactive';
+    $action = $_GET['action'];
+    
+    if ($action === 'activate') {
+        $status = 'Active';
+        // Also reactivate branches when activating
+        $stmt_b = $conn->prepare("UPDATE hospital_branches SET status = 'Active' WHERE hospital_id = ? AND deleted_at IS NULL");
+        $stmt_b->bind_param("i", $hospital_id_to_toggle);
+        $stmt_b->execute();
+    } else {
+        $status = 'Inactive';
+    }
     $stmt = $conn->prepare("UPDATE hospitals SET status = ? WHERE id = ?");
     $stmt->bind_param("si", $status, $hospital_id_to_toggle);
     $stmt->execute();
@@ -99,6 +166,7 @@ $stat_sql = "SELECT
     COUNT(*) as total,
     SUM(CASE WHEN status = 'Active' THEN 1 ELSE 0 END) as active,
     SUM(CASE WHEN status = 'Inactive' THEN 1 ELSE 0 END) as inactive,
+    SUM(CASE WHEN status = 'LicenseExpired' THEN 1 ELSE 0 END) as license_expired,
     SUM(CASE WHEN hospital_type = 'Government' THEN 1 ELSE 0 END) as government,
     SUM(CASE WHEN hospital_type = 'Private' THEN 1 ELSE 0 END) as private
     FROM hospitals WHERE deleted_at IS NULL";
@@ -126,7 +194,27 @@ $stats = $conn->query($stat_sql)->fetch_assoc();
 .hospital-stat-card.total { background: linear-gradient(135deg, #667eea, #764ba2); }
 .hospital-stat-card.active { background: linear-gradient(135deg, #27ae60, #2ecc71); }
 .hospital-stat-card.inactive { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+.hospital-stat-card.license-expired { background: linear-gradient(135deg, #e67e22, #d35400); }
 .hospital-stat-card.government { background: linear-gradient(135deg, #3498db, #2980b9); }
+
+/* License badges */
+.license-badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+.license-badge.valid { background: #d4edda; color: #155724; }
+.license-badge.warning { background: #fff3cd; color: #856404; }
+.license-badge.expired { background: #f8d7da; color: #721c24; }
+.license-badge.na { background: #e9ecef; color: #6c757d; }
+
+/* Renewal Modal */
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center; }
+.modal-overlay.active { display: flex; }
+.modal-box { background: #fff; padding: 30px; border-radius: 12px; max-width: 450px; width: 90%; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+.modal-box h3 { margin-top: 0; color: #2c3e50; }
+.modal-box .form-group { margin-bottom: 15px; }
+.modal-box .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #555; }
+.modal-box .form-group input { width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 8px; font-size: 14px; }
+.modal-box .btn-row { display: flex; gap: 10px; justify-content: flex-end; }
+.btn-renew { background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.btn-cancel-modal { background: #95a5a6; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; }
 
 /* Responsive */
 @media (max-width: 1024px) {
@@ -183,7 +271,7 @@ $stats = $conn->query($stat_sql)->fetch_assoc();
         <?php if($success): ?><p class="success-msg"><?= $success ?></p><?php endif; ?>
 
         <!-- Stats Cards -->
-        <div class="hospital-stat-cards">
+        <div class="hospital-stat-cards" style="grid-template-columns: repeat(5, 1fr);">
             <div class="hospital-stat-card total">
                 <div class="number"><?= $stats['total'] ?? 0 ?></div>
                 <div>মোট হাসপাতাল</div>
@@ -195,6 +283,10 @@ $stats = $conn->query($stat_sql)->fetch_assoc();
             <div class="hospital-stat-card inactive">
                 <div class="number"><?= $stats['inactive'] ?? 0 ?></div>
                 <div>নিষ্ক্রিয়</div>
+            </div>
+            <div class="hospital-stat-card license-expired">
+                <div class="number"><?= $stats['license_expired'] ?? 0 ?></div>
+                <div>লাইসেন্স মেয়াদোত্তীর্ণ</div>
             </div>
             <div class="hospital-stat-card government">
                 <div class="number"><?= $stats['government'] ?? 0 ?></div>
@@ -223,27 +315,51 @@ $stats = $conn->query($stat_sql)->fetch_assoc();
         <div class="table-container">
              <h3>নিবন্ধিত সকল হাসপাতাল</h3>
              <table class="data-table">
-                <thead><tr><th>হাসপাতালের নাম</th><th>লাইসেন্স</th><th>শাখা</th><th>তৈরির তারিখ</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead>
+                <thead><tr><th>হাসপাতালের নাম</th><th>লাইসেন্স নম্বর</th><th>লাইসেন্স মেয়াদ</th><th>শাখা</th><th>তৈরির তারিখ</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead>
                 <tbody>
                     <?php if($hospitals_list && $hospitals_list->num_rows > 0): ?>
-                        <?php while($h = $hospitals_list->fetch_assoc()): ?>
+                        <?php while($h = $hospitals_list->fetch_assoc()): 
+                            $license_class = 'na';
+                            $license_text = 'N/A';
+                            if (!empty($h['license_expiry_date'])) {
+                                $expiry = strtotime($h['license_expiry_date']);
+                                $days_left = (int)((($expiry - strtotime(date('Y-m-d'))) / 86400));
+                                if ($days_left < 0) {
+                                    $license_class = 'expired';
+                                    $license_text = date('d M, Y', $expiry) . ' (মেয়াদোত্তীর্ণ)';
+                                } elseif ($days_left <= 30) {
+                                    $license_class = 'warning';
+                                    $license_text = date('d M, Y', $expiry) . ' (' . $days_left . ' দিন বাকি)';
+                                } else {
+                                    $license_class = 'valid';
+                                    $license_text = date('d M, Y', $expiry);
+                                }
+                            }
+                            $status_labels = ['Active' => 'Active', 'Inactive' => 'Inactive', 'LicenseExpired' => 'লাইসেন্স মেয়াদোত্তীর্ণ'];
+                        ?>
                         <tr>
                             <td data-label="নাম"><strong><?= htmlspecialchars($h['name']) ?></strong><small><?= $h['hospital_type'] ?></small></td>
-                            <td data-label="লাইসেন্স"><?= htmlspecialchars($h['license_number']) ?></td>
+                            <td data-label="লাইসেন্স নম্বর"><?= htmlspecialchars($h['license_number']) ?></td>
+                            <td data-label="লাইসেন্স মেয়াদ"><span class="license-badge <?= $license_class ?>"><?= $license_text ?></span></td>
                             <td data-label="শাখা"><?= $h['branch_count'] ?></td>
                             <td data-label="তারিখ"><?= date("d M, Y", strtotime($h['created_at'])) ?></td>
-                            <td data-label="স্ট্যাটাস"><span class="status-badge status-<?= strtolower($h['status']) ?>"><?= $h['status'] ?></span></td>
+                            <td data-label="স্ট্যাটাস"><span class="status-badge status-<?= strtolower($h['status']) ?>"><?= $status_labels[$h['status']] ?? $h['status'] ?></span></td>
                             <td data-label="অ্যাকশন">
                                 <?php if ($h['status'] === 'Active'): ?>
-                                    <a href="hospitals.php?hospital_id=<?= $h['id'] ?>&action=deactivate" class="btn-action btn-deactivate" onclick="return confirm('Are you sure?')">Deactivate</a>
+                                    <a href="hospitals.php?hospital_id=<?= $h['id'] ?>&action=deactivate" class="btn-action btn-deactivate" onclick="return confirm('Are you sure?')" style="margin-bottom:5px;display:inline-block;">Deactivate</a>
+                                <?php elseif ($h['status'] === 'LicenseExpired'): ?>
+                                    <button class="btn-action btn-activate" onclick="openRenewModal(<?= $h['id'] ?>, '<?= htmlspecialchars($h['name']) ?>')" style="margin-bottom:5px;">🔑 লাইসেন্স নবায়ন</button>
                                 <?php else: ?>
-                                    <a href="hospitals.php?hospital_id=<?= $h['id'] ?>&action=activate" class="btn-action btn-activate" onclick="return confirm('Are you sure?')">Activate</a>
+                                    <a href="hospitals.php?hospital_id=<?= $h['id'] ?>&action=activate" class="btn-action btn-activate" onclick="return confirm('Are you sure?')" style="margin-bottom:5px;display:inline-block;">Activate</a>
+                                <?php endif; ?>
+                                <?php if ($h['hospital_type'] === 'Private' && $h['status'] === 'Active'): ?>
+                                    <button class="btn-action" style="background:#3498db;color:#fff;border:none;cursor:pointer;" onclick="openRenewModal(<?= $h['id'] ?>, '<?= htmlspecialchars($h['name']) ?>')">🔑 নবায়ন</button>
                                 <?php endif; ?>
                             </td>
                         </tr>
                         <?php endwhile; ?>
                     <?php else: ?>
-                        <tr><td colspan="7">কোনো হাসপাতাল পাওয়া যায়নি।</td></tr>
+                        <tr><td colspan="7">কোনো হাসপাতাল পাওয়া যায়নি।</td></tr>
                     <?php endif; ?>
                 </tbody>
              </table>
@@ -311,6 +427,53 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+
+    // --- License Renewal Modal ---
+    function openRenewModal(hospitalId, hospitalName) {
+        document.getElementById('renew_hospital_id').value = hospitalId;
+        document.getElementById('renew_hospital_name').textContent = hospitalName;
+        // Default to 2 years from today
+        const today = new Date();
+        today.setFullYear(today.getFullYear() + 2);
+        document.getElementById('new_expiry_date').value = today.toISOString().split('T')[0];
+        document.getElementById('renewModal').classList.add('active');
+    }
+    function closeRenewModal() {
+        document.getElementById('renewModal').classList.remove('active');
+    }
+
 </script>
+
+<!-- License Renewal Modal -->
+<div class="modal-overlay" id="renewModal">
+    <div class="modal-box">
+        <h3>🔑 লাইসেন্স নবায়ন</h3>
+        <p>হাসপাতাল: <strong id="renew_hospital_name"></strong></p>
+        <form action="hospitals.php" method="POST">
+            <input type="hidden" name="renew_license" value="1">
+            <input type="hidden" name="hospital_id" id="renew_hospital_id" value="">
+            <div class="form-group">
+                <label>নতুন লাইসেন্স মেয়াদ তারিখ</label>
+                <input type="date" name="new_expiry_date" id="new_expiry_date" required min="<?= date('Y-m-d', strtotime('+1 day')) ?>">
+            </div>
+            <div class="btn-row">
+                <button type="button" class="btn-cancel-modal" onclick="closeRenewModal()">বাতিল</button>
+                <button type="submit" class="btn-renew">✅ লাইসেন্স নবায়ন করুন</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* Modal Styles */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; display: none; justify-content: center; align-items: center; }
+.modal-overlay.active { display: flex; }
+.modal-box { background: #fff; padding: 25px; border-radius: 10px; width: 400px; max-width: 90%; box-shadow: 0 5px 15px rgba(0,0,0,0.3); animation: slideIn 0.3s ease; }
+.modal-box h3 { margin-top: 0; color: #333; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; margin-bottom: 20px; }
+.btn-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.btn-renew { background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: 600; }
+.btn-cancel-modal { background: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+@keyframes slideIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+</style>
 
 <?php include_once('includes/footer.php'); ?>
