@@ -90,12 +90,22 @@ $role_distribution = $role_dist_stmt->get_result();
     margin: 0;
 }
 
+.admin-body-container {
+    margin: 0;
+}
+
 /* Stats Cards */
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
     margin-bottom: 30px;
+}
+
+@media (max-width: 480px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .stat-card {
@@ -153,8 +163,8 @@ $role_distribution = $role_dist_stmt->get_result();
 /* Charts Section */
 .charts-section {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-    gap: 25px;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
     margin-bottom: 30px;
 }
 
@@ -308,7 +318,7 @@ $role_distribution = $role_dist_stmt->get_result();
 
 @media (max-width: 768px) {
     .admin-content {
-        padding: 20px;
+        padding: 15px;
     }
 
     .dashboard-header h1 {

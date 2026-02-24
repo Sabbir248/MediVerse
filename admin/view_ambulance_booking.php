@@ -12,10 +12,11 @@ $admin_branch_id = $_SESSION['admin_current_branch_id'] ?? ($_SESSION['admin_bra
 
 // Fetch all details for this specific booking
 $stmt = $conn->prepare(
-    "SELECT ab.*, hb.hospital_id, h.name as hospital_name, hb.branch_name, NULL as vehicle_number, NULL as driver_phone
+    "SELECT ab.*, hb.hospital_id, h.name as hospital_name, hb.branch_name, u.full_name as patient_name, u.phone as patient_phone, NULL as vehicle_number, NULL as driver_phone
      FROM bookings ab
      JOIN hospital_branches hb ON ab.branch_id = hb.id
      JOIN hospitals h ON hb.hospital_id = h.id
+     LEFT JOIN users u ON ab.user_id = u.id
      WHERE ab.id = ? AND ab.booking_type = 'ambulance'
 ");
 $stmt->bind_param("i", $booking_id);

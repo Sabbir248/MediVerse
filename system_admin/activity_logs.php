@@ -43,7 +43,7 @@ $total_logs = $activityLog->getActivityLogsCount($filters);
 $total_pages = ceil($total_logs / $limit);
 
 // Get unique categories
-$categories_stmt = $conn->prepare("SELECT DISTINCT category_name FROM activity_logs WHERE deleted_at IS NULL ORDER BY category_name");
+$categories_stmt = $conn->prepare("SELECT DISTINCT alc.category_name FROM activity_logs al JOIN activity_log_actions ala ON al.action_id = ala.id JOIN activity_log_categories alc ON ala.category_id = alc.id WHERE al.deleted_at IS NULL ORDER BY alc.category_name");
 $categories_stmt->execute();
 $categories_result = $categories_stmt->get_result();
 
@@ -54,7 +54,7 @@ $users_result = $users_stmt->get_result();
 
 // Get severity counts
 $severity_counts = [];
-$severity_stmt = $conn->prepare("SELECT action_severity_level as severity_level, COUNT(*) as count FROM activity_logs WHERE deleted_at IS NULL GROUP BY action_severity_level");
+$severity_stmt = $conn->prepare("SELECT ala.severity_level as severity_level, COUNT(*) as count FROM activity_logs al JOIN activity_log_actions ala ON al.action_id = ala.id WHERE al.deleted_at IS NULL GROUP BY ala.severity_level");
 $severity_stmt->execute();
 $severity_result = $severity_stmt->get_result();
 while ($row = $severity_result->fetch_assoc()) {

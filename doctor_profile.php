@@ -697,8 +697,23 @@ $total_reviews_count = count($reviews);
         <div class="doctor-header-card">
             <div class="doctor-header-content">
                 <div class="doctor-avatar-large">
-                    <?php if(!empty($doctor['profile_image']) && file_exists('uploads/users/' . $doctor['profile_image'])): ?>
-                        <img src="uploads/users/<?= htmlspecialchars($doctor['profile_image']) ?>" alt="<?= htmlspecialchars($doctor['full_name']) ?>">
+                    <?php 
+                    $profile_path = $doctor['profile_image'] ?? '';
+                    // Check multiple possible locations for the profile image
+                    $found = false;
+                    if (!empty($profile_path)) {
+                        if (file_exists($profile_path)) {
+                            $found = true;
+                        } else if (file_exists('uploads/users/' . $profile_path)) {
+                            $profile_path = 'uploads/users/' . $profile_path;
+                            $found = true;
+                        } else if (file_exists('uploads/profile_pics/' . $profile_path)) {
+                            $profile_path = 'uploads/profile_pics/' . $profile_path;
+                            $found = true;
+                        }
+                    }
+                    if ($found): ?>
+                        <img src="<?= htmlspecialchars($profile_path) ?>" alt="<?= htmlspecialchars($doctor['full_name']) ?>">
                     <?php else: ?>
                         <img src="https://i.ibb.co/L1b1sDS/default-doctor-avatar.png" alt="<?= htmlspecialchars($doctor['full_name']) ?>">
                     <?php endif; ?>

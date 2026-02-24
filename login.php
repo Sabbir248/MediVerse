@@ -5,7 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 if (isset($_SESSION['user_id'])) {
-    header("Location: dashboard.php");
+    header("Location: index.php");
     exit();
 }
 
@@ -74,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$rate_limited) {
 
                     // Determine Redirect URL based on Role
                     $role = $user['role'];
-                    $redirect_target = 'dashboard.php'; // Default
+                    $redirect_target = 'index.php'; // Default
 
                     if ($role === 'SuperHospitalAdmin' || $role === 'HospitalAdmin') {
                         $redirect_target = 'admin/dashboard.php';
@@ -221,9 +221,7 @@ include_once('includes/header.php');
                 <i class="fas fa-ambulance"></i> অ্যাম্বুলেন্স ড্রাইভার? 
                 <a href="driver/login.php"><i class="fas fa-sign-in-alt"></i> ড্রাইভার লগইন</a>
             </p>
-            <p class="auth-switch" style="margin-top: 5px;">
-                <!-- Pharmacy Link Removed -->
-            </p>
+           
         </form>
     </div>
 </main>

@@ -30,7 +30,10 @@ if ($role === 'HospitalAdmin') {
         die("Hospital not found.");
     }
     
-    $branches = $conn->query("SELECT * FROM hospital_branches WHERE hospital_id = $hospital_id AND status = 'Active' AND deleted_at IS NULL")->fetch_all(MYSQLI_ASSOC);
+    $branches_stmt = $conn->prepare("SELECT id, branch_name FROM hospital_branches WHERE hospital_id = ? AND status = 'Active' AND deleted_at IS NULL");
+    $branches_stmt->bind_param("i", $hospital_id);
+    $branches_stmt->execute();
+    $branches = $branches_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     $branch_id = $_GET['branch_id'] ?? ($branches[0]['id'] ?? null);
 } else {
     if (!$branch_id) {
@@ -82,21 +85,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Get lab test categories
-$categories = $conn->query("SELECT * FROM lab_test_categories ORDER BY category_name")->fetch_all(MYSQLI_ASSOC);
+$categories = $conn->query("SELECT id, category_name FROM lab_test_categories ORDER BY category_name")->fetch_all(MYSQLI_ASSOC);
 
 // Get technicians with their specializations
-$technicians = $conn->query("
-    SELECT t.*, u.full_name, u.phone,
+$tech_stmt = $conn->prepare("
+    SELECT t.id, t.status, u.full_name, u.phone,
            GROUP_CONCAT(DISTINCT ltc.category_name SEPARATOR ', ') as specializations
     FROM lab_technicians t
     JOIN users u ON t.user_id = u.id
     JOIN branch_technician_assoc bta ON t.id = bta.technician_id
     LEFT JOIN technician_specializations ts ON t.id = ts.technician_id
     LEFT JOIN lab_test_categories ltc ON ts.category_id = ltc.id
-    WHERE bta.branch_id = $branch_id AND t.status = 'Verified' AND bta.status = 'Active'
+    WHERE bta.branch_id = ? AND t.status = 'Verified' AND bta.status = 'Active'
     GROUP BY t.id
     ORDER BY u.full_name
-")->fetch_all(MYSQLI_ASSOC);
+");
+$tech_stmt->bind_param("i", $branch_id);
+$tech_stmt->execute();
+$technicians = $tech_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="bn">

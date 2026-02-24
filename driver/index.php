@@ -96,7 +96,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $earning_stmt->bind_param("iidddd", $driver['id'], $ride_id, $fare_amount, $commission_percent, $commission_amount, $net_earning);
                         $earning_stmt->execute();
                         
-                    $conn->query("UPDATE ambulance_drivers SET total_rides = total_rides + 1 WHERE id = " . (int)$driver['id']);
+                    $rides_update = $conn->prepare("UPDATE ambulance_drivers SET total_rides = total_rides + 1 WHERE id = ?");
+                    $rides_update->bind_param("i", $driver['id']);
+                    $rides_update->execute();
                     }
                 }
                 
@@ -157,7 +159,7 @@ if ($driver['is_online'] && $driver['is_available'] && $driver['current_latitude
 // Get current active ride
 $active_ride = null;
 $stmt = $conn->prepare("
-    SELECT ar.*
+    SELECT ar.*, ar.patient_name, ar.patient_phone
     FROM ambulance_rides ar
     WHERE ar.driver_id = ? AND ar.status IN ('Accepted', 'Driver En Route', 'Arrived', 'In Progress')
     ORDER BY ar.created_at DESC LIMIT 1
@@ -196,7 +198,7 @@ if (!$today_stats['total_rides']) {
 
 // Get recent completed rides (specific columns instead of SELECT *)
 $recent_stmt = $conn->prepare("
-    SELECT ar.id, ar.pickup_address, ar.destination_address, ar.final_fare, ar.estimated_fare, ar.completed_at
+    SELECT ar.id, ar.pickup_address, ar.destination_address, ar.final_fare, ar.estimated_fare, ar.completed_at, ar.patient_name
     FROM ambulance_rides ar
     WHERE ar.driver_id = ? AND ar.status = 'Completed'
     ORDER BY ar.completed_at DESC

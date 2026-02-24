@@ -42,15 +42,17 @@ $hospital = $stmt_hosp->get_result()->fetch_assoc();
 if (!$hospital) { echo "<p class='container'>Hospital not found or is not active.</p>"; include_once(BASE_PATH . 'includes/footer.php'); exit(); }
 
 // --- SQL to fetch doctors ---
+// --- SQL to fetch doctors ---
 $sql_doctors = "
-    SELECT DISTINCT d.id, u.full_name, s.name_bn AS specialization, d.qualifications, u.profile_image,
-    (SELECT AVG(r.rating) FROM ratings r WHERE r.rateable_id = d.id AND r.rateable_type = 'Doctor') AS avg_rating,
-    (SELECT COUNT(*) FROM ratings r WHERE r.rateable_id = d.id AND r.rateable_type = 'Doctor') AS total_reviews
+    SELECT d.id, u.full_name, s.name_bn AS specialization, d.qualifications, u.profile_image,
+    AVG(r.rating) AS avg_rating,
+    COUNT(r.id) AS total_reviews
     FROM doctors d
     JOIN users u ON d.user_id = u.id
     JOIN specializations s ON d.specialization_id = s.id
     JOIN doctor_schedules ds ON d.id = ds.doctor_id
     JOIN hospital_branches hb ON ds.branch_id = hb.id
+    LEFT JOIN ratings r ON d.id = r.rateable_id AND r.rateable_type = 'Doctor'
     WHERE hb.id = ? AND d.is_verified = 'Verified' AND hb.status = 'Active'
     GROUP BY d.id
     LIMIT 12
@@ -714,6 +716,19 @@ $branch_services = $services_result->fetch_all(MYSQLI_ASSOC);
                 </div>
             </div>
 
+            <!-- Ambulance Booking Button -->
+            <div style="margin-top: 20px;">
+                <a href="book_ambulance_v2.php?branch_id=<?= $branch_id ?>" 
+                   style="display: inline-flex; align-items: center; gap: 10px; padding: 14px 28px; 
+                          background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; 
+                          border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 16px;
+                          box-shadow: 0 8px 25px rgba(231, 76, 60, 0.3); transition: all 0.3s ease;"
+                   onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 12px 35px rgba(231, 76, 60, 0.4)'"
+                   onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(231, 76, 60, 0.3)'">
+                    🚑 অ্যাম্বুলেন্স বুক করুন
+                </a>
+            </div>
+
             <!-- Operating Hours -->
             <div class="schedule-card">
                 <h3 style="margin: 0 0 15px 0; font-size: 18px; color: #2c3e50;">🕒 সেবার সময়সূচী</h3>
@@ -791,8 +806,23 @@ $branch_services = $services_result->fetch_all(MYSQLI_ASSOC);
                 <?php while($doc = $doctors_result->fetch_assoc()): ?>
                     <a href="doctor_profile.php?id=<?= $doc['id'] ?>" class="doctor-card">
                         <div class="doctor-avatar">
-                            <?php if(!empty($doc['profile_image']) && file_exists('uploads/users/' . $doc['profile_image'])): ?>
-                                <img src="uploads/users/<?= htmlspecialchars($doc['profile_image']) ?>" alt="<?= htmlspecialchars($doc['full_name']) ?>">
+                            <?php 
+                            $profile_path = $doc['profile_image'] ?? '';
+                            // Check multiple possible locations for the profile image
+                            $found = false;
+                            if (!empty($profile_path)) {
+                                if (file_exists($profile_path)) {
+                                    $found = true;
+                                } else if (file_exists('uploads/users/' . $profile_path)) {
+                                    $profile_path = 'uploads/users/' . $profile_path;
+                                    $found = true;
+                                } else if (file_exists('uploads/profile_pics/' . $profile_path)) {
+                                    $profile_path = 'uploads/profile_pics/' . $profile_path;
+                                    $found = true;
+                                }
+                            }
+                            if ($found): ?>
+                                <img src="<?= htmlspecialchars($profile_path) ?>" alt="<?= htmlspecialchars($doc['full_name']) ?>">
                             <?php else: ?>
                                 <img src="https://i.ibb.co/L1b1sDS/default-doctor-avatar.png" alt="<?= htmlspecialchars($doc['full_name']) ?>">
                             <?php endif; ?>

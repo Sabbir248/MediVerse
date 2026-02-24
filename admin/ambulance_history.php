@@ -1,5 +1,6 @@
 <?php
 include_once('includes/header.php');
+include_once('../includes/db_config.php');
 
 // Security Check & Role-based Logic
 if (!in_array($_SESSION['admin_user_role'], ['SuperHospitalAdmin', 'SubHospitalAdmin'])) {
@@ -21,9 +22,10 @@ $stmt->close();
 
 // Build SQL Query Dynamically
 $sql = "
-    SELECT ab.id, ab.patient_name, ab.status, ab.updated_at, hb.branch_name
+    SELECT ab.id, u.full_name as patient_name, ab.status, ab.updated_at, hb.branch_name
     FROM bookings ab
     JOIN hospital_branches hb ON ab.branch_id = hb.id
+    LEFT JOIN users u ON ab.user_id = u.id
     WHERE ab.booking_type = 'ambulance'
 ";
 
@@ -34,9 +36,9 @@ $types = "";
 // Both SuperHospitalAdmin and SubHospitalAdmin now see only their currently selected branch
 $where_clauses[] = "ab.branch_id = ?";
 $params[] = $branch_id;
-$types .= "i " AND " .";
+$types .= "i";
 
-$sql .= implode(' AND ', $where_clauses) . " ORDER BY ab.updated_at DESC";
+$sql .= " AND " . implode(' AND ', $where_clauses) . " ORDER BY ab.updated_at DESC";
 
 $stmt = $conn->prepare($sql);
 if (!empty($params)) {

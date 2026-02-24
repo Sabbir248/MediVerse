@@ -1,6 +1,9 @@
 <?php
 include_once('includes/db_config.php');
 include_once('includes/header.php');
+include_once('includes/csrf.php');
+
+// Blood Request Submission logic removed.
 
 
 $divisions_stmt = $conn->prepare("SELECT id, name FROM divisions ORDER BY name ASC");
@@ -11,6 +14,10 @@ while ($row = $divisions_result->fetch_assoc()) {
     $divisions[] = $row;
 }
 $blood_groups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+// Live Blood Requests fetch logic removed.
+$live_requests = [];
+
 
 $donors = null;
 $hospitals = null;
@@ -60,11 +67,10 @@ if (isset($_GET['search'])) {
             $types .= 'i';
         } elseif ($division_id > 0) {
             // Division filter (only if district not selected)
-            // Use u.division_id for direct match OR d.division_id for district-based match
-            $sql .= " AND (u.division_id = ? OR d.division_id = ?)";
+            // Use d.division_id from the districts table (division_id removed from users)
+            $sql .= " AND d.division_id = ?";
             $params[] = $division_id;
-            $params[] = $division_id;
-            $types .= 'ii';
+            $types .= 'i';
         }
 
         $sql .= " ORDER BY d.name ASC, u.full_name ASC LIMIT 20";
@@ -753,26 +759,82 @@ if (isset($_GET['search'])) {
         box-shadow: 0 10px 30px rgba(220, 53, 69, 0.4);
     }
 
-    @media (max-width: 768px) {
-        .blood-hero { padding: 40px 20px; }
-        .blood-hero h1 { font-size: 28px; }
-        .blood-hero-icon { width: 70px; height: 70px; }
-        .blood-hero-icon i { font-size: 30px; }
-        .tab-container { flex-direction: column; }
-        .search-form-grid { grid-template-columns: 1fr; }
-        .btn-search { width: 100%; }
-        .results-header { flex-direction: column; gap: 15px; text-align: center; }
+    @media (max-width: 480px) {
         .results-grid { grid-template-columns: 1fr; }
-        .stat-number { font-size: 32px; }
+    }
+
+    /* Integrated Request Form Styles */
+    .integrated-request-section {
+        margin-top: 50px;
+        padding: 50px 20px;
+        background: #fff;
+        border-top: 2px solid #f0f0f0;
+    }
+    .request-box {
+        max-width: 900px;
+        margin: 0 auto;
+        background: #fdfdfd;
+        border: 2px dashed #dc3545;
+        border-radius: 20px;
+        padding: 40px;
+    }
+    .request-box h2 {
+        color: #dc3545;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    .request-form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+    .full-width { grid-column: 1 / -1; }
+
+    /* Live Requests Section */
+    .live-requests-section {
+        padding: 50px 20px;
+        background: #fdfdfd;
+    }
+    .live-requests-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        max-width: 1200px;
+        margin: 30px auto;
+    }
+    .request-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        border: 1px solid #eee;
+        transition: transform 0.3s;
+    }
+    .request-card:hover { transform: translateY(-5px); }
+    .urgency-badge {
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: white;
     }
 </style>
 
 <?php
 // Get Blood Statistics for the stats section
-$total_donors = $conn->query("SELECT COUNT(*) FROM users WHERE is_donor = 1 AND (donor_availability = 'Available' OR donor_availability = '') AND is_active = 1 AND deleted_at IS NULL")->fetch_row()[0];
-$hospitals_with_blood = $conn->query("SELECT COUNT(DISTINCT hb.hospital_id) FROM blood_bank_stock bs JOIN hospital_branches hb ON bs.branch_id = hb.id WHERE bs.units_available > 0")->fetch_row()[0];
-$total_blood_units = $conn->query("SELECT SUM(units_available) FROM blood_bank_stock")->fetch_row()[0] ?? 0;
-$lives_saved = $conn->query("SELECT COUNT(*) FROM bookings WHERE status = 'Completed'")->fetch_row()[0];
+$stats_sql = "SELECT 
+    (SELECT COUNT(*) FROM users WHERE is_donor = 1 AND (donor_availability = 'Available' OR donor_availability = '') AND is_active = 1 AND deleted_at IS NULL) as total_donors,
+    (SELECT COUNT(DISTINCT hb.hospital_id) FROM blood_bank_stock bs JOIN hospital_branches hb ON bs.branch_id = hb.id WHERE bs.units_available > 0) as hospitals_with_blood,
+    (SELECT COALESCE(SUM(units_available), 0) FROM blood_bank_stock) as total_blood_units,
+    (SELECT COUNT(*) FROM bookings WHERE status = 'Completed') as lives_saved";
+
+$stats = $conn->query($stats_sql)->fetch_assoc();
+
+$total_donors = $stats['total_donors'];
+$hospitals_with_blood = $stats['hospitals_with_blood'];
+$total_blood_units = $stats['total_blood_units'];
+$lives_saved = $stats['lives_saved'];
 ?>
 
 <!-- Hero Section -->
@@ -858,7 +920,7 @@ $lives_saved = $conn->query("SELECT COUNT(*) FROM bookings WHERE status = 'Compl
                                 // If division is selected, show districts for that division
                                 if (isset($_GET['division_id_donor']) && $_GET['division_id_donor'] > 0) {
                                     $selected_division = (int)$_GET['division_id_donor'];
-                                    $districts_stmt = $conn->prepare("SELECT * FROM districts WHERE division_id = ? ORDER BY name ASC");
+                                    $districts_stmt = $conn->prepare("SELECT id, name FROM districts WHERE division_id = ? ORDER BY name ASC");
                                     $districts_stmt->bind_param("i", $selected_division);
                                     $districts_stmt->execute();
                                     $districts_result = $districts_stmt->get_result();
@@ -905,7 +967,7 @@ $lives_saved = $conn->query("SELECT COUNT(*) FROM bookings WHERE status = 'Compl
                                 // If division is selected for hospital search, show districts for that division
                                 if (isset($_GET['division_id_hospital']) && $_GET['division_id_hospital'] > 0) {
                                     $selected_division = (int)$_GET['division_id_hospital'];
-                                    $districts_stmt = $conn->prepare("SELECT * FROM districts WHERE division_id = ? ORDER BY name ASC");
+                                    $districts_stmt = $conn->prepare("SELECT id, name FROM districts WHERE division_id = ? ORDER BY name ASC");
                                     $districts_stmt->bind_param("i", $selected_division);
                                     $districts_stmt->execute();
                                     $districts_result = $districts_stmt->get_result();
@@ -940,9 +1002,9 @@ $lives_saved = $conn->query("SELECT COUNT(*) FROM bookings WHERE status = 'Compl
         <div class="results-container">
             <div class="results-header">
                 <h4><i class="fas fa-check-circle"></i> Search Results</h4>
-                <?php if ($donors): ?>
+                <?php if ($donors !== null): ?>
                     <span class="count-badge"><i class="fas fa-user"></i> <?php echo $donors->num_rows; ?> Donor(s) Found</span>
-                <?php elseif ($hospitals): ?>
+                <?php elseif ($hospitals !== null): ?>
                     <span class="count-badge"><i class="fas fa-hospital"></i> <?php echo $hospitals->num_rows; ?> Hospital(s) Found</span>
                 <?php endif; ?>
             </div>
@@ -1003,14 +1065,16 @@ $lives_saved = $conn->query("SELECT COUNT(*) FROM bookings WHERE status = 'Compl
                 </div>
             <?php else: ?>
                 <div class="empty-state">
-                    <i class="fas fa-search"></i>
-                    <h4>No Results Found</h4>
-                    <p>Try different blood group or location. Consider registering as a donor to help others.</p>
+                    <i class="fas fa-search-minus" style="font-size: 60px; color: #dc3545; margin-bottom: 20px;"></i>
+                    <h4>কোন ফলাফল পাওয়া যায়নি (No Results Found)</h4>
+                    <p>দুঃখিত, আপনার এলাকা বা গ্রুপ অনুযায়ী কোন রক্তদাতা বা হাসপাতালের তথ্য পাওয়া যায়নি।</p>
                 </div>
             <?php endif; ?>
         </div>
     </section>
 <?php endif; ?>
+
+<!-- Blood Request sections removed -->
 
 
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -1092,7 +1156,14 @@ $(document).ready(function() {
     <?php elseif (isset($_GET['division_id_hospital']) && $_GET['division_id_hospital'] > 0 && isset($_GET['search_type']) && $_GET['search_type'] == 'hospital'): ?>
         loadDistricts('hospital');
     <?php endif; ?>
+
+    $('.select2-simple').select2({
+        placeholder: 'সিলেক্ট করুন',
+        allowClear: true
+    });
 });
+
+// JavaScript helpers for blood requests removed.
 </script>
 
 <?php include_once('includes/footer.php'); ?>

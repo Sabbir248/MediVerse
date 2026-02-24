@@ -64,12 +64,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $patient_phone = $patient_phone_stmt->get_result()->fetch_assoc()['phone'] ?? '';
                 $patient_phone_stmt->close();
 
-                // Insert with prescription file
+                // Insert with prescription file - doctor_schedule_id is NULL for lab tests
+                // (lab tests use lab_schedules table, not doctor_schedules)
                 $stmt = $conn->prepare("
                     INSERT INTO bookings (user_id, branch_id, booking_type, reference_id, doctor_schedule_id, appointment_date, prescription_file, status) 
-                    VALUES (?, ?, 'lab_test', ?, ?, ?, ?, 'Pending')
+                    VALUES (?, ?, 'lab_test', ?, NULL, ?, ?, 'Pending')
                 ");
-                $stmt->bind_param("iiisss", $patient_id, $branch_id, $test_id, $schedule_id, $appointment_date, $prescription_file);
+                $stmt->bind_param("iiiss", $patient_id, $branch_id, $test_id, $appointment_date, $prescription_file);
                 
                 if ($stmt->execute()) {
                     $success = "আপনার ল্যাব টেস্টের আবেদনটি সফলভাবে জমা হয়েছে। ল্যাব অ্যাডমিন প্রেসক্রিপশন যাচাই করে অনুমোদন করবে।";
@@ -112,7 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     <i class="fas fa-info-circle" style="color: #3498db;"></i>
                     <span style="color: #555;">ল্যাব অ্যাডমিন আপনার প্রেসক্রিপশন যাচাই করবে এবং নোটিফিকেশনের মাধ্যমে জানাবে।</span>
                 </div>
-                <a href="dashboard.php" class="btn" style="display: inline-block; padding: 12px 30px; background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; text-decoration: none; border-radius: 8px; font-weight: 600;">ড্যাশবোর্ডে ফিরে যান</a>
+                <a href="index.php" class="btn" style="display: inline-block; padding: 12px 30px; background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; text-decoration: none; border-radius: 8px; font-weight: 600;">হোম পেজ এ ফিরে যান</a>
             </div>
         <?php else: ?>
             <div class="error-container" style="text-align: center; background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">

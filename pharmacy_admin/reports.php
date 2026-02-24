@@ -32,25 +32,29 @@ if (isset($_GET['filter'])) {
 }
 
 // Fetch Revenue Data (In-Store from Invoices)
-$revenue_query = "
+$revenue_stmt = $conn->prepare("
     SELECT DATE(created_at) as date, COUNT(*) as invoice_count, SUM(total_amount) as revenue 
     FROM pharmacy_invoices 
-    WHERE pharmacy_id = $pharmacy_id 
-    AND DATE(created_at) BETWEEN '$start_date' AND '$end_date'
+    WHERE pharmacy_id = ? 
+    AND DATE(created_at) BETWEEN ? AND ?
     GROUP BY DATE(created_at)
     ORDER BY date DESC
-";
-$revenue_data = $conn->query($revenue_query);
+");
+$revenue_stmt->bind_param("iss", $pharmacy_id, $start_date, $end_date);
+$revenue_stmt->execute();
+$revenue_data = $revenue_stmt->get_result();
 
 // Fetch Home Delivery Revenue
-$delivery_revenue_query = "
+$delivery_stmt = $conn->prepare("
     SELECT SUM(total_amount) as total 
     FROM pharmacy_orders 
-    WHERE pharmacy_id = $pharmacy_id 
+    WHERE pharmacy_id = ? 
     AND status = 'Delivered' 
-    AND DATE(created_at) BETWEEN '$start_date' AND '$end_date'
-";
-$delivery_result = $conn->query($delivery_revenue_query);
+    AND DATE(created_at) BETWEEN ? AND ?
+");
+$delivery_stmt->bind_param("iss", $pharmacy_id, $start_date, $end_date);
+$delivery_stmt->execute();
+$delivery_result = $delivery_stmt->get_result();
 $delivery_revenue = $delivery_result->fetch_assoc()['total'] ?? 0;
 
 // Calculate Totals

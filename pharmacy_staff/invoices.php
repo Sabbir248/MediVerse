@@ -3,7 +3,7 @@ session_start();
 require_once('../includes/db_config.php');
 
 $user_id = $_SESSION['user_id'] ?? 0;
-$stmt = $conn->prepare("SELECT ps.*, p.* FROM pharmacy_staff ps JOIN pharmacies p ON ps.pharmacy_id = p.id WHERE ps.user_id = ? AND ps.status = 'Active'");
+$stmt = $conn->prepare("SELECT ps.pharmacy_id, p.name FROM pharmacy_staff ps JOIN pharmacies p ON ps.pharmacy_id = p.id WHERE ps.user_id = ? AND ps.status = 'Active'");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $staff_data = $stmt->get_result()->fetch_assoc();
@@ -15,11 +15,15 @@ if (!$staff_data) {
 $pharmacy_id = $staff_data['pharmacy_id'];
 
 // Fetch Invoices
-$invoices = $conn->query("
-    SELECT * FROM pharmacy_invoices 
-    WHERE pharmacy_id = $pharmacy_id 
+$inv_stmt = $conn->prepare("
+    SELECT id, invoice_number, customer_name, customer_phone, total_amount, created_at 
+    FROM pharmacy_invoices 
+    WHERE pharmacy_id = ? 
     ORDER BY created_at DESC
 ");
+$inv_stmt->bind_param("i", $pharmacy_id);
+$inv_stmt->execute();
+$invoices = $inv_stmt->get_result();
 
 include_once('includes/header.php');
 ?>

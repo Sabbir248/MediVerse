@@ -7,7 +7,7 @@ $invoice_id = (int)($_GET['invoice_id'] ?? 0);
 
 // Fetch invoice details
 $stmt = $conn->prepare("
-    SELECT pi.*, p.name as pharmacy_name, p.address as pharmacy_address, p.phone as pharmacy_phone, p.email as pharmacy_email
+    SELECT pi.invoice_number, pi.created_at, pi.customer_name, pi.customer_phone, pi.payment_method, pi.subtotal, pi.discount, pi.tax, pi.total_amount, p.name as pharmacy_name, p.address as pharmacy_address, p.phone as pharmacy_phone, p.email as pharmacy_email
     FROM pharmacy_invoices pi
     JOIN pharmacies p ON pi.pharmacy_id = p.id
     WHERE pi.id = ? AND pi.created_by = ?
@@ -21,9 +21,15 @@ if (!$invoice) {
 }
 
 // Fetch invoice items
-$items = $conn->query("
-    SELECT * FROM pharmacy_invoice_items WHERE invoice_id = $invoice_id
+$items_stmt = $conn->prepare("
+    SELECT m.name as medicine_name, pii.batch_number, pii.unit_price, pii.quantity, pii.total_price 
+    FROM pharmacy_invoice_items pii
+    JOIN medicines m ON pii.medicine_id = m.id
+    WHERE pii.invoice_id = ?
 ");
+$items_stmt->bind_param("i", $invoice_id);
+$items_stmt->execute();
+$items = $items_stmt->get_result();
 ?>
 <!DOCTYPE html>
 <html lang="en">

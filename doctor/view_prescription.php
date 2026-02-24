@@ -61,7 +61,7 @@ if (!$prescription) {
 }
 
 // --- Fetch Medicines for this prescription ---
-$sql_meds = "SELECT * FROM prescription_medicines WHERE prescription_id = ?";
+$sql_meds = "SELECT medicine_name, dosage, duration FROM prescription_medicines WHERE prescription_id = ?";
 $stmt_meds = $conn->prepare($sql_meds);
 $stmt_meds->bind_param("i", $prescription_id);
 $stmt_meds->execute();

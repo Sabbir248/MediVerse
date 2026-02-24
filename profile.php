@@ -99,8 +99,8 @@ try {
         if (empty($user_data['blood_group'])) {
             $error = "রক্তদাতা হিসেবে রেজিস্টার করার আগে, অনুগ্রহ করে 'ব্যক্তিগত তথ্য' সেকশন থেকে আপনার রক্তের গ্রুপ সেট করুন।";
         } else {
-            $stmt = $conn->prepare("UPDATE users SET is_donor = 1, donor_availability = 'Available', division_id = ?, district_id = ? WHERE id = ?");
-            $stmt->bind_param("iii", $division_id, $district_id, $user_id);
+            $stmt = $conn->prepare("UPDATE users SET is_donor = 1, donor_availability = 'Available', district_id = ? WHERE id = ?");
+            $stmt->bind_param("ii", $district_id, $user_id);
             if ($stmt->execute()) { $success = "রক্তদাতা হিসেবে আপনাকে সফলভাবে নিবন্ধন করা হয়েছে। ধন্যবাদ!"; }
         }
     }
@@ -117,8 +117,8 @@ try {
         $division_id = $_POST['division_id'];
         $district_id = $_POST['district_id'];
         $last_donation_date = !empty($_POST['last_donation_date']) ? $_POST['last_donation_date'] : null;
-        $stmt = $conn->prepare("UPDATE users SET donor_availability = ?, division_id = ?, district_id = ?, last_donation_date = ? WHERE id = ?");
-        $stmt->bind_param("siisi", $donor_availability, $division_id, $district_id, $last_donation_date, $user_id);
+        $stmt = $conn->prepare("UPDATE users SET donor_availability = ?, district_id = ?, last_donation_date = ? WHERE id = ?");
+        $stmt->bind_param("sisi", $donor_availability, $district_id, $last_donation_date, $user_id);
         if ($stmt->execute()) { $success = "আপনার ডোনার তথ্য সফলভাবে আপডেট করা হয়েছে।"; }
     }
 } catch (mysqli_sql_exception $e) {
@@ -127,7 +127,7 @@ try {
 }
 
 // Fetch current user data to display in the forms
-$user_stmt = $conn->prepare("SELECT * FROM users WHERE id = ?");
+$user_stmt = $conn->prepare("SELECT u.full_name, u.email, u.phone, u.date_of_birth, u.blood_group, u.profile_image, u.is_donor, u.donor_availability, d.division_id, u.district_id, u.last_donation_date FROM users u LEFT JOIN districts d ON u.district_id = d.id WHERE u.id = ?");
 $user_stmt->bind_param("i", $user_id);
 $user_stmt->execute();
 $user = $user_stmt->get_result()->fetch_assoc();
@@ -181,10 +181,10 @@ $user = $user_stmt->get_result()->fetch_assoc();
     </style>
 </head>
 <main>
-    <section class="page-header"><div class="container"><h1>আমার ড্যাশবোর্ড</h1></div></section>
+    <section class="page-header"><div class="container"><h1>আমার প্রোফাইল</h1></div></section>
     
     <div class="dashboard-container">
-        <?php include_once('includes/dashboard_sidebar.php'); ?>
+        
         
         <section class="dashboard-content">
             <h2>প্রোফাইল</h2>

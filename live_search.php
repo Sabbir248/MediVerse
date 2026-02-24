@@ -11,9 +11,9 @@ if (strlen($query) >= 2) {
     // --- Search for Doctors (Case-Insensitive) ---
     $sql_doctors = "
         SELECT u.full_name, d.id 
-        FROM vw_verified_doctors d
-        LEFT JOIN users u ON d.user_id = d.user_id
-        WHERE LOWER(u.full_name) LIKE LOWER(?)
+        FROM doctors d
+        JOIN users u ON d.user_id = u.id
+        WHERE d.is_verified = 'Verified' AND LOWER(u.full_name) LIKE LOWER(?)
         LIMIT 3
     ";
     $stmt_doc = $conn->prepare($sql_doctors);

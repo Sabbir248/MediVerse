@@ -111,21 +111,30 @@ if (isset($_GET['action']) && isset($_GET['id'])) {
     $action = $_GET['action'];
     
     if ($action === 'activate') {
-        $conn->query("UPDATE pharmacies SET status = 'Active' WHERE id = $pharmacy_id");
+        $stmt = $conn->prepare("UPDATE pharmacies SET status = 'Active' WHERE id = ?");
+        $stmt->bind_param("i", $pharmacy_id);
+        $stmt->execute();
+        $stmt->close();
         $success = "Pharmacy activated successfully!";
     } elseif ($action === 'suspend') {
-        $conn->query("UPDATE pharmacies SET status = 'Suspended' WHERE id = $pharmacy_id");
+        $stmt = $conn->prepare("UPDATE pharmacies SET status = 'Suspended' WHERE id = ?");
+        $stmt->bind_param("i", $pharmacy_id);
+        $stmt->execute();
+        $stmt->close();
         $success = "Pharmacy suspended successfully!";
     } elseif ($action === 'delete') {
-        $conn->query("DELETE FROM pharmacies WHERE id = $pharmacy_id");
+        $stmt = $conn->prepare("DELETE FROM pharmacies WHERE id = ?");
+        $stmt->bind_param("i", $pharmacy_id);
+        $stmt->execute();
+        $stmt->close();
         $success = "Pharmacy deleted successfully!";
     }
 }
 
 // Fetch all pharmacies (only for Super Hospital Admin's hospital)
 if ($hospital_id) {
-    $pharmacies = $conn->query("
-        SELECT p.*, 
+    $pharmacies_stmt = $conn->prepare("
+        SELECT p.id, p.name, p.pharmacy_type, p.license_number, p.phone, p.email, p.address, p.status, p.created_at,
                hb.branch_name, 
                u.full_name as admin_name,
                u.email as admin_email,
@@ -134,14 +143,30 @@ if ($hospital_id) {
         LEFT JOIN hospital_branches hb ON p.branch_id = hb.id
         LEFT JOIN pharmacy_admins pa ON p.id = pa.pharmacy_id
         LEFT JOIN users u ON pa.user_id = u.id
-        WHERE hb.hospital_id = $hospital_id
+        WHERE hb.hospital_id = ?
         ORDER BY p.created_at DESC
     ");
+    $pharmacies_stmt->bind_param("i", $hospital_id);
+    $pharmacies_stmt->execute();
+    $pharmacies = $pharmacies_stmt->get_result();
     
-    // Get statistics (only for this hospital)
-    $total_pharmacies = $conn->query("SELECT COUNT(*) as count FROM pharmacies p LEFT JOIN hospital_branches hb ON p.branch_id = hb.id WHERE hb.hospital_id = $hospital_id")->fetch_assoc()['count'];
-    $active_pharmacies = $conn->query("SELECT COUNT(*) as count FROM pharmacies p LEFT JOIN hospital_branches hb ON p.branch_id = hb.id WHERE hb.hospital_id = $hospital_id AND p.status = 'Active'")->fetch_assoc()['count'];
-    $suspended_pharmacies = $conn->query("SELECT COUNT(*) as count FROM pharmacies p LEFT JOIN hospital_branches hb ON p.branch_id = hb.id WHERE hb.hospital_id = $hospital_id AND p.status = 'Suspended'")->fetch_assoc()['count'];
+    // Get statistics in one query (instead of 3 separate)
+    $stats_stmt = $conn->prepare("
+        SELECT 
+            COUNT(*) as total,
+            SUM(CASE WHEN p.status = 'Active' THEN 1 ELSE 0 END) as active_count,
+            SUM(CASE WHEN p.status = 'Suspended' THEN 1 ELSE 0 END) as suspended_count
+        FROM pharmacies p
+        LEFT JOIN hospital_branches hb ON p.branch_id = hb.id
+        WHERE hb.hospital_id = ?
+    ");
+    $stats_stmt->bind_param("i", $hospital_id);
+    $stats_stmt->execute();
+    $pharmacy_stats = $stats_stmt->get_result()->fetch_assoc();
+    $total_pharmacies = $pharmacy_stats['total'];
+    $active_pharmacies = $pharmacy_stats['active_count'];
+    $suspended_pharmacies = $pharmacy_stats['suspended_count'];
+    $stats_stmt->close();
 } else {
     $pharmacies = false;
     $total_pharmacies = 0;
@@ -375,35 +400,35 @@ include_once('includes/header.php');
                             <?php if($pharmacies && $pharmacies->num_rows > 0): ?>
                                 <?php while($pharmacy = $pharmacies->fetch_assoc()): ?>
                                     <tr>
-                                        <td>
+                                        <td data-label="Logo">
                                             <div class="logo-container">
                                                 <div class="pharmacy-logo">
                                                     <i class="fas fa-pills"></i>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td>
+                                        <td data-label="Pharmacy">
                                             <div class="pharmacy-details">
                                                 <span class="pharmacy-name"><?= htmlspecialchars($pharmacy['name']) ?></span>
                                                 <span class="pharmacy-email"><?= htmlspecialchars($pharmacy['email']) ?></span>
                                                 <span class="pharmacy-address"><?= htmlspecialchars($pharmacy['address']) ?></span>
                                             </div>
                                         </td>
-                                        <td>
+                                        <td data-label="Branch">
                                             <div class="branch-details">
                                                 <span class="branch-name"><?= htmlspecialchars($pharmacy['branch_name'] ?? 'Main Branch') ?></span>
                                             </div>
                                         </td>
-                                        <td>
+                                        <td data-label="Admin">
                                             <div class="admin-details">
                                                 <span class="admin-name"><?= htmlspecialchars($pharmacy['admin_name'] ?? 'Not Assigned') ?></span>
                                                 <span class="admin-email"><?= htmlspecialchars($pharmacy['admin_email'] ?? 'N/A') ?></span>
                                             </div>
                                         </td>
-                                        <td>
+                                        <td data-label="License">
                                             <span class="license-tag"><?= htmlspecialchars($pharmacy['license_number']) ?></span>
                                         </td>
-                                        <td>
+                                        <td data-label="Contact">
                                             <div class="contact-details">
                                                 <span class="contact-phone">
                                                     <i class="fas fa-phone"></i>
@@ -411,12 +436,12 @@ include_once('includes/header.php');
                                                 </span>
                                             </div>
                                         </td>
-                                        <td>
+                                        <td data-label="Status">
                                             <span class="status-pill status-<?= strtolower($pharmacy['status']) ?>">
                                                 <?= htmlspecialchars($pharmacy['status']) ?>
                                             </span>
                                         </td>
-                                        <td>
+                                        <td data-label="Actions">
                                             <div class="action-group">
                                                 <?php if($pharmacy['status'] == 'Active'): ?>
                                                     <a href="?action=suspend&id=<?= $pharmacy['id'] ?>" class="btn-action suspend" title="Suspend">
@@ -513,10 +538,64 @@ include_once('includes/header.php');
 /* ==========================================
    Pharmacy Management - Modern & Responsive Styles
    ========================================== */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+/* --- Fix flexbox overflow in admin layout --- */
+.admin-content {
+    min-width: 0;
+    overflow-x: hidden;
+}
+
+/* --- Override global admin_style.css conflicts --- */
+.pharmacy-dashboard .form-container,
+.pharmacy-dashboard .table-container {
+    padding: 0 !important;
+    margin-top: 0 !important;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+}
+.pharmacy-dashboard .stat-card {
+    text-align: left !important;
+    padding: 25px 30px !important;
+    border-radius: 16px !important;
+}
+.pharmacy-dashboard .form-group {
+    margin-bottom: 0 !important;
+}
+.pharmacy-dashboard .form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2d3436;
+    margin-bottom: 10px;
+}
+.pharmacy-dashboard .form-group input,
+.pharmacy-dashboard .form-group select {
+    padding: 14px 18px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    font-size: 15px;
+    background: #fafafa;
+    width: 100%;
+}
+.pharmacy-dashboard .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+}
+.pharmacy-dashboard .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
 .pharmacy-dashboard {
-    max-width: 1400px;
+    width: 100%;
+    max-width: 100%;
     margin: 0 auto;
     padding: 0;
+    overflow-x: hidden;
 }
 
 /* Hero Section */
@@ -1034,11 +1113,12 @@ include_once('includes/header.php');
 }
 
 .search-box input {
-    padding: 14px 20px 14px 48px;
+    padding: 12px 18px 12px 44px;
     border: 2px solid #e0e0e0;
     border-radius: 12px;
-    font-size: 15px;
-    width: 300px;
+    font-size: 14px;
+    width: 250px;
+    max-width: 100%;
     transition: all 0.3s ease;
     background: #fafafa;
 }
@@ -1047,7 +1127,7 @@ include_once('includes/header.php');
     outline: none;
     border-color: #667eea;
     background: white;
-    width: 320px;
+    width: 250px;
     box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
 }
 
@@ -1058,12 +1138,23 @@ include_once('includes/header.php');
 .pharmacy-table {
     width: 100%;
     border-collapse: collapse;
+    table-layout: fixed;
 }
 
+/* Column widths */
+.pharmacy-table .th-logo { width: 65px; }
+.pharmacy-table .th-pharmacy { width: 20%; }
+.pharmacy-table .th-branch { width: 14%; }
+.pharmacy-table .th-admin { width: 16%; }
+.pharmacy-table .th-license { width: 12%; }
+.pharmacy-table .th-contact { width: 12%; }
+.pharmacy-table .th-status { width: 10%; }
+.pharmacy-table .th-actions { width: 14%; }
+
 .pharmacy-table th {
-    padding: 18px 20px;
+    padding: 14px 12px;
     text-align: left;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     color: #636e72;
     text-transform: uppercase;
@@ -1071,17 +1162,25 @@ include_once('includes/header.php');
     background: linear-gradient(180deg, #f8f9fa 0%, #f1f3f5 100%);
     border-bottom: 2px solid #e0e0e0;
     white-space: nowrap;
+    overflow: hidden;
 }
 
 .pharmacy-table th i {
-    margin-right: 8px;
+    margin-right: 6px;
     color: #667eea;
 }
 
 .pharmacy-table td {
-    padding: 20px;
+    padding: 14px 12px;
     border-bottom: 1px solid #f0f0f0;
     vertical-align: middle;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Allow overflow for actions column */
+.pharmacy-table td:last-child {
+    overflow: visible;
 }
 
 .pharmacy-table tbody tr {
@@ -1117,7 +1216,8 @@ include_once('includes/header.php');
 .admin-details {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
+    min-width: 0;
 }
 
 .pharmacy-name,
@@ -1125,31 +1225,44 @@ include_once('includes/header.php');
 .admin-name {
     font-weight: 600;
     color: #2d3436;
-    font-size: 15px;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .pharmacy-email,
 .branch-name,
 .admin-email {
-    font-size: 13px;
+    font-size: 12px;
     color: #636e72;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .pharmacy-address {
-    font-size: 12px;
+    font-size: 11px;
     color: #999;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* License Tag */
 .license-tag {
     display: inline-block;
-    padding: 8px 16px;
+    padding: 6px 12px;
     background: #f0f0f0;
     border-radius: 8px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     color: #555;
     font-family: 'Courier New', monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
 }
 
 /* Contact */
@@ -1508,199 +1621,699 @@ include_once('includes/header.php');
 /* ==========================================
    Responsive Styles
    ========================================== */
-@media (max-width: 1200px) {
+
+/* --- Large laptops / wide screens --- */
+@media (max-width: 1400px) {
+    .pharmacy-hero {
+        padding: 28px 30px;
+        border-radius: 16px;
+    }
+    .hero-icon {
+        width: 65px;
+        height: 65px;
+        font-size: 30px;
+    }
+    .hero-text h1 {
+        font-size: 28px;
+    }
+    .btn-add-pharmacy {
+        padding: 14px 26px;
+        font-size: 15px;
+    }
     .stats-container {
-        gap: 20px;
+        gap: 18px;
     }
-    
     .stat-card {
-        padding: 20px 25px;
+        padding: 20px 22px;
     }
-    
     .stat-value {
         font-size: 36px;
     }
-}
-
-@media (max-width: 992px) {
-    .pharmacy-hero {
-        flex-direction: column;
-        text-align: center;
-        gap: 25px;
-        padding: 30px;
+    .stat-bg-icon {
+        font-size: 65px;
     }
-    
-    .hero-content {
-        flex-direction: column;
-    }
-    
-    .hero-text h1 {
-        font-size: 28px;
-    }
-    
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .form-group.full-width {
-        grid-column: span 1;
-    }
-    
-    .table-header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    
-    .search-box {
-        width: 100%;
-    }
-    
-    .search-box input {
-        width: 100%;
-    }
-    
-    .search-box input:focus {
-        width: 100%;
-    }
-}
-
-@media (max-width: 768px) {
-    .admin-content {
-        padding: 15px;
-    }
-    
-    .pharmacy-hero {
-        padding: 25px 20px;
-        border-radius: 16px;
-    }
-    
-    .hero-icon {
-        width: 60px;
-        height: 60px;
-        font-size: 28px;
-    }
-    
-    .hero-text h1 {
-        font-size: 24px;
-    }
-    
-    .btn-add-pharmacy {
-        width: 100%;
-        justify-content: center;
-        padding: 14px 24px;
-    }
-    
-    .stats-container {
-        grid-template-columns: 1fr;
-    }
-    
-    .stat-card {
-        padding: 20px;
-    }
-    
-    .stat-value {
-        font-size: 32px;
-    }
-    
-    .form-header {
-        flex-direction: column;
-        gap: 20px;
-        text-align: center;
-    }
-    
-    .form-header-content {
-        flex-direction: column;
-    }
-    
-    .form-body {
-        padding: 25px 20px;
-    }
-    
-    .table-header {
-        padding: 20px;
-    }
-    
-    .table-title h2 {
-        font-size: 18px;
-    }
-    
     .pharmacy-table th,
     .pharmacy-table td {
-        padding: 12px 15px;
+        padding: 16px 14px;
     }
-    
     .pharmacy-logo {
         width: 44px;
         height: 44px;
         font-size: 18px;
+        border-radius: 12px;
     }
-    
-    .action-group {
-        flex-direction: column;
-    }
-    
-    .btn-action {
-        width: 36px;
-        height: 36px;
-        font-size: 14px;
-    }
-    
-    .modal-header {
-        flex-direction: column;
-        text-align: center;
-    }
-    
-    .modal-body {
-        padding: 20px;
-    }
-    
-    .credential-row {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 5px;
-    }
-    
-    .modal-footer {
-        flex-direction: column;
-    }
-}
-
-@media (max-width: 576px) {
-    .pharmacy-table th.th-logo,
-    .pharmacy-table td:first-child {
-        display: none;
-    }
-    
-    .pharmacy-table th,
-    .pharmacy-table td {
-        padding: 12px 10px;
-        font-size: 13px;
-    }
-    
     .pharmacy-name,
     .branch-name,
     .admin-name {
         font-size: 14px;
     }
-    
-    .status-pill {
-        padding: 8px 14px;
+    .pharmacy-email,
+    .admin-email,
+    .pharmacy-address {
+        font-size: 12px;
+    }
+    .search-box input {
+        width: 240px;
+    }
+    .search-box input:focus {
+        width: 260px;
+    }
+    .form-body {
+        padding: 28px;
+    }
+}
+
+/* --- Standard laptops (1024-1200px) --- */
+@media (max-width: 1200px) {
+    .admin-content {
+        padding: 20px;
+    }
+    .pharmacy-hero {
+        padding: 24px 22px;
+        gap: 15px;
+        border-radius: 14px;
+        margin-bottom: 20px;
+    }
+    .hero-content {
+        gap: 18px;
+    }
+    .hero-icon {
+        width: 56px;
+        height: 56px;
+        font-size: 26px;
+        border-radius: 14px;
+    }
+    .hero-text h1 {
+        font-size: 24px;
+        margin-bottom: 4px;
+    }
+    .hero-text p {
+        font-size: 13px;
+    }
+    .btn-add-pharmacy {
+        padding: 12px 22px;
+        font-size: 14px;
+        border-radius: 10px;
+        gap: 10px;
+    }
+    .stats-container {
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+    .stat-card {
+        padding: 16px 18px;
+        border-radius: 12px;
+    }
+    .stat-value {
+        font-size: 30px;
+    }
+    .stat-label {
+        font-size: 12px;
+    }
+    .stat-bg-icon {
+        font-size: 55px;
+    }
+    /* Table: reduce padding, hide less important columns */
+    .table-container {
+        border-radius: 14px;
+    }
+    .table-header {
+        padding: 18px 20px;
+    }
+    .table-title h2 {
+        font-size: 18px;
+    }
+    .pharmacy-table th,
+    .pharmacy-table td {
+        padding: 14px 10px;
+        font-size: 13px;
+    }
+    /* Hide Logo and License columns on standard laptops */
+    .pharmacy-table th.th-logo,
+    .pharmacy-table td[data-label="Logo"] {
+        display: none;
+    }
+    .pharmacy-table th.th-license,
+    .pharmacy-table td[data-label="License"] {
+        display: none;
+    }
+    .pharmacy-logo {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+    .pharmacy-name,
+    .branch-name,
+    .admin-name {
+        font-size: 13px;
+    }
+    .pharmacy-email,
+    .admin-email {
         font-size: 11px;
     }
-    
+    .pharmacy-address {
+        font-size: 11px;
+    }
+    .status-pill {
+        padding: 7px 14px;
+        font-size: 11px;
+    }
     .license-tag {
         padding: 6px 12px;
-        font-size: 11px;
+        font-size: 12px;
     }
-    
-    .form-actions {
+    .btn-action {
+        width: 34px;
+        height: 34px;
+        font-size: 14px;
+        border-radius: 8px;
+    }
+    .action-group {
+        gap: 6px;
+    }
+    .contact-phone {
+        font-size: 12px;
+    }
+    .search-box input {
+        width: 220px;
+        padding: 12px 16px 12px 42px;
+        font-size: 14px;
+    }
+    .search-box input:focus {
+        width: 240px;
+    }
+    /* Form */
+    .form-header {
+        padding: 20px 28px;
+    }
+    .form-body {
+        padding: 25px;
+    }
+    .form-container {
+        border-radius: 14px;
+    }
+}
+
+/* --- Tablets --- */
+@media (max-width: 992px) {
+    .pharmacy-hero {
+        flex-direction: column;
+        text-align: center;
+        gap: 20px;
+        padding: 28px 24px;
+    }
+    .hero-content {
         flex-direction: column;
     }
-    
+    .hero-text h1 {
+        font-size: 26px;
+    }
+    .hero-text p {
+        font-size: 14px;
+    }
+    .btn-add-pharmacy {
+        width: 100%;
+        justify-content: center;
+    }
+    .stats-container {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+    }
+    .stat-value {
+        font-size: 30px;
+    }
+    .stat-label {
+        font-size: 12px;
+    }
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    .form-group.full-width {
+        grid-column: span 1;
+    }
+    .table-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .search-box {
+        width: 100%;
+    }
+    .search-box input {
+        width: 100%;
+    }
+    .search-box input:focus {
+        width: 100%;
+    }
+}
+
+/* --- Mobile: Card-based table layout --- */
+@media (max-width: 768px) {
+    .admin-content {
+        padding: 12px;
+    }
+    .pharmacy-dashboard {
+        padding: 0;
+    }
+    .pharmacy-hero {
+        padding: 22px 18px;
+        border-radius: 14px;
+        margin-bottom: 20px;
+    }
+    .hero-icon {
+        width: 56px;
+        height: 56px;
+        font-size: 24px;
+        border-radius: 14px;
+    }
+    .hero-text h1 {
+        font-size: 22px;
+        margin-bottom: 4px;
+    }
+    .hero-text p {
+        font-size: 13px;
+    }
+    .btn-add-pharmacy {
+        padding: 12px 20px;
+        font-size: 15px;
+        border-radius: 10px;
+    }
+
+    /* Stats: 1 column on mobile */
+    .stats-container {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+    .stat-card {
+        padding: 18px 20px;
+        border-radius: 12px;
+    }
+    .stat-value {
+        font-size: 28px;
+        margin-bottom: 4px;
+    }
+    .stat-bg-icon {
+        font-size: 60px;
+    }
+
+    /* Form */
+    .form-container {
+        border-radius: 14px;
+    }
+    .form-header {
+        padding: 20px;
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    .form-header-content {
+        flex-direction: column;
+        gap: 12px;
+    }
+    .form-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 22px;
+        border-radius: 12px;
+    }
+    .form-title h2 {
+        font-size: 18px;
+    }
+    .form-title p {
+        font-size: 13px;
+    }
+    .btn-close-form {
+        width: 38px;
+        height: 38px;
+        font-size: 16px;
+    }
+    .form-body {
+        padding: 20px 16px;
+    }
+    .form-group-section {
+        margin-bottom: 25px;
+        padding-bottom: 25px;
+    }
+    .section-header {
+        margin-bottom: 18px;
+    }
+    .section-header h3 {
+        font-size: 16px;
+    }
+    .form-control {
+        padding: 12px 14px;
+        font-size: 14px;
+        border-radius: 10px;
+    }
+    .form-actions {
+        flex-direction: column;
+        gap: 10px;
+        padding-top: 20px;
+    }
     .btn-cancel,
     .btn-submit {
         width: 100%;
         justify-content: center;
+        padding: 13px 20px;
+        font-size: 14px;
+        border-radius: 10px;
+    }
+
+    /* Table header */
+    .table-container {
+        border-radius: 14px;
+    }
+    .table-header {
+        padding: 18px 16px;
+        gap: 12px;
+    }
+    .table-title i {
+        font-size: 20px;
+    }
+    .table-title h2 {
+        font-size: 17px;
+    }
+    .search-box input {
+        padding: 12px 16px 12px 42px;
+        font-size: 14px;
+        border-radius: 10px;
+    }
+
+    /* === Convert table to cards === */
+    .pharmacy-table thead {
+        display: none;
+    }
+    .pharmacy-table,
+    .pharmacy-table tbody,
+    .pharmacy-table tr,
+    .pharmacy-table td {
+        display: block;
+        width: 100%;
+    }
+    .pharmacy-table tbody tr {
+        background: #fff;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        padding: 16px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        border: 1px solid #f0f0f0;
+        position: relative;
+    }
+    .pharmacy-table tbody tr:hover {
+        background: #fafbff;
+    }
+
+    .pharmacy-table td {
+        padding: 6px 0;
+        border-bottom: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    .pharmacy-table td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        font-size: 12px;
+        color: #636e72;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        min-width: 90px;
+        flex-shrink: 0;
+    }
+
+    /* Logo cell - hide label, center */
+    .pharmacy-table td[data-label="Logo"] {
+        justify-content: center;
+        padding-bottom: 10px;
+        margin-bottom: 8px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .pharmacy-table td[data-label="Logo"]::before {
+        display: none;
+    }
+
+    /* Details cells - right-align values */
+    .pharmacy-details,
+    .branch-details,
+    .admin-details,
+    .contact-details {
+        text-align: right;
+    }
+
+    /* Status cell */
+    .pharmacy-table td[data-label="Status"] {
+        justify-content: space-between;
+    }
+    
+    /* Actions cell */
+    .pharmacy-table td[data-label="Actions"] {
+        justify-content: center;
+        padding-top: 12px;
+        margin-top: 8px;
+        border-top: 1px solid #f0f0f0;
+    }
+    .pharmacy-table td[data-label="Actions"]::before {
+        display: none;
+    }
+    .action-group {
+        flex-direction: row;
+        gap: 10px;
+        justify-content: center;
+        width: 100%;
+    }
+    .btn-action {
+        width: 42px;
+        height: 42px;
+        font-size: 16px;
+        border-radius: 10px;
+    }
+
+    .pharmacy-logo {
+        width: 48px;
+        height: 48px;
+        font-size: 20px;
+    }
+    .pharmacy-name {
+        font-size: 15px;
+    }
+    .license-tag {
+        font-size: 12px;
+        padding: 6px 12px;
+    }
+
+    /* Empty state */
+    .empty-row td {
+        padding: 40px 20px !important;
+    }
+    .empty-row td::before {
+        display: none;
+    }
+    .empty-state {
+        padding: 20px;
+    }
+
+    /* Alert */
+    .alert {
+        padding: 14px 16px;
+        border-radius: 10px;
+        margin-bottom: 16px;
+        font-size: 14px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+        padding: 16px;
+    }
+    .modal-card {
+        border-radius: 18px;
+    }
+    .modal-header {
+        padding: 22px 20px;
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+    }
+    .modal-icon-box {
+        width: 50px;
+        height: 50px;
+        font-size: 24px;
+        border-radius: 12px;
+    }
+    .modal-title h3 {
+        font-size: 18px;
+    }
+    .modal-title p {
+        font-size: 13px;
+    }
+    .modal-close {
+        right: 12px;
+        top: 12px;
+        width: 34px;
+        height: 34px;
+        font-size: 14px;
+    }
+    .modal-body {
+        padding: 20px 16px;
+    }
+    .credentials-card {
+        border-radius: 12px;
+    }
+    .credentials-header {
+        padding: 14px 18px;
+    }
+    .pharmacy-label {
+        font-size: 14px;
+    }
+    .credential-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        padding: 12px 18px;
+    }
+    .credential-row.highlight {
+        padding: 16px 18px;
+    }
+    .credential-value.password {
+        font-size: 18px;
+    }
+    .credentials-footer {
+        padding: 12px 18px;
+        font-size: 12px;
+    }
+    .modal-footer {
+        padding: 18px 16px;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .btn-copy,
+    .btn-done {
+        padding: 12px 20px;
+        font-size: 14px;
+        border-radius: 10px;
+    }
+}
+
+/* --- Small phones --- */
+@media (max-width: 480px) {
+    .admin-content {
+        padding: 8px;
+    }
+    .pharmacy-hero {
+        padding: 18px 14px;
+        border-radius: 12px;
+        margin-bottom: 14px;
+    }
+    .hero-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 20px;
+        border-radius: 12px;
+    }
+    .hero-text h1 {
+        font-size: 19px;
+    }
+    .hero-text p {
+        font-size: 12px;
+    }
+    .btn-add-pharmacy {
+        padding: 11px 16px;
+        font-size: 14px;
+        gap: 8px;
+    }
+    .stats-container {
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+    .stat-card {
+        padding: 14px 16px;
+        border-radius: 10px;
+        gap: 14px;
+    }
+    .stat-value {
+        font-size: 24px;
+    }
+    .stat-label {
+        font-size: 11px;
+    }
+    .stat-bg-icon {
+        font-size: 50px;
+    }
+
+    .pharmacy-table tbody tr {
+        padding: 14px 12px;
+        margin-bottom: 10px;
+        border-radius: 10px;
+    }
+    .pharmacy-table td {
+        font-size: 13px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+    .pharmacy-table td::before {
+        font-size: 11px;
+    }
+    .pharmacy-details,
+    .branch-details,
+    .admin-details,
+    .contact-details {
+        text-align: left;
+    }
+    .pharmacy-table td[data-label="Logo"] {
+        align-items: center;
+    }
+    .pharmacy-table td[data-label="Actions"] {
+        align-items: center;
+    }
+
+    .table-header {
+        padding: 14px 12px;
+    }
+    .table-title h2 {
+        font-size: 15px;
+    }
+    .search-box input {
+        padding: 10px 14px 10px 38px;
+        font-size: 13px;
+    }
+
+    .form-body {
+        padding: 16px 12px;
+    }
+    .form-header {
+        padding: 16px 12px;
+    }
+    .form-control {
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+    .section-header h3 {
+        font-size: 15px;
+    }
+    .type-badge {
+        padding: 10px 16px;
+        font-size: 13px;
+    }
+    .form-hint {
+        padding: 12px 14px;
+        font-size: 13px;
+    }
+
+    .modal-overlay {
+        padding: 10px;
+    }
+    .modal-card {
+        border-radius: 14px;
+    }
+    .modal-header {
+        padding: 18px 14px;
+    }
+    .modal-body {
+        padding: 16px 12px;
+    }
+    .modal-footer {
+        padding: 14px 12px;
     }
 }
 </style>

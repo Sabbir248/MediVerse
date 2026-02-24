@@ -14,9 +14,9 @@ $stat_sql = "SELECT
 $stats = $conn->query($stat_sql)->fetch_assoc();
 $tab = $_GET['tab'] ?? 'pending';
 if ($tab === 'inactive') {
-    $sql = "SELECT d.*, u.full_name, u.phone, u.email FROM doctors d LEFT JOIN users u ON d.user_id = u.id WHERE d.is_verified = 'Inactive' AND d.deleted_at IS NULL ORDER BY u.full_name ASC";
+    $sql = "SELECT d.id, d.is_verified, u.full_name, u.phone, u.email FROM doctors d LEFT JOIN users u ON d.user_id = u.id WHERE d.is_verified = 'Inactive' AND d.deleted_at IS NULL ORDER BY u.full_name ASC";
 } else {
-    $sql = "SELECT d.*, u.full_name, u.phone, u.email FROM doctors d LEFT JOIN users u ON d.user_id = u.id WHERE d.is_verified = 'Pending' AND d.deleted_at IS NULL ORDER BY u.full_name ASC";
+    $sql = "SELECT d.id, d.is_verified, u.full_name, u.phone, u.email FROM doctors d LEFT JOIN users u ON d.user_id = u.id WHERE d.is_verified = 'Pending' AND d.deleted_at IS NULL ORDER BY u.full_name ASC";
 }
 $list = $conn->query($sql);
 ?>

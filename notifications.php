@@ -14,7 +14,7 @@ $mark_read_stmt->bind_param("i", $user_id);
 $mark_read_stmt->execute();
 
 // Fetch all notifications for the user
-$notifications_stmt = $conn->prepare("SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC");
+$notifications_stmt = $conn->prepare("SELECT id, message, created_at, is_read FROM notifications WHERE user_id = ? ORDER BY created_at DESC");
 $notifications_stmt->bind_param("i", $user_id);
 $notifications_stmt->execute();
 $notifications_result = $notifications_stmt->get_result();

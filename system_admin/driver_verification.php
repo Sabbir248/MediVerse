@@ -57,19 +57,25 @@ include_once('includes/header.php');
 $tab = $_GET['tab'] ?? 'pending';
 
 if ($tab === 'verified') {
-    $sql = "SELECT ad.*, ad.status as driver_status, u.full_name, u.phone, u.email 
+    $sql = "SELECT ad.id, ad.user_id, ad.driving_license_number, ad.ambulance_number, ad.ambulance_type, 
+            ad.driver_type, ad.license_document, ad.vehicle_document, ad.status, 
+            ad.verified_at, u.full_name, u.phone, u.email 
             FROM ambulance_drivers ad 
             JOIN users u ON ad.user_id = u.id 
             WHERE ad.status = 'Verified' AND ad.deleted_at IS NULL 
             ORDER BY ad.verified_at DESC";
 } elseif ($tab === 'suspended') {
-    $sql = "SELECT ad.*, ad.status as driver_status, u.full_name, u.phone, u.email 
+    $sql = "SELECT ad.id, ad.user_id, ad.driving_license_number, ad.ambulance_number, ad.ambulance_type, 
+            ad.driver_type, ad.license_document, ad.vehicle_document, ad.status, 
+            ad.verified_at, u.full_name, u.phone, u.email 
             FROM ambulance_drivers ad 
             JOIN users u ON ad.user_id = u.id 
             WHERE ad.status = 'Suspended' AND ad.deleted_at IS NULL 
             ORDER BY u.full_name ASC";
 } else {
-    $sql = "SELECT ad.*, ad.status as driver_status, u.full_name, u.phone, u.email 
+    $sql = "SELECT ad.id, ad.user_id, ad.driving_license_number, ad.ambulance_number, ad.ambulance_type, 
+            ad.driver_type, ad.license_document, ad.vehicle_document, ad.status, 
+            ad.verified_at, u.full_name, u.phone, u.email 
             FROM ambulance_drivers ad 
             JOIN users u ON ad.user_id = u.id 
             WHERE ad.status IN ('Pending', 'Rejected') AND ad.deleted_at IS NULL 

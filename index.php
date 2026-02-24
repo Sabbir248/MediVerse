@@ -4,9 +4,15 @@ include_once('includes/header.php');
 
 // --- Fetch Top Rated Doctors ---
 $top_doctors_sql = "
-    SELECT full_name, specialization_bn AS specialization, doctor_id, avg_rating
-    FROM v_verified_doctors_details
-    ORDER BY avg_rating DESC
+    SELECT d.id as doctor_id, u.full_name, s.name_bn AS specialization, u.profile_image,
+    COALESCE(AVG(r.rating), 0) AS avg_rating, COUNT(DISTINCT r.id) AS total_reviews
+    FROM doctors d
+    JOIN users u ON d.user_id = u.id
+    LEFT JOIN specializations s ON d.specialization_id = s.id
+    LEFT JOIN ratings r ON d.id = r.rateable_id AND r.rateable_type = 'Doctor'
+    WHERE d.is_verified = 'Verified' AND u.deleted_at IS NULL AND d.deleted_at IS NULL
+    GROUP BY d.id, u.full_name, s.name_bn, u.profile_image
+    ORDER BY avg_rating DESC, total_reviews DESC
     LIMIT 3
 ";
 $top_doctors_stmt = $conn->prepare($top_doctors_sql);
@@ -96,31 +102,51 @@ $stats_stmt->close();
             <h2 class="section-title">আমাদের প্রধান সেবাসমূহ</h2>
             <div class="speciality-grid">
                 <a href="hospitals.php" class="speciality-item">
-                    <img src="image/hospital.png" alt="Find Hospital">
+                    <div class="service-icon">
+                        <img src="image/hospital.png" alt="Find Hospital">
+                    </div>
                     <p>হাসপাতাল খুঁজুন</p>
                 </a>
                 <a href="doctors.php" class="speciality-item">
-                    <img src="image/doctor.png" alt="Book Doctor">
+                    <div class="service-icon">
+                        <img src="image/doctor.png" alt="Book Doctor">
+                    </div>
                     <p>ডাক্তারের অ্যাপয়েন্টমেন্ট</p>
                 </a>
                 <a href="bed_status.php" class="speciality-item">
-                    <img src="image/bed.png" alt="Live Bed Status">
+                    <div class="service-icon">
+                        <img src="image/bed.png" alt="Live Bed Status">
+                    </div>
                     <p>লাইভ বেড স্ট্যাটাস</p>
                 </a>
                 <a href="lab_tests.php" class="speciality-item">
-                    <img src="image/lab.png" alt="Lab Test">
+                    <div class="service-icon">
+                        <img src="image/lab.png" alt="Lab Test">
+                    </div>
                     <p>ল্যাব টেস্ট</p>
                 </a>
                 <a href="ambulances.php" class="speciality-item">
-                    <img src="image/ambulance.png" alt="Ambulance">
+                    <div class="service-icon">
+                        <img src="image/ambulance.png" alt="Ambulance">
+                    </div>
                     <p>অ্যাম্বুলেন্স সেবা</p>
                 </a>
                 <a href="find_donors.php" class="speciality-item">
-                    <img src="image/blood.png" alt="Blood Bank">
+                    <div class="service-icon">
+                        <img src="image/blood.png" alt="Blood Bank">
+                    </div>
                     <p>ব্লাড ব্যাংক</p>
                 </a>
+                <a href="pharmacies.php" class="speciality-item">
+                    <div class="service-icon">
+                        <img src="image/pharmacy.svg" alt="Pharmacy">
+                    </div>
+                    <p>ফার্মেসি</p>
+                </a>
                 <div class="speciality-item" id="open-chatbot-from-service">
-                    <img src="image/medibuddy_icon.svg" alt="Symptom Checker">
+                    <div class="service-icon">
+                        <img src="image/medibuddy_icon.svg" alt="Symptom Checker">
+                    </div>
                     <p>লক্ষণ পরীক্ষক</p>
                 </div>
             </div>
@@ -136,7 +162,26 @@ $stats_stmt->close();
                     <?php while($doctor = $top_doctors->fetch_assoc()): ?>
                         <div class="doctor-card">
                             <div class="doctor-photo">
-                                <img src="https://i.ibb.co/L1b1sDS/default-doctor-avatar.png" alt="<?= htmlspecialchars($doctor['full_name']) ?>">
+                                <?php 
+                                $profile_path = $doctor['profile_image'] ?? '';
+                                // Check multiple possible locations for the profile image
+                                $found = false;
+                                if (!empty($profile_path)) {
+                                    if (file_exists($profile_path)) {
+                                        $found = true;
+                                    } else if (file_exists('uploads/users/' . $profile_path)) {
+                                        $profile_path = 'uploads/users/' . $profile_path;
+                                        $found = true;
+                                    } else if (file_exists('uploads/profile_pics/' . $profile_path)) {
+                                        $profile_path = 'uploads/profile_pics/' . $profile_path;
+                                        $found = true;
+                                    }
+                                }
+                                if ($found): ?>
+                                    <img src="<?= htmlspecialchars($profile_path) ?>" alt="<?= htmlspecialchars($doctor['full_name']) ?>">
+                                <?php else: ?>
+                                    <img src="https://i.ibb.co/L1b1sDS/default-doctor-avatar.png" alt="<?= htmlspecialchars($doctor['full_name']) ?>">
+                                <?php endif; ?>
                             </div>
                             <div class="doctor-info">
                                 <div class="doctor-rating">⭐ <?= $doctor['avg_rating'] ? number_format($doctor['avg_rating'], 1) : 'N/A' ?></div>
@@ -187,7 +232,8 @@ $stats_stmt->close();
         </div>
     </section>
 
-    <!-- CTA Section -->
+    <!-- CTA Section (Only show to non-logged in users) -->
+    <?php if (!isset($_SESSION['user_id'])): ?>
     <section class="cta-section">
         <div class="container" style="text-align: center; color: white;">
             <h2 style="font-size: 36px; margin-bottom: 20px; font-weight: 700;">আজই স্বাস্থ্যসেবা শুরু করুন</h2>
@@ -198,6 +244,7 @@ $stats_stmt->close();
             </div>
         </div>
     </section>
+    <?php endif; ?>
 </main>
 
 <?php

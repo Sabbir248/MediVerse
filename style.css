@@ -48,18 +48,21 @@ body {
     z-index: 1000;
 }
 
+
 .navbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 20px;
+   
 }
-
 /* --- Modern MediVerse Logo --- */
 .logo {
     display: flex;
     align-items: center;
     text-decoration: none !important;
     transition: transform 0.3s ease;
+    flex-shrink: 0;
 }
 
 .logo:hover {
@@ -69,24 +72,26 @@ body {
 .logo img {
     display: block;
     max-width: 100%;
-     height: 65px;
+     height: 55px;
 }
-
 .nav-menu {
     list-style: none;
     display: flex;
-    gap: 20px;
+    gap: 35px;
     margin: 0;
     padding: 0;
     align-items: center;
+    flex-grow: 1;
+    /* Allow menu to take up space */
 }
 
 .nav-menu a {
     text-decoration: none;
     color: var(--secondary-color);
     font-weight: 500;
-    transition: color 0.3s, transform 0.2s;
+    transition: color 0.3s;
     font-size: 17px;
+    white-space: nowrap;
     display: inline-block;
 }
 
@@ -476,7 +481,7 @@ body {
     left: 0;
     right: 0;
     bottom: 0;
-    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
+   
     background-size: 50px 50px;
     animation: float 20s linear infinite;
 }
@@ -709,13 +714,7 @@ body {
     border-color: var(--primary-color);
 }
 
-.speciality-item img {
-    height: 60px;
-    width: 60px;
-    object-fit: contain;
-    margin-bottom: 18px;
-    transition: transform 0.3s ease;
-}
+
 
 .speciality-item:hover img {
     transform: scale(1.15) rotate(5deg);
@@ -728,6 +727,71 @@ body {
     font-size: 18px;
     text-align: center;
 }
+
+/* Service Icon Styling */
+.service-icon {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-color) 0%, #1abc9c 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 20px rgba(52, 152, 219, 0.3);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: hidden;
+}
+
+.service-icon::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 50%);
+    border-radius: 50%;
+}
+
+.service-icon img {
+    height: 45px;
+    width: 45px;
+    object-fit: contain;
+    
+    transition: transform 0.3s ease;
+    position: relative;
+    z-index: 1;
+}
+
+.speciality-item:hover .service-icon {
+    transform: scale(1.15) rotate(5deg);
+    box-shadow: 0 12px 30px rgba(39, 174, 96, 0.4);
+}
+
+.speciality-item:hover .service-icon img {
+    transform: scale(1.1);
+}
+
+/* Different gradient colors for each service */
+.speciality-item:nth-child(1) .service-icon { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); box-shadow: 0 8px 20px rgba(231, 76, 60, 0.3); }
+.speciality-item:nth-child(2) .service-icon { background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); box-shadow: 0 8px 20px rgba(52, 152, 219, 0.3); }
+.speciality-item:nth-child(3) .service-icon { background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%); box-shadow: 0 8px 20px rgba(155, 89, 182, 0.3); }
+.speciality-item:nth-child(4) .service-icon { background: linear-gradient(135deg, #f39c12 0%, #d68910 100%); box-shadow: 0 8px 20px rgba(243, 156, 18, 0.3); }
+.speciality-item:nth-child(5) .service-icon { background: linear-gradient(135deg, #1abc9c 0%, #16a085 100%); box-shadow: 0 8px 20px rgba(26, 188, 156, 0.3); }
+.speciality-item:nth-child(6) .service-icon { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); box-shadow: 0 8px 20px rgba(231, 76, 60, 0.3); }
+.speciality-item:nth-child(7) .service-icon { background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%); box-shadow: 0 8px 20px rgba(46, 204, 113, 0.3); }
+.speciality-item:nth-child(8) .service-icon { background: linear-gradient(135deg, #00cec9 0%, #00b894 100%); box-shadow: 0 8px 20px rgba(0, 206, 201, 0.3); }
+
+.speciality-item:hover:nth-child(1) .service-icon { box-shadow: 0 12px 30px rgba(231, 76, 60, 0.4); }
+.speciality-item:hover:nth-child(2) .service-icon { box-shadow: 0 12px 30px rgba(52, 152, 219, 0.4); }
+.speciality-item:hover:nth-child(3) .service-icon { box-shadow: 0 12px 30px rgba(155, 89, 182, 0.4); }
+.speciality-item:hover:nth-child(4) .service-icon { box-shadow: 0 12px 30px rgba(243, 156, 18, 0.4); }
+.speciality-item:hover:nth-child(5) .service-icon { box-shadow: 0 12px 30px rgba(26, 188, 156, 0.4); }
+.speciality-item:hover:nth-child(6) .service-icon { box-shadow: 0 12px 30px rgba(231, 76, 60, 0.4); }
+.speciality-item:hover:nth-child(7) .service-icon { box-shadow: 0 12px 30px rgba(46, 204, 113, 0.4); }
+.speciality-item:hover:nth-child(8) .service-icon { box-shadow: 0 12px 30px rgba(0, 206, 201, 0.4); }
 
 /* Featured Section - Doctors */
 .featured-section {
@@ -2474,14 +2538,19 @@ body {
 }
 
 .status-badge {
-    position: absolute;
-    top: 20px;
-    right: 20px;
     padding: 5px 12px;
     border-radius: 20px;
     font-size: 12px;
     font-weight: 700;
     color: white;
+    display: inline-block;
+}
+
+/* Status badge for appointment cards (with absolute positioning) */
+.appointment-card .status-badge {
+    position: absolute;
+    top: 20px;
+    right: 20px;
 }
 
 .status-scheduled {
@@ -4297,80 +4366,22 @@ body {
    =================================== */
 
 /* --- Global Styles & Variables --- */
-:root {
-    --primary-color: #27ae60;
-    --primary-hover: #2ecc71;
-    --secondary-color: #2c3e50;
-    --background-color: #f4f7f6;
-    --white-color: #ffffff;
-    --text-color: #333;
-    --light-gray: #ecf0f1;
-    --border-color: #e0e0e0;
-}
 
-body {
-    font-family: 'Hind Siliguri', sans-serif;
-    margin: 0;
-    background-color: var(--background-color);
-    color: var(--text-color);
-    font-size: 16px;
-    line-height: 1.6;
-}
 
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px;
-}
+
+
+
 
 /* --- Header, Navigation & Search --- */
-.header {
-    background-color: var(--white-color);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-    padding: 15px 0;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-}
-
-.navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    /* Added gap for spacing */
-}
-
-.logo {
-    flex-shrink: 0;
-    /* Prevent logo from shrinking */
-}
 
 
 
-.nav-menu {
-    list-style: none;
-    display: flex;
-    gap: 35px;
-    margin: 0;
-    padding: 0;
-    align-items: center;
-    flex-grow: 1;
-    /* Allow menu to take up space */
-}
 
-.nav-menu a {
-    text-decoration: none;
-    color: var(--secondary-color);
-    font-weight: 500;
-    transition: color 0.3s;
-    font-size: 17px;
-    white-space: nowrap;
-}
 
-.nav-menu a:hover {
-    color: var(--primary-color);
-}
+
+
+
+
 
 .global-search-container {
     flex-basis: 350px;
@@ -4655,6 +4666,17 @@ body {
 /* ========================================================
    Cancel Button Style (User Dashboard)
    ======================================================== */
+
+.btn-action {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+}
 
 .btn-action.btn-cancel {
     background-color: #e74c3c;

@@ -110,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
 // Fetch current signature
 $signature = null;
-$sig_stmt = $conn->prepare("SELECT * FROM doctor_signatures WHERE doctor_id = ? AND is_default = 1 LIMIT 1");
+$sig_stmt = $conn->prepare("SELECT id, signature_text, signature_image, signature_type, is_default FROM doctor_signatures WHERE doctor_id = ? AND is_default = 1 LIMIT 1");
 $sig_stmt->bind_param("i", $doctor_id);
 $sig_stmt->execute();
 $signature = $sig_stmt->get_result()->fetch_assoc();

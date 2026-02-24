@@ -2,6 +2,7 @@
 include_once('includes/header.php');
 include_once('../includes/validation.php');
 include_once('../includes/helpers.php');
+include_once('../includes/cache.php');
 
 // Initialize data with better error handling
 $role = $_SESSION['admin_user_role'] ?? null;
@@ -23,6 +24,19 @@ $quick_actions = [];
 
 if ($role && in_array($role, ['SuperHospitalAdmin', 'SubHospitalAdmin'])) {
     if ($branch_id) {
+        // Cache dashboard stats for 5 minutes to reduce DB load
+        $cache_key = "admin_dashboard_stats_{$branch_id}";
+        $cached_data = cache_remember($cache_key, function() use ($conn, $branch_id) {
+            $_stats = [
+                'total_beds' => 0, 'available_beds' => 0, 'total_doctors' => 0,
+                'total_appointments' => 0, 'pending_requests' => 0, 'completed_today' => 0,
+                'confirmed_today' => 0, 'cancelled_today' => 0, 'pending_today' => 0
+            ];
+            $_recent_activities = [];
+            $_bed_labels = [];
+            $_bed_requests = array_fill(0, 7, 0);
+            $_bed_confirmed = array_fill(0, 7, 0);
+
         // Get hospital_id for this branch
         $stmt = $conn->prepare("SELECT hospital_id FROM hospital_branches WHERE id = ?");
         $stmt->bind_param("i", $branch_id);
@@ -39,8 +53,8 @@ if ($role && in_array($role, ['SuperHospitalAdmin', 'SubHospitalAdmin'])) {
             $stmt->execute();
             $result = $stmt->get_result();
             $bedData = $result->fetch_assoc();
-            $stats['total_beds'] = $bedData['total'] ?? 0;
-            $stats['available_beds'] = $bedData['available'] ?? 0;
+            $_stats['total_beds'] = $bedData['total'] ?? 0;
+            $_stats['available_beds'] = $bedData['available'] ?? 0;
             $stmt->close();
             
             // Get total doctors
@@ -48,7 +62,7 @@ if ($role && in_array($role, ['SuperHospitalAdmin', 'SubHospitalAdmin'])) {
             $stmt->bind_param("i", $hospital_id);
             $stmt->execute();
             $result = $stmt->get_result();
-            $stats['total_doctors'] = $result->fetch_assoc()['count'] ?? 0;
+            $_stats['total_doctors'] = $result->fetch_assoc()['count'] ?? 0;
             $stmt->close();
             
             // Get pending bed requests
@@ -56,7 +70,7 @@ if ($role && in_array($role, ['SuperHospitalAdmin', 'SubHospitalAdmin'])) {
             $stmt->bind_param("i", $branch_id);
             $stmt->execute();
             $result = $stmt->get_result();
-            $stats['pending_requests'] = $result->fetch_assoc()['count'] ?? 0;
+            $_stats['pending_requests'] = $result->fetch_assoc()['count'] ?? 0;
             $stmt->close();
             
             // Get appointment stats for today (Optimized single query)
@@ -74,36 +88,48 @@ if ($role && in_array($role, ['SuperHospitalAdmin', 'SubHospitalAdmin'])) {
             $stmt->bind_param("is", $branch_id, $today);
             $stmt->execute();
             $appt_stats = $stmt->get_result()->fetch_assoc();
-            $stats['total_appointments'] = $appt_stats['total'] ?? 0;
-            $stats['completed_today'] = $appt_stats['completed'] ?? 0;
-            $stats['confirmed_today'] = $appt_stats['confirmed'] ?? 0;
-            $stats['cancelled_today'] = $appt_stats['cancelled'] ?? 0;
-            $stats['pending_today'] = $appt_stats['pending'] ?? 0;
+            $_stats['total_appointments'] = $appt_stats['total'] ?? 0;
+            $_stats['completed_today'] = $appt_stats['completed'] ?? 0;
+            $_stats['confirmed_today'] = $appt_stats['confirmed'] ?? 0;
+            $_stats['cancelled_today'] = $appt_stats['cancelled'] ?? 0;
+            $_stats['pending_today'] = $appt_stats['pending'] ?? 0;
             $stmt->close();
 
-            // Get 7-day Bed Stats
-            $bed_labels = [];
-            $bed_requests = [];
-            $bed_confirmed = [];
-            
+            // Get 7-day Bed Stats (Optimized single query)
             for ($i = 6; $i >= 0; $i--) {
                 $date = date('Y-m-d', strtotime("-$i days"));
-                $bed_labels[] = date('d M', strtotime($date));
-                
-                // Get counts for this date
-                $stmt = $conn->prepare("
-                    SELECT 
-                        count(*) as total_requests,
-                        SUM(CASE WHEN status = 'Confirmed' THEN 1 ELSE 0 END) as confirmed
-                    FROM bookings 
-                    WHERE branch_id = ? AND booking_type = 'bed' AND DATE(created_at) = ? AND deleted_at IS NULL
-                ");
-                $stmt->bind_param("is", $branch_id, $date);
-                $stmt->execute();
-                $day_data = $stmt->get_result()->fetch_assoc();
-                $bed_requests[] = $day_data['total_requests'] ?? 0;
-                $bed_confirmed[] = $day_data['confirmed'] ?? 0;
-                $stmt->close();
+                $_bed_labels[] = date('d M', strtotime($date));
+            }
+
+            $start_date = date('Y-m-d', strtotime("-6 days"));
+            $stmt = $conn->prepare("
+                SELECT 
+                    DATE(created_at) as stat_date,
+                    COUNT(*) as total_requests,
+                    SUM(CASE WHEN status = 'Confirmed' THEN 1 ELSE 0 END) as confirmed
+                FROM bookings 
+                WHERE branch_id = ? AND booking_type = 'bed' AND DATE(created_at) >= ? AND deleted_at IS NULL
+                GROUP BY DATE(created_at)
+                ORDER BY stat_date ASC
+            ");
+            $stmt->bind_param("is", $branch_id, $start_date);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            
+            $raw_data = [];
+            while ($row = $result->fetch_assoc()) {
+                $raw_data[$row['stat_date']] = $row;
+            }
+            $stmt->close();
+
+            // Map results back to the 7-day array
+            for ($i = 6; $i >= 0; $i--) {
+                $date = date('Y-m-d', strtotime("-$i days"));
+                $index = 6 - $i;
+                if (isset($raw_data[$date])) {
+                    $_bed_requests[$index] = (int)$raw_data[$date]['total_requests'];
+                    $_bed_confirmed[$index] = (int)$raw_data[$date]['confirmed'];
+                }
             }
             
             // Get recent activities - fix column names based on actual table structure
@@ -120,10 +146,26 @@ if ($role && in_array($role, ['SuperHospitalAdmin', 'SubHospitalAdmin'])) {
             $stmt->execute();
             $result = $stmt->get_result();
             while ($row = $result->fetch_assoc()) {
-                $recent_activities[] = $row;
+                $_recent_activities[] = $row;
             }
             $stmt->close();
         }
+
+            return [
+                'stats' => $_stats,
+                'recent_activities' => $_recent_activities,
+                'bed_labels' => $_bed_labels,
+                'bed_requests' => $_bed_requests,
+                'bed_confirmed' => $_bed_confirmed
+            ];
+        }, 300); // 5 minute cache
+
+        // Unpack cached data
+        $stats = array_merge($stats, $cached_data['stats']);
+        $recent_activities = $cached_data['recent_activities'];
+        $bed_labels = $cached_data['bed_labels'] ?? [];
+        $bed_requests = $cached_data['bed_requests'] ?? array_fill(0, 7, 0);
+        $bed_confirmed = $cached_data['bed_confirmed'] ?? array_fill(0, 7, 0);
     }
     
     // Quick actions based on role

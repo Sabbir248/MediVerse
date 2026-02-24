@@ -37,9 +37,15 @@ include_once('../includes/db_config.php');
             <?php
             // Get all branches of this hospital
             $admin_branch_id = $_SESSION['admin_branch_id'] ?? 0;
-            $hospital_id_q = $conn->query("SELECT hospital_id FROM hospital_branches WHERE id = " . $admin_branch_id);
-            $hospital_id = $hospital_id_q->fetch_assoc()['hospital_id'] ?? 0;
-            $all_branches = $conn->query("SELECT id, branch_name FROM hospital_branches WHERE hospital_id = $hospital_id AND status = 'Active' ORDER BY branch_name");
+            $hdr_stmt = $conn->prepare("SELECT hospital_id FROM hospital_branches WHERE id = ?");
+            $hdr_stmt->bind_param("i", $admin_branch_id);
+            $hdr_stmt->execute();
+            $hospital_id = $hdr_stmt->get_result()->fetch_assoc()['hospital_id'] ?? 0;
+            $hdr_stmt->close();
+            $br_stmt = $conn->prepare("SELECT id, branch_name FROM hospital_branches WHERE hospital_id = ? AND status = 'Active' ORDER BY branch_name");
+            $br_stmt->bind_param("i", $hospital_id);
+            $br_stmt->execute();
+            $all_branches = $br_stmt->get_result();
             $current_branch_id = $_SESSION['admin_current_branch_id'] ?? $admin_branch_id;
             ?>
             <div class="branch-switcher" style="margin-left: 20px;">

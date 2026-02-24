@@ -45,15 +45,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
     } elseif (empty($delivery_address) || empty($contact_number)) {
         $error = "Detailed address and contact number are required.";
     } else {
-        $stmt = $conn->prepare("INSERT INTO pharmacy_orders (pharmacy_id, user_id, items_json, total_amount, delivery_address, contact_number, status) VALUES (?, ?, ?, ?, ?, ?, 'Pending')");
-        $items_json = json_encode($items);
-        $stmt->bind_param("iisdss", $pharmacy_id, $user_id, $items_json, $total_amount, $delivery_address, $contact_number);
-        
-        if ($stmt->execute()) {
+        $conn->begin_transaction();
+        try {
+            // Create the order (without items_json)
+            $stmt = $conn->prepare("INSERT INTO pharmacy_orders (pharmacy_id, user_id, total_amount, delivery_address, contact_number, status) VALUES (?, ?, ?, ?, ?, 'Pending')");
+            $stmt->bind_param("iidss", $pharmacy_id, $user_id, $total_amount, $delivery_address, $contact_number);
+            $stmt->execute();
             $order_id = $stmt->insert_id;
+            $stmt->close();
+
+            // Insert each item into the normalized pharmacy_order_items table
+            $item_stmt = $conn->prepare("INSERT INTO pharmacy_order_items (order_id, medicine_id, medicine_name, quantity, unit_price) VALUES (?, ?, ?, ?, ?)");
+            foreach ($items as $item) {
+                $item_stmt->bind_param("iisid", $order_id, $item['id'], $item['name'], $item['quantity'], $item['price']);
+                $item_stmt->execute();
+            }
+            $item_stmt->close();
+
+            $conn->commit();
             header("Location: pharmacy_delivery.php?pharmacy_id=$pharmacy_id&success=1&order_id=$order_id");
             exit();
-        } else {
+        } catch (Exception $e) {
+            $conn->rollback();
             $error = "Failed to place order. Please try again.";
         }
     }

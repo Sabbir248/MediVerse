@@ -10,17 +10,23 @@ $specializations_stmt = $conn->prepare("SELECT id, name_en, name_bn FROM special
 $specializations_stmt->execute();
 $specializations = $specializations_stmt->get_result();
 
-// --- Get actual statistics ---
-$doctor_count = $conn->query("SELECT COUNT(*) as count FROM doctors WHERE is_verified = 'Verified'")->fetch_assoc()['count'];
-$hospital_count = $conn->query("SELECT COUNT(DISTINCT h.id) as count FROM hospitals h JOIN hospital_branches hb ON h.id = hb.hospital_id WHERE h.status = 'Active' AND hb.status = 'Active'")->fetch_assoc()['count'];
-$specialization_count = $conn->query("SELECT COUNT(*) as count FROM specializations")->fetch_assoc()['count'];
+// --- Get actual statistics (Consolidated Query) ---
+$stats_sql = "SELECT 
+    (SELECT COUNT(*) FROM doctors WHERE is_verified = 'Verified') as doctor_count,
+    (SELECT COUNT(DISTINCT h.id) FROM hospitals h JOIN hospital_branches hb ON h.id = hb.hospital_id WHERE h.status = 'Active' AND hb.status = 'Active') as hospital_count,
+    (SELECT COUNT(*) FROM specializations) as specialization_count";
+$stats_result = $conn->query($stats_sql)->fetch_assoc();
+
+$doctor_count = $stats_result['doctor_count'];
+$hospital_count = $stats_result['hospital_count'];
+$specialization_count = $stats_result['specialization_count'];
 
 // --- FINAL SQL: Joins only with schedules in 'Active' branches of 'Active' hospitals ---
 $sql = "
     SELECT
         d.id AS doctor_id, u.full_name, u.phone, u.profile_image, s.name_bn AS specialization_bn, s.name_en AS specialization_en,
-        (SELECT h.name FROM hospitals h JOIN hospital_branches hb ON h.id=hb.hospital_id JOIN doctor_schedules ds ON hb.id=ds.branch_id WHERE ds.doctor_id = d.id AND hb.status = 'Active' AND h.status = 'Active' LIMIT 1) as hospital_name,
-        (SELECT hb.branch_name FROM hospital_branches hb JOIN doctor_schedules ds ON hb.id=ds.branch_id WHERE ds.doctor_id = d.id AND hb.status = 'Active' LIMIT 1) as branch_name,
+        first_h.name AS hospital_name,
+        first_hb.branch_name,
         AVG(r.rating) AS avg_rating, COUNT(DISTINCT r.id) AS total_reviews,
         GROUP_CONCAT(DISTINCT ds.day_of_week) AS schedule_days
     FROM doctors d
@@ -28,6 +34,15 @@ $sql = "
     JOIN specializations s ON d.specialization_id = s.id
     LEFT JOIN doctor_schedules ds ON d.id = ds.doctor_id
     LEFT JOIN ratings r ON d.id = r.rateable_id AND r.rateable_type = 'Doctor'
+    LEFT JOIN (
+        SELECT ds2.doctor_id, MIN(hb2.id) as first_branch_id
+        FROM doctor_schedules ds2
+        JOIN hospital_branches hb2 ON ds2.branch_id = hb2.id AND hb2.status = 'Active'
+        JOIN hospitals h2 ON hb2.hospital_id = h2.id AND h2.status = 'Active'
+        GROUP BY ds2.doctor_id
+    ) first_sched ON d.id = first_sched.doctor_id
+    LEFT JOIN hospital_branches first_hb ON first_sched.first_branch_id = first_hb.id
+    LEFT JOIN hospitals first_h ON first_hb.hospital_id = first_h.id
 ";
 
 // Base conditions: Doctor must be verified AND have a schedule in an Active branch of an Active hospital.
@@ -722,8 +737,23 @@ if (!$doctors_result) {
                     <div class="doctor-card">
                         <div class="doctor-header">
                             <div class="doctor-photo">
-                                <?php if(!empty($doctor['profile_image']) && file_exists('uploads/users/' . $doctor['profile_image'])): ?>
-                                    <img src="uploads/users/<?= htmlspecialchars($doctor['profile_image']) ?>" alt="<?= htmlspecialchars($doctor['full_name']) ?>">
+                                <?php 
+                                $profile_path = $doctor['profile_image'];
+                                // Check multiple possible locations for the profile image
+                                $found = false;
+                                if (!empty($profile_path)) {
+                                    if (file_exists($profile_path)) {
+                                        $found = true;
+                                    } else if (file_exists('uploads/users/' . $profile_path)) {
+                                        $profile_path = 'uploads/users/' . $profile_path;
+                                        $found = true;
+                                    } else if (file_exists('uploads/profile_pics/' . $profile_path)) {
+                                        $profile_path = 'uploads/profile_pics/' . $profile_path;
+                                        $found = true;
+                                    }
+                                }
+                                if ($found): ?>
+                                    <img src="<?= htmlspecialchars($profile_path) ?>" alt="<?= htmlspecialchars($doctor['full_name']) ?>">
                                 <?php else: ?>
                                     <img src="https://i.ibb.co/L1b1sDS/default-doctor-avatar.png" alt="<?= htmlspecialchars($doctor['full_name']) ?>">
                                 <?php endif; ?>

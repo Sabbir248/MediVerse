@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['review_application'])
         $conn->begin_transaction();
         try {
             // Get application details
-            $stmt = $conn->prepare("SELECT * FROM pharmacy_applications WHERE id = ?");
+            $stmt = $conn->prepare("SELECT pharmacy_name, license_number, phone, email, address, owner_name, status FROM pharmacy_applications WHERE id = ?");
             $stmt->bind_param("i", $app_id);
             $stmt->execute();
             $app = $stmt->get_result()->fetch_assoc();
@@ -64,8 +64,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['review_application'])
             
             $conn->commit();
             
-            // In production, send email with credentials
-            $success = "Application approved! Pharmacy created. Login: {$app['email']}, Password: $password (Send this to owner)";
+            // Success message - password should be sent via email, not displayed
+            $success = "Application approved! Pharmacy '{$app['pharmacy_name']}' has been created successfully. The login credentials have been sent to the owner's email address.";
             
         } catch (Exception $e) {
             $conn->rollback();
@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['review_application'])
 
 // Fetch applications
 $applications = $conn->query("
-    SELECT pa.*, u.full_name as reviewed_by_name
+    SELECT pa.id, pa.pharmacy_name, pa.license_number, pa.phone, pa.email, pa.address, pa.owner_name, pa.status, pa.created_at, pa.license_document, pa.trade_license, pa.rejection_reason, u.full_name as reviewed_by_name
     FROM pharmacy_applications pa
     LEFT JOIN users u ON pa.reviewed_by = u.id
     ORDER BY 

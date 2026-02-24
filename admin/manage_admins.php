@@ -1,5 +1,7 @@
 <?php
 include_once('includes/header.php');
+include_once('../includes/ActivityLog.php');
+include_once('../includes/SoftDeleteManager.php');
 
 if ($_SESSION['admin_user_role'] !== 'SuperHospitalAdmin') {
     echo "<p class='admin-content'>You do not have permission to access this page.</p>"; include_once('includes/footer.php'); exit();
@@ -16,6 +18,11 @@ $stmt->bind_param("i", $branch_id);
 $stmt->execute();
 $result = $stmt->get_result();
 $row = $result->fetch_assoc();
+if (!$row) {
+    echo "<div class='alert alert-error'>শাখা খুঁজে পাওয়া যায়নি। অনুগ্রহ করে পুনরায় লগইন করুন।</div>";
+    include_once('includes/footer.php');
+    exit();
+}
 $hospital_id = $row['hospital_id'];
 $stmt->close();
 
@@ -87,6 +94,43 @@ elseif (isset($_GET['toggle_active']) && isset($_GET['user_id'])) {
             $error = "অ্যাডমিন খুঁজে পাওয়া যায়নি বা অনুমতি নেই।";
         }
     }
+    }
+
+
+// --- Handle Soft Delete (Branch Admin Assignment) ---
+if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['admin_id'])) {
+    $activityLog = new ActivityLog($conn);
+    $softDelete = new SoftDeleteManager($conn, $activityLog);
+    // admin_id here refers to the USER ID, we need to find the branch_admin ID
+    $user_id = (int)$_GET['admin_id'];
+    
+    // Find the branch_admin record for this user in this hospital
+    $find_stmt = $conn->prepare("SELECT ba.id, u.full_name FROM branch_admins ba JOIN hospital_branches hb ON ba.branch_id = hb.id JOIN users u ON ba.user_id = u.id WHERE u.id = ? AND hb.hospital_id = ? AND ba.deleted_at IS NULL");
+    $find_stmt->bind_param("ii", $user_id, $hospital_id);
+    $find_stmt->execute();
+    $ba_record = $find_stmt->get_result()->fetch_assoc();
+    $find_stmt->close();
+    
+    if ($ba_record) {
+        if ($softDelete->softDelete('branch_admins', $ba_record['id'])) {
+            $success = "অ্যাডমিন ({$ba_record['full_name']}) কে সফলভাবে মুছে ফেলা হয়েছে।";
+        } else {
+            $error = "মুছে ফেলা যায়নি।";
+        }
+    } else {
+        $error = "অ্যাডমিন রেকর্ড পাওয়া যায়নি।";
+    }
+}
+
+// --- Handle Restore ---
+if (isset($_GET['action']) && $_GET['action'] === 'restore' && isset($_GET['ba_id'])) {
+    $activityLog = new ActivityLog($conn);
+    $softDelete = new SoftDeleteManager($conn, $activityLog);
+    if ($softDelete->restore('branch_admins', (int)$_GET['ba_id'])) {
+        $success = "অ্যাডমিন সফলভাবে পুনরুদ্ধার করা হয়েছে!";
+    } else {
+        $error = "পুনরুদ্ধার ব্যর্থ।";
+    }
 }
 
 // Fetch data for the page
@@ -96,7 +140,7 @@ $stmt_branches->execute();
 $branches_result = $stmt_branches->get_result();
 $stmt_branches->close();
 
-$stmt_admins = $conn->prepare("SELECT u.id, u.full_name, u.role, u.is_active, hb.branch_name FROM users u JOIN branch_admins ba ON u.id = ba.user_id JOIN hospital_branches hb ON ba.branch_id = hb.id WHERE hb.hospital_id = ? AND u.role IN ('SuperHospitalAdmin', 'SubHospitalAdmin', 'LabAdmin')");
+$stmt_admins = $conn->prepare("SELECT u.id, u.full_name, u.role, u.is_active, hb.branch_name FROM users u JOIN branch_admins ba ON u.id = ba.user_id JOIN hospital_branches hb ON ba.branch_id = hb.id WHERE hb.hospital_id = ? AND u.role IN ('SuperHospitalAdmin', 'SubHospitalAdmin', 'LabAdmin') AND ba.deleted_at IS NULL");
 $stmt_admins->bind_param("i", $hospital_id);
 $stmt_admins->execute();
 $admins_result = $stmt_admins->get_result();
@@ -111,7 +155,16 @@ while ($admin = $admins_result->fetch_assoc()) {
     if ($admin['is_active']) $active_admins++;
     else $inactive_admins++;
 }
+
 $admins_result->data_seek(0);
+
+// Fetch Deleted Admins
+$deleted_admins_stmt = $conn->prepare("SELECT ba.id as ba_id, u.full_name, u.role, hb.branch_name, ba.deleted_at, del_u.full_name as deleted_by_name FROM branch_admins ba JOIN users u ON ba.user_id = u.id JOIN hospital_branches hb ON ba.branch_id = hb.id LEFT JOIN users del_u ON ba.deleted_by = del_u.id WHERE hb.hospital_id = ? AND ba.deleted_at IS NOT NULL ORDER BY ba.deleted_at DESC");
+$deleted_admins_stmt->bind_param("i", $hospital_id);
+$deleted_admins_stmt->execute();
+$deleted_admins = $deleted_admins_stmt->get_result();
+$deleted_admins_count = $deleted_admins->num_rows;
+// Statement already closed above or will be closed by script end. Avoiding double close.
 ?>
 
 <style>
@@ -458,6 +511,12 @@ $admins_result->data_seek(0);
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
 }
 
+.action-btn.delete-btn {
+    background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+    color: #fff;
+    margin-left: 5px;
+}
+
 /* Alerts */
 .alert {
     padding: 16px 20px;
@@ -684,6 +743,9 @@ $admins_result->data_seek(0);
                                                 সক্রিয়
                                             </a>
                                         <?php endif; ?>
+                                        <a href="manage_admins.php?action=delete&admin_id=<?= $admin['id'] ?>" class="action-btn delete-btn" onclick="return confirm('আপনি কি নিশ্চিত? এই অ্যাডমিনকে হাসপাতাল থেকে মুছে ফেলা হবে (Soft Delete)।')">
+                                            🗑️
+                                        </a>
                                     <?php else: ?>
                                         <span style="color: #95a5a6; font-size: 13px;">(আপনি)</span>
                                     <?php endif; ?>
@@ -701,6 +763,50 @@ $admins_result->data_seek(0);
                 <?php endif; ?>
             </div>
         </div>
+
+        <!-- Deleted Admins Section -->
+        <?php if ($deleted_admins_count > 0): ?>
+        <div class="admin-table-card" style="margin-top: 24px; border-left: 4px solid #f44336;">
+            <div class="admin-table-header" style="background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);">
+                <h3>🗑️ মুছে ফেলা অ্যাডমিন</h3>
+                <span class="admin-count"><?= $deleted_admins_count ?> জন</span>
+            </div>
+            <div class="admin-table-wrapper">
+                <table class="admin-data-table">
+                    <thead>
+                        <tr>
+                            <th>নাম</th>
+                            <th>ভূমিকা</th>
+                            <th>শাখা</th>
+                            <th>মুছেছেন</th>
+                            <th>মুছার তারিখ</th>
+                            <th>অ্যাকশন</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php while ($del = $deleted_admins->fetch_assoc()): ?>
+                        <tr style="opacity: 0.7;">
+                            <td>
+                                <div class="admin-info">
+                                    <span class="admin-name">👤 <?= htmlspecialchars($del['full_name']) ?></span>
+                                </div>
+                            </td>
+                            <td><span class="admin-role"><?= htmlspecialchars($del['role']) ?></span></td>
+                            <td><span class="branch-badge">🏢 <?= htmlspecialchars($del['branch_name']) ?></span></td>
+                            <td><?= htmlspecialchars($del['deleted_by_name'] ?? 'N/A') ?></td>
+                            <td><?= date('d M, Y H:i', strtotime($del['deleted_at'])) ?></td>
+                            <td>
+                                <a href="manage_admins.php?action=restore&ba_id=<?= $del['ba_id'] ?>" class="action-btn activate" onclick="return confirm('পুনরুদ্ধার করতে চান?')">
+                                    ♻️ পুনরুদ্ধার
+                                </a>
+                            </td>
+                        </tr>
+                        <?php endwhile; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <?php endif; ?>
 
     </section>
 </div>

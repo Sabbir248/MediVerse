@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     $rejection_reason = trim($_POST['rejection_reason'] ?? '');
     
-    $booking_q = $conn->prepare("SELECT * FROM bookings WHERE id = ? AND branch_id = ? AND booking_type = 'bed' AND status = 'Pending'");
+    $booking_q = $conn->prepare("SELECT b.user_id, b.bed_type FROM bookings b WHERE b.id = ? AND b.branch_id = ? AND b.booking_type = 'bed' AND b.status = 'Pending'");
     $booking_q->bind_param("ii", $booking_id, $branch_id);
     $booking_q->execute();
     $booking_q = $booking_q->get_result();
@@ -86,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit();
 }
 
-$stmt = $conn->prepare("SELECT b.*, u.full_name as user_name, u.phone as user_phone FROM bookings b LEFT JOIN users u ON b.user_id = u.id WHERE b.branch_id = ? AND b.booking_type = 'bed' AND b.status = 'Pending' AND b.deleted_at IS NULL ORDER BY b.created_at ASC");
+$stmt = $conn->prepare("SELECT b.id, b.user_id, b.bed_type, b.notes, b.created_at, b.status, b.prescription_file, u.full_name as user_name, u.phone as user_phone FROM bookings b LEFT JOIN users u ON b.user_id = u.id WHERE b.branch_id = ? AND b.booking_type = 'bed' AND b.status = 'Pending' AND b.deleted_at IS NULL ORDER BY b.created_at ASC");
 $stmt->bind_param("i", $branch_id);
 $stmt->execute();
 $requests = $stmt->get_result();
@@ -703,10 +703,10 @@ include_once('includes/header.php');
                                     <td>
                                         <div class="patient-info-box">
                                             <span class="patient-name">
-                                                👤 <?= htmlspecialchars($req['patient_name'] ?? $req['user_name'] ?? 'N/A') ?>
+                                                👤 <?= htmlspecialchars($req['user_name'] ?? 'N/A') ?>
                                             </span>
                                             <span class="patient-contact">
-                                                📞 <?= htmlspecialchars($req['patient_phone'] ?? $req['user_phone'] ?? 'N/A') ?>
+                                                📞 <?= htmlspecialchars($req['user_phone'] ?? 'N/A') ?>
                                             </span>
                                             <span class="patient-time">
                                                 🕐 <?= date("d M, Y h:i A", strtotime($req['created_at'])) ?>

@@ -3,7 +3,8 @@ include_once('includes/db_config.php');
 include_once('includes/header.php');
 
 // --- Fetch data for filters ---
-$districts_stmt = $conn->prepare("SELECT * FROM districts ORDER BY name ASC");
+// --- Fetch data for filters ---
+$districts_stmt = $conn->prepare("SELECT id, name FROM districts ORDER BY name ASC");
 $districts_stmt->execute();
 $districts = $districts_stmt->get_result();
 
@@ -14,7 +15,7 @@ $doctor_count = $conn->query("SELECT COUNT(*) as count FROM doctors WHERE is_ver
 
 // --- UPDATED SQL: Join with doctor schedules to get actual ratings and doctor count ---
 $sql = "
-    SELECT DISTINCT
+    SELECT
         h.id AS hospital_id,
         h.name AS hospital_name,
         h.hospital_type,
@@ -23,26 +24,24 @@ $sql = "
         hb.address,
         hb.hotline,
         d.name AS district_name,
-        (SELECT COUNT(DISTINCT doc.id) FROM doctors doc 
-         JOIN doctor_schedules ds ON doc.id = ds.doctor_id 
-         WHERE ds.branch_id = hb.id AND doc.is_verified = 'Verified') AS doctor_count,
-        (SELECT AVG(r.rating) FROM ratings r WHERE r.rateable_id = hb.id AND r.rateable_type = 'Branch') AS avg_rating,
-        (SELECT COUNT(*) FROM ratings r WHERE r.rateable_id = hb.id AND r.rateable_type = 'Branch') AS total_reviews,
-        (SELECT COUNT(*) FROM branch_availability ba 
-         WHERE ba.branch_id = hb.id 
-         AND ba.day_of_week = DAYNAME(CURRENT_DATE) 
-         AND (ba.is_24_hours = 1 OR (ba.is_open = 1 AND CURRENT_TIME BETWEEN ba.opening_time AND ba.closing_time))
-        ) AS is_currently_open,
-        (SELECT CONCAT(opening_time, '-', closing_time) FROM branch_availability ba 
-         WHERE ba.branch_id = hb.id AND ba.day_of_week = DAYNAME(CURRENT_DATE) AND ba.is_open = 1 LIMIT 1
-        ) AS todays_hours,
-        (SELECT is_24_hours FROM branch_availability ba 
-         WHERE ba.branch_id = hb.id AND ba.day_of_week = DAYNAME(CURRENT_DATE) LIMIT 1
-        ) AS is_24_hours
+        COUNT(DISTINCT doc.id) AS doctor_count,
+        AVG(r.rating) AS avg_rating,
+        COUNT(DISTINCT r.id) AS total_reviews,
+        MAX(CASE WHEN ba.day_of_week = DAYNAME(CURRENT_DATE) 
+                 AND (ba.is_24_hours = 1 OR (ba.is_open = 1 AND CURRENT_TIME BETWEEN ba.opening_time AND ba.closing_time))
+            THEN 1 ELSE 0 END) AS is_currently_open,
+        MAX(CASE WHEN ba.day_of_week = DAYNAME(CURRENT_DATE) AND ba.is_open = 1 
+            THEN CONCAT(ba.opening_time, '-', ba.closing_time) END) AS todays_hours,
+        MAX(CASE WHEN ba.day_of_week = DAYNAME(CURRENT_DATE) 
+            THEN ba.is_24_hours END) AS is_24_hours
     FROM hospitals h
     JOIN hospital_branches hb ON h.id = hb.hospital_id
     LEFT JOIN upazilas u ON hb.upazila_id = u.id
     LEFT JOIN districts d ON u.district_id = d.id
+    LEFT JOIN doctor_schedules ds ON ds.branch_id = hb.id
+    LEFT JOIN doctors doc ON doc.id = ds.doctor_id AND doc.is_verified = 'Verified'
+    LEFT JOIN ratings r ON r.rateable_id = hb.id AND r.rateable_type = 'Branch'
+    LEFT JOIN branch_availability ba ON ba.branch_id = hb.id
     WHERE h.status = 'Active' AND hb.status = 'Active'
 ";
 
@@ -78,7 +77,7 @@ if (!empty($where_clauses)) {
     $sql .= " AND " . implode(' AND ', $where_clauses);
 }
 
-$sql .= " ORDER BY h.name ASC, hb.branch_name ASC";
+$sql .= " GROUP BY h.id, h.name, h.hospital_type, hb.id, hb.branch_name, hb.address, hb.hotline, d.name ORDER BY h.name ASC, hb.branch_name ASC";
 $stmt = $conn->prepare($sql);
 if (!empty($params)) {
     $stmt->bind_param($types, ...$params);

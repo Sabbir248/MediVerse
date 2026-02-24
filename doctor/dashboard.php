@@ -154,7 +154,7 @@ if ($verification_status !== 'Verified'): ?>
     
     // 4. Fetch today's appointments
     $today_appointments_stmt = $conn->prepare("
-        SELECT a.id, a.appointment_date, a.serial_number, ds.start_time, u.full_name as patient_name, a.status, a.patient_phone
+        SELECT a.id, a.appointment_date, a.serial_number, ds.start_time, u.full_name as patient_name, a.status, u.phone as patient_phone
         FROM bookings a 
         JOIN doctor_schedules ds ON a.doctor_schedule_id = ds.id 
         LEFT JOIN users u ON a.user_id = u.id 

@@ -80,8 +80,11 @@ include_once('includes/header.php');
                         </td>
                         <td data-label="Items">
                             <?php 
-                                $items = json_decode($order['items_json'], true);
-                                $itemCount = count($items ?? []);
+                                $items_stmt2 = $conn->prepare("SELECT COUNT(*) as cnt FROM pharmacy_order_items WHERE order_id = ?");
+                                $items_stmt2->bind_param("i", $order['id']);
+                                $items_stmt2->execute();
+                                $itemCount = $items_stmt2->get_result()->fetch_assoc()['cnt'];
+                                $items_stmt2->close();
                             ?>
                             <span class="items-count">📦 <?= $itemCount ?> Items</span>
                         </td>

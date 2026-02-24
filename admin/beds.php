@@ -1,6 +1,8 @@
 <?php
 include_once('../includes/db_config.php');
 include_once('includes/header.php');
+include_once('../includes/ActivityLog.php');
+include_once('../includes/SoftDeleteManager.php');
 
 // Security Check for Hospital Admins
 if (!in_array($_SESSION['admin_user_role'], ['SuperHospitalAdmin', 'SubHospitalAdmin']) || !isset($_SESSION['admin_branch_id'])) {
@@ -12,6 +14,8 @@ if (!in_array($_SESSION['admin_user_role'], ['SuperHospitalAdmin', 'SubHospitalA
 $branch_id = $_SESSION['admin_current_branch_id'] ?? ($_SESSION['admin_branch_id'] ?? 0);
 $error = '';
 $success = '';
+$activityLog = new ActivityLog($conn);
+$softDelete = new SoftDeleteManager($conn, $activityLog);
 
 // --- Handle ADD NEW BED Form ---
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_bed'])) {
@@ -65,8 +69,39 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update_bed'])) {
     }
 }
 
+// --- Handle SOFT DELETE BED ---
+if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['bed_id'])) {
+    $bed_id = (int)$_GET['bed_id'];
+    // Verify bed belongs to this branch
+    $verify = $conn->prepare("SELECT id, bed_number FROM beds WHERE id = ? AND branch_id = ? AND deleted_at IS NULL");
+    $verify->bind_param("ii", $bed_id, $branch_id);
+    $verify->execute();
+    $bed_row = $verify->get_result()->fetch_assoc();
+    $verify->close();
+    
+    if ($bed_row) {
+        if ($softDelete->softDelete('beds', $bed_id)) {
+            $success = "বেড #{$bed_row['bed_number']} সফলভাবে মুছে ফেলা হয়েছে। প্রয়োজনে পুনরুদ্ধার করতে পারবেন।";
+        } else {
+            $error = "বেড মুছে ফেলা যায়নি।";
+        }
+    } else {
+        $error = "বেড খুঁজে পাওয়া যায়নি।";
+    }
+}
+
+// --- Handle RESTORE BED ---
+if (isset($_GET['action']) && $_GET['action'] === 'restore' && isset($_GET['bed_id'])) {
+    $bed_id = (int)$_GET['bed_id'];
+    if ($softDelete->restore('beds', $bed_id)) {
+        $success = "বেড সফলভাবে পুনরুদ্ধার করা হয়েছে!";
+    } else {
+        $error = "পুনরুদ্ধার করা যায়নি।";
+    }
+}
+
 // --- Fetch all beds for the admin's branch ---
-$stmt = $conn->prepare("SELECT * FROM vw_active_beds WHERE branch_id = ? ORDER BY bed_type, bed_number ASC");
+$stmt = $conn->prepare("SELECT id, bed_number, bed_type, cost_per_day, status, branch_id FROM vw_active_beds WHERE branch_id = ? ORDER BY bed_type, bed_number ASC");
 $stmt->bind_param("i", $branch_id);
 $stmt->execute();
 $beds_result = $stmt->get_result();
@@ -87,6 +122,14 @@ if ($beds_result) {
     }
     $beds_result->data_seek(0);
 }
+
+// Get soft-deleted beds for this branch
+$deleted_beds_stmt = $conn->prepare("SELECT b.*, u.full_name as deleted_by_name FROM beds b LEFT JOIN users u ON b.deleted_by = u.id WHERE b.branch_id = ? AND b.deleted_at IS NOT NULL ORDER BY b.deleted_at DESC");
+$deleted_beds_stmt->bind_param("i", $branch_id);
+$deleted_beds_stmt->execute();
+$deleted_beds = $deleted_beds_stmt->get_result();
+$deleted_beds_count = $deleted_beds->num_rows;
+$deleted_beds_stmt->close();
 ?>
 
 <div class="admin-main-content">
@@ -254,6 +297,9 @@ if ($beds_result) {
                                             <button type="submit" name="update_bed" class="update-btn">
                                                 আপডেট
                                             </button>
+                                            <a href="beds.php?action=delete&bed_id=<?= $bed['id'] ?>" class="delete-btn" onclick="return confirm('আপনি কি নিশ্চিত? বেডটি মুছে ফেলা হবে, তবে পরে পুনরুদ্ধার করা যাবে।')">
+                                                🗑️
+                                            </a>
                                         </div>
                                     </form>
                                 </td>
@@ -270,6 +316,46 @@ if ($beds_result) {
                 <?php endif; ?>
             </div>
         </div>
+
+        <!-- Deleted Beds Section -->
+        <?php if ($deleted_beds_count > 0): ?>
+        <div class="bed-table-card" style="margin-top: 24px; border-left: 4px solid #f44336;">
+            <div class="bed-table-header">
+                <div class="bed-table-title">
+                    <h3>🗑️ মুছে ফেলা বেড</h3>
+                    <span class="bed-count" style="background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);"><?= $deleted_beds_count ?>টি</span>
+                </div>
+            </div>
+            <div class="bed-table-wrapper">
+                <table class="bed-data-table">
+                    <thead>
+                        <tr>
+                            <th>বেড নম্বর</th>
+                            <th>টাইপ</th>
+                            <th>মুছেছেন</th>
+                            <th>মুছার তারিখ</th>
+                            <th>অ্যাকশন</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php while ($del_bed = $deleted_beds->fetch_assoc()): ?>
+                        <tr style="opacity: 0.7;">
+                            <td><span class="bed-number-badge">🛏️ <?= htmlspecialchars($del_bed['bed_number']) ?></span></td>
+                            <td><span class="bed-type-badge <?= strtolower(str_replace(' ', '-', $del_bed['bed_type'])) ?>"><?= htmlspecialchars($del_bed['bed_type']) ?></span></td>
+                            <td><?= htmlspecialchars($del_bed['deleted_by_name'] ?? 'N/A') ?></td>
+                            <td><?= date('d M, Y H:i', strtotime($del_bed['deleted_at'])) ?></td>
+                            <td>
+                                <a href="beds.php?action=restore&bed_id=<?= $del_bed['id'] ?>" class="restore-btn" onclick="return confirm('এই বেডটি পুনরুদ্ধার করতে চান?')">
+                                    ♻️ পুনরুদ্ধার
+                                </a>
+                            </td>
+                        </tr>
+                        <?php endwhile; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <?php endif; ?>
 
     </section>
 </div>
@@ -613,6 +699,39 @@ if ($beds_result) {
 }
 
 .update-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(17, 153, 142, 0.4);
+}
+
+.delete-btn {
+    background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+    color: #fff;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.delete-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(235, 51, 73, 0.4);
+}
+
+.restore-btn {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.restore-btn:hover {
     transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(17, 153, 142, 0.4);
 }

@@ -16,7 +16,7 @@ $old_input = [];
 $rate_limited = false;
 
 // Fetch districts for the dropdown
-$districts_stmt = $conn->prepare("SELECT * FROM districts ORDER BY name ASC");
+$districts_stmt = $conn->prepare("SELECT id, name FROM districts ORDER BY name ASC");
 $districts_stmt->execute();
 $districts = $districts_stmt->get_result();
 

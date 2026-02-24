@@ -65,13 +65,10 @@ class ActivityLog {
             $currentHour = date('H');
             $additionalDataJson = $additionalData ? json_encode($additionalData, JSON_UNESCAPED_UNICODE) : null;
             
-            // Get action details from lookup
-            $actionDetails = $this->getActionDetails($categoryName, $actionName);
-            
             $stmt = $this->conn->prepare("
                 INSERT INTO activity_logs 
-                (user_id, action_id, action_name, action_description, action_severity_level, category_name, category_description, entity_type, entity_id, description, ip_address, user_agent, status, additional_data, created_at_date, created_at_hour) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (user_id, action_id, entity_type, entity_id, description, ip_address, user_agent, status, additional_data, created_at_date, created_at_hour) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ");
             
             if (!$stmt) {
@@ -80,14 +77,9 @@ class ActivityLog {
             }
             
             $stmt->bind_param(
-                "iissssssissssssi",
+                "iisissssssi",
                 $this->userId,
                 $actionId,
-                $actionName,
-                $actionDetails['action_description'],
-                $actionDetails['severity_level'],
-                $categoryName,
-                $actionDetails['category_description'],
                 $entityType,
                 $entityId,
                 $description,
@@ -116,29 +108,7 @@ class ActivityLog {
      * @return int|null Action ID or null if not found
      */
     private function getActionId($categoryName, $actionName) {
-        // Try to get from consolidated activity_logs first (for recently logged actions)
-        $stmt = $this->conn->prepare("
-            SELECT id FROM activity_logs
-            WHERE category_name = ? AND action_name = ? 
-            AND deleted_at IS NULL
-            LIMIT 1
-        ");
-        
-        if (!$stmt) {
-            return null;
-        }
-        
-        $stmt->bind_param("ss", $categoryName, $actionName);
-        $stmt->execute();
-        $result = $stmt->get_result();
-        
-        if ($row = $result->fetch_assoc()) {
-            $actionId = $row['id'];
-            $stmt->close();
-            return $actionId;
-        }
-        
-        // Fallback to lookup tables for backward compatibility
+        // Get action ID from normalized lookup tables
         $stmt = $this->conn->prepare("
             SELECT ala.id FROM activity_log_actions ala
             INNER JOIN activity_log_categories alc ON ala.category_id = alc.id
@@ -288,9 +258,9 @@ class ActivityLog {
                 al.user_id,
                 u.full_name,
                 u.role,
-                al.category_name,
-                al.action_name,
-                al.action_severity_level as severity_level,
+                alc.category_name,
+                ala.action_name,
+                ala.severity_level as severity_level,
                 al.entity_type,
                 al.entity_id,
                 al.description,
@@ -301,6 +271,8 @@ class ActivityLog {
                 DATE_FORMAT(al.created_at, '%Y-%m-%d %H:%i:%s') as formatted_time
             FROM activity_logs al
             LEFT JOIN users u ON al.user_id = u.id
+            LEFT JOIN activity_log_actions ala ON al.action_id = ala.id
+            LEFT JOIN activity_log_categories alc ON ala.category_id = alc.id
             WHERE 1=1 AND al.deleted_at IS NULL
         ";
         
@@ -315,19 +287,19 @@ class ActivityLog {
         }
         
         if (!empty($filters['category'])) {
-            $query .= " AND al.category_name = ?";
+            $query .= " AND alc.category_name = ?";
             $params[] = $filters['category'];
             $types .= "s";
         }
         
         if (!empty($filters['action'])) {
-            $query .= " AND al.action_name = ?";
+            $query .= " AND ala.action_name = ?";
             $params[] = $filters['action'];
             $types .= "s";
         }
         
         if (!empty($filters['severity'])) {
-            $query .= " AND al.action_severity_level = ?";
+            $query .= " AND ala.severity_level = ?";
             $params[] = $filters['severity'];
             $types .= "s";
         }
@@ -392,6 +364,8 @@ class ActivityLog {
     public function getActivityLogsCount($filters = []) {
         $query = "
             SELECT COUNT(*) as total FROM activity_logs al
+            LEFT JOIN activity_log_actions ala ON al.action_id = ala.id
+            LEFT JOIN activity_log_categories alc ON ala.category_id = alc.id
             WHERE 1=1 AND al.deleted_at IS NULL
         ";
         
@@ -406,7 +380,7 @@ class ActivityLog {
         }
         
         if (!empty($filters['category'])) {
-            $query .= " AND al.category_name = ?";
+            $query .= " AND alc.category_name = ?";
             $params[] = $filters['category'];
             $types .= "s";
         }
@@ -447,15 +421,13 @@ class ActivityLog {
      * @return array
      */
     public function getSecurityLogs($limit = 50, $offset = 0) {
-        $filters = [];
-        
         $query = "
             SELECT 
                 al.id,
                 al.user_id,
                 u.full_name,
-                al.action_name,
-                al.action_severity_level,
+                ala.action_name,
+                ala.severity_level as action_severity_level,
                 al.description,
                 al.ip_address,
                 al.status,
@@ -463,7 +435,8 @@ class ActivityLog {
                 DATE_FORMAT(al.created_at, '%Y-%m-%d %H:%i:%s') as formatted_time
             FROM activity_logs al
             LEFT JOIN users u ON al.user_id = u.id
-            WHERE al.deleted_at IS NULL AND al.action_severity_level IN ('WARNING', 'CRITICAL')
+            LEFT JOIN activity_log_actions ala ON al.action_id = ala.id
+            WHERE al.deleted_at IS NULL AND ala.severity_level IN ('WARNING', 'CRITICAL')
             ORDER BY al.created_at DESC
             LIMIT ? OFFSET ?
         ";
@@ -490,12 +463,14 @@ class ActivityLog {
     public function getUserActivitySummary($userId) {
         $query = "
             SELECT 
-                al.category_name,
+                alc.category_name,
                 COUNT(*) as activity_count,
                 MAX(al.created_at) as last_activity
             FROM activity_logs al
+            LEFT JOIN activity_log_actions ala ON al.action_id = ala.id
+            LEFT JOIN activity_log_categories alc ON ala.category_id = alc.id
             WHERE al.user_id = ? AND al.deleted_at IS NULL
-            GROUP BY al.category_name
+            GROUP BY alc.category_name
             ORDER BY activity_count DESC
         ";
         
@@ -534,13 +509,15 @@ class ActivityLog {
         
         $query = "
             SELECT 
-                al.category_name,
+                alc.category_name,
                 COUNT(*) as activity_count,
                 SUM(CASE WHEN al.status = 'SUCCESS' THEN 1 ELSE 0 END) as success_count,
                 SUM(CASE WHEN al.status = 'FAILED' THEN 1 ELSE 0 END) as failed_count
             FROM activity_logs al
+            LEFT JOIN activity_log_actions ala ON al.action_id = ala.id
+            LEFT JOIN activity_log_categories alc ON ala.category_id = alc.id
             WHERE 1=1 AND al.deleted_at IS NULL $dateFilter
-            GROUP BY al.category_name
+            GROUP BY alc.category_name
             ORDER BY activity_count DESC
         ";
         

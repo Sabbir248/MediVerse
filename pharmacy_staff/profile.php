@@ -3,7 +3,7 @@ session_start();
 require_once('../includes/db_config.php');
 
 $user_id = $_SESSION['user_id'] ?? 0;
-$stmt = $conn->prepare("SELECT * FROM users WHERE id = ?");
+$stmt = $conn->prepare("SELECT full_name, phone, profile_image, password_hash FROM users WHERE id = ?");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $user = $stmt->get_result()->fetch_assoc();

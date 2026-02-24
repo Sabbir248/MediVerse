@@ -1,5 +1,6 @@
 <?php 
 include_once('includes/header.php');
+date_default_timezone_set('Asia/Dhaka');
 $doctor_id = $_SESSION['doctor_id'];
 
 // --- Handle "See Patient" Action (Start Access) ---
@@ -35,12 +36,14 @@ $sql_appointments = "
         ds.start_time, ds.end_time,
         p.id AS patient_id, p.full_name AS patient_name, p.profile_image, p.phone as patient_phone,
         hb.id as branch_id, hb.branch_name, 
-        h.id as hospital_id, h.name as hospital_name
+        h.id as hospital_id, h.name as hospital_name,
+        pr.id AS prescription_id
     FROM bookings a
     JOIN users p ON a.user_id = p.id
     JOIN doctor_schedules ds ON a.doctor_schedule_id = ds.id
     JOIN hospital_branches hb ON ds.branch_id = hb.id
     JOIN hospitals h ON hb.hospital_id = h.id
+    LEFT JOIN prescriptions pr ON a.id = pr.booking_id
     WHERE ds.doctor_id = ? 
     AND a.status IN ('Scheduled', 'InProgress', 'Completed', 'Cancelled')
     ORDER BY h.name, hb.branch_name, a.appointment_date DESC, a.serial_number ASC
@@ -63,15 +66,8 @@ while ($row = $result->fetch_assoc()) {
         ];
     }
     
-    // Check if prescription exists for completed
-    $row['has_prescription'] = false;
-    if ($row['status'] === 'Completed') {
-        $p_check = $conn->query("SELECT id FROM prescriptions WHERE booking_id = " . $row['appointment_id']);
-        if ($p_check && $p_check->num_rows > 0) {
-            $row['has_prescription'] = true;
-            $row['prescription_id'] = $p_check->fetch_assoc()['id'];
-        }
-    }
+    // Check if prescription exists for completed (already from JOIN)
+    $row['has_prescription'] = !empty($row['prescription_id']);
     
     $hospitals[$h_id]['appointments'][] = $row;
     $all_appointments[] = $row;

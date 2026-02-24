@@ -93,16 +93,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_stock'])) {
 // Delete Stock
 if (isset($_GET['delete_stock'])) {
     $stock_id = (int)$_GET['delete_stock'];
-    $conn->query("DELETE FROM pharmacy_stock WHERE id = $stock_id AND pharmacy_id = $pharmacy_id");
+    $del_stmt = $conn->prepare("DELETE FROM pharmacy_stock WHERE id = ? AND pharmacy_id = ?");
+    $del_stmt->bind_param("ii", $stock_id, $pharmacy_id);
+    $del_stmt->execute();
+    $del_stmt->close();
     $success = "Stock deleted successfully!";
 }
 
 // Fetch all medicines
-$all_medicines = $conn->query("SELECT * FROM medicines ORDER BY name");
+$all_medicines = $conn->query("SELECT id, name, generic_name, manufacturer, category, strength, unit_type FROM medicines ORDER BY name");
 
 // Fetch pharmacy stock with medicine details
-$stock = $conn->query("
-    SELECT ps.*, m.name, m.generic_name, m.category, m.strength, m.unit_type,
+$stock_stmt = $conn->prepare("
+    SELECT ps.id, ps.quantity, ps.price_per_piece, ps.reorder_level, ps.batch_number, ps.expiry_date,
+           m.name, m.generic_name, m.category, m.strength, m.unit_type,
            CASE 
                WHEN ps.quantity <= 0 THEN 'Out of Stock'
                WHEN ps.quantity <= ps.reorder_level THEN 'Low Stock'
@@ -112,9 +116,12 @@ $stock = $conn->query("
            END AS stock_status
     FROM pharmacy_stock ps
     JOIN medicines m ON ps.medicine_id = m.id
-    WHERE ps.pharmacy_id = $pharmacy_id
+    WHERE ps.pharmacy_id = ?
     ORDER BY stock_status DESC, m.name
 ");
+$stock_stmt->bind_param("i", $pharmacy_id);
+$stock_stmt->execute();
+$stock = $stock_stmt->get_result();
 
 include_once('includes/header.php');
 ?>

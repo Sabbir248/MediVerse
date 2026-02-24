@@ -3,7 +3,7 @@ include_once('includes/db_config.php');
 include_once('includes/header.php');
 
 // --- Fetch data for filters ---
-$districts_stmt = $conn->prepare("SELECT * FROM districts ORDER BY name ASC");
+$districts_stmt = $conn->prepare("SELECT id, name FROM districts ORDER BY name ASC");
 $districts_stmt->execute();
 $districts = $districts_stmt->get_result();
 $districts_stmt->close();
@@ -14,7 +14,7 @@ $district_count = $conn->query("SELECT COUNT(*) as count FROM districts")->fetch
 $total_beds = $conn->query("SELECT SUM(CASE WHEN status = 'Available' THEN 1 ELSE 0 END) as count FROM beds")->fetch_assoc()['count'];
 
 // --- Using the View `v_live_bed_status` for faster and cleaner queries ---
-$sql = "SELECT * FROM v_live_bed_status";
+$sql = "SELECT hospital_name, branch_name, bed_type, available_beds, avg_cost_per_day, branch_id, district_id, hospital_type FROM v_live_bed_status";
 
 // --- Apply filters on the View based on user selection ---
 $where_clauses = [];

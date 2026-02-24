@@ -13,7 +13,7 @@ $error = '';
 $success = '';
 
 // Fetch divisions and districts
-$divisions = $conn->query("SELECT * FROM divisions ORDER BY name")->fetch_all(MYSQLI_ASSOC);
+$divisions = $conn->query("SELECT id, name FROM divisions ORDER BY name")->fetch_all(MYSQLI_ASSOC);
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['register_pharmacy'])) {
     $pharmacy_name = trim($_POST['pharmacy_name']);

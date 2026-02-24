@@ -106,7 +106,7 @@ if (!empty($search)) {
 
 $where_sql = implode(' AND ', $where_clauses);
 
-$sql = "SELECT * FROM medical_records WHERE $where_sql ORDER BY record_date DESC, uploaded_at DESC";
+$sql = "SELECT id, record_type, title, description, file_path, file_type, file_size, record_date, uploaded_at FROM medical_records WHERE $where_sql ORDER BY record_date DESC, uploaded_at DESC";
 $stmt = $conn->prepare($sql);
 $stmt->bind_param($types, ...$params);
 $stmt->execute();

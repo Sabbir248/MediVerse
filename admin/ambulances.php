@@ -1,6 +1,8 @@
 <?php
 session_start();
 include_once('../includes/db_config.php');
+include_once('../includes/ActivityLog.php');
+include_once('../includes/SoftDeleteManager.php');
 
 // Handle Status Toggle FIRST (before any HTML output)
 if (isset($_GET['id']) && isset($_GET['status']) && (isset($_SESSION['admin_branch_id']) || isset($_SESSION['admin_current_branch_id']))) {
@@ -14,6 +16,30 @@ if (isset($_GET['id']) && isset($_GET['status']) && (isset($_SESSION['admin_bran
     header("Location: ambulances.php"); exit();
 }
 
+// Handle Soft Delete (before HTML output)
+if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['amb_id'])) {
+    $branch_id = $_SESSION['admin_current_branch_id'] ?? ($_SESSION['admin_branch_id'] ?? 0);
+    $activityLog = new ActivityLog($conn);
+    $softDelete = new SoftDeleteManager($conn, $activityLog);
+    $amb_id = (int)$_GET['amb_id'];
+    $verify = $conn->prepare("SELECT id FROM ambulances WHERE id = ? AND branch_id = ? AND deleted_at IS NULL");
+    $verify->bind_param("ii", $amb_id, $branch_id);
+    $verify->execute();
+    if ($verify->get_result()->num_rows > 0) {
+        $softDelete->softDelete('ambulances', $amb_id);
+    }
+    $verify->close();
+    header("Location: ambulances.php?msg=deleted"); exit();
+}
+
+// Handle Restore (before HTML output)
+if (isset($_GET['action']) && $_GET['action'] === 'restore' && isset($_GET['amb_id'])) {
+    $activityLog = new ActivityLog($conn);
+    $softDelete = new SoftDeleteManager($conn, $activityLog);
+    $softDelete->restore('ambulances', (int)$_GET['amb_id']);
+    header("Location: ambulances.php?msg=restored"); exit();
+}
+
 include_once('includes/header.php');
 
 // Security Check for Hospital Admins
@@ -24,6 +50,10 @@ if (!in_array($_SESSION['admin_user_role'], ['SuperHospitalAdmin', 'SubHospitalA
 }
 $branch_id = $_SESSION['admin_current_branch_id'] ?? ($_SESSION['admin_branch_id'] ?? 0);
 $error = ''; $success = '';
+if (isset($_GET['msg'])) {
+    if ($_GET['msg'] === 'deleted') $success = "অ্যাম্বুলেন্স মুছে ফেলা হয়েছে।";
+    if ($_GET['msg'] === 'restored') $success = "অ্যাম্বুলেন্স পুনরুদ্ধার করা হয়েছে!";
+}
 
 // Handle Add Ambulance
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -39,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 }
 
 // Fetch ambulances for this branch
-$stmt = $conn->prepare("SELECT * FROM vw_active_ambulances WHERE branch_id = ?");
+$stmt = $conn->prepare("SELECT id, vehicle_number, driver_phone, status FROM vw_active_ambulances WHERE branch_id = ?");
 $stmt->bind_param("i", $branch_id);
 $stmt->execute();
 $ambulances = $stmt->get_result();
@@ -55,6 +85,14 @@ while ($amb = $ambulances->fetch_assoc()) {
     else $on_duty_count++;
 }
 $ambulances->data_seek(0);
+
+// Get soft-deleted ambulances
+$del_amb_stmt = $conn->prepare("SELECT a.*, u.full_name as deleted_by_name FROM ambulances a LEFT JOIN users u ON a.deleted_by = u.id WHERE a.branch_id = ? AND a.deleted_at IS NOT NULL ORDER BY a.deleted_at DESC");
+$del_amb_stmt->bind_param("i", $branch_id);
+$del_amb_stmt->execute();
+$deleted_ambulances = $del_amb_stmt->get_result();
+$deleted_amb_count = $deleted_ambulances->num_rows;
+$del_amb_stmt->close();
 ?>
 
 <style>
@@ -559,6 +597,9 @@ $ambulances->data_seek(0);
                                                 ✓ অপেক্ষায় রাখুন
                                             </a>
                                         <?php endif; ?>
+                                        <a href="ambulances.php?action=delete&amb_id=<?= $amb['id'] ?>" class="action-btn delete-btn" onclick="return confirm('অ্যাম্বুলেন্সটি মুছে ফেলতে চান? পরে পুনরুদ্ধার করা যাবে।')" style="background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%); color: #fff;">
+                                            🗑️
+                                        </a>
                                     </td>
                                 </tr>
                             <?php endwhile; ?>
@@ -573,6 +614,42 @@ $ambulances->data_seek(0);
                 <?php endif; ?>
             </div>
         </div>
+
+        <!-- Deleted Ambulances Section -->
+        <?php if ($deleted_amb_count > 0): ?>
+        <div class="ambulance-table-card" style="margin-top: 24px; border-left: 4px solid #f44336;">
+            <div class="ambulance-table-header" style="background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);">
+                <h3>🗑️ মুছে ফেলা অ্যাম্বুলেন্স</h3>
+                <span class="ambulance-count"><?= $deleted_amb_count ?> টি</span>
+            </div>
+            <div class="ambulance-table-wrapper">
+                <table class="ambulance-data-table">
+                    <thead>
+                        <tr>
+                            <th>গাড়ির নম্বর</th>
+                            <th>মুছেছেন</th>
+                            <th>মুছার তারিখ</th>
+                            <th>অ্যাকশন</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php while ($del = $deleted_ambulances->fetch_assoc()): ?>
+                        <tr style="opacity: 0.7;">
+                            <td><span class="vehicle-number">🚑 <?= htmlspecialchars($del['vehicle_number']) ?></span></td>
+                            <td><?= htmlspecialchars($del['deleted_by_name'] ?? 'N/A') ?></td>
+                            <td><?= date('d M, Y H:i', strtotime($del['deleted_at'])) ?></td>
+                            <td>
+                                <a href="ambulances.php?action=restore&amb_id=<?= $del['id'] ?>" class="action-btn available-btn" onclick="return confirm('পুনরুদ্ধার করতে চান?')">
+                                    ♻️ পুনরুদ্ধার
+                                </a>
+                            </td>
+                        </tr>
+                        <?php endwhile; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <?php endif; ?>
 
     </section>
 </div>

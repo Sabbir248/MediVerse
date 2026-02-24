@@ -3,34 +3,22 @@
 include_once('includes/db_config.php');
 include_once('includes/header.php');
 
-// Get statistics first (before any output)
-$total_ambulances = 0;
-$total_hospitals = 0;
-$available_ambulances = 0;
-
-$ambulances_check = $conn->query("SHOW TABLES LIKE 'ambulances'");
-if ($ambulances_check && $ambulances_check->num_rows > 0) {
-    $total_ambulances_result = $conn->query("SELECT COUNT(*) as count FROM ambulances");
-    if ($total_ambulances_result) {
-        $total_ambulances = $total_ambulances_result->fetch_assoc()['count'];
-    }
-    
-    $available_result = $conn->query("SELECT COUNT(*) as count FROM ambulances WHERE status = 'Available'");
-    if ($available_result) {
-        $available_ambulances = $available_result->fetch_assoc()['count'];
-    }
-}
-
-$hospitals_check = $conn->query("SHOW TABLES LIKE 'hospitals'");
-if ($hospitals_check && $hospitals_check->num_rows > 0) {
-    $total_hospitals_result = $conn->query("SELECT COUNT(*) as count FROM hospitals WHERE status = 'Active'");
-    if ($total_hospitals_result) {
-        $total_hospitals = $total_hospitals_result->fetch_assoc()['count'];
-    }
+// Get all statistics in one query
+$stats_result = $conn->query("
+    SELECT 
+        (SELECT COUNT(*) FROM ambulances) as total_ambulances,
+        (SELECT COUNT(*) FROM ambulances WHERE status = 'Available') as available_ambulances,
+        (SELECT COUNT(*) FROM hospitals WHERE status = 'Active') as total_hospitals
+");
+if ($stats_result) {
+    $amb_stats = $stats_result->fetch_assoc();
+    $total_ambulances = $amb_stats['total_ambulances'];
+    $available_ambulances = $amb_stats['available_ambulances'];
+    $total_hospitals = $amb_stats['total_hospitals'];
 }
 
 // Fetch districts for the filter dropdown
-$districts_stmt = $conn->prepare("SELECT * FROM districts ORDER BY name");
+$districts_stmt = $conn->prepare("SELECT id, name FROM districts ORDER BY name");
 $districts_stmt->execute();
 $districts = $districts_stmt->get_result();
 $districts_stmt->close();
@@ -38,27 +26,28 @@ $filter_district_id = $_GET['district_id'] ?? '';
 
 // Query for branches with available ambulances
 $sql = "
-    SELECT DISTINCT 
+    SELECT 
         hb.id, 
         h.name as hospital_name, 
         hb.branch_name, 
         hb.address,
-        (SELECT COUNT(*) FROM ambulances WHERE branch_id = hb.id AND status = 'Available') as available_ambulances
+        COUNT(a.id) as available_ambulances
     FROM hospital_branches hb
     JOIN hospitals h ON hb.hospital_id = h.id
     JOIN upazilas u ON hb.upazila_id = u.id
     JOIN districts d ON u.district_id = d.id
+    JOIN ambulances a ON hb.id = a.branch_id
     WHERE 
         h.status = 'Active' 
         AND hb.status = 'Active' 
-        AND EXISTS (SELECT 1 FROM ambulances WHERE branch_id = hb.id AND status = 'Available')
+        AND a.status = 'Available'
 ";
 
 if (!empty($filter_district_id)) {
     $sql .= " AND d.id = ?";
 }
 
-$sql .= " ORDER BY h.name, hb.branch_name";
+$sql .= " GROUP BY hb.id, h.name, hb.branch_name, hb.address ORDER BY h.name, hb.branch_name";
 
 $stmt = $conn->prepare($sql);
 if (!empty($filter_district_id)) {

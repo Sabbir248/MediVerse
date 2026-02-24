@@ -535,7 +535,7 @@ include_once('includes/header.php');
         <div class="dashboard-card">
             <div class="card-header">
                 <h3><i class="fas fa-truck"></i> Recent Orders</h3>
-                <a href="orders.php" class="btn-link">View All →</a>
+                <a href="delivery_requests.php" class="btn-link">View All →</a>
             </div>
             <div class="card-body">
                 <table class="simple-table">

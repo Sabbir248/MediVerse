@@ -85,28 +85,37 @@ if (isset($_GET['action']) && isset($_GET['staff_id'])) {
     $action = $_GET['action'];
     
     if ($action === 'activate') {
-        $conn->query("UPDATE pharmacy_staff SET status = 'Active' WHERE id = $staff_id AND pharmacy_id = $pharmacy_id");
+        $stmt = $conn->prepare("UPDATE pharmacy_staff SET status = 'Active' WHERE id = ? AND pharmacy_id = ?");
+        $stmt->bind_param("ii", $staff_id, $pharmacy_id);
+        $stmt->execute();
+        $stmt->close();
         $success = "Staff activated successfully!";
     } elseif ($action === 'deactivate') {
-        $conn->query("UPDATE pharmacy_staff SET status = 'Inactive' WHERE id = $staff_id AND pharmacy_id = $pharmacy_id");
+        $stmt = $conn->prepare("UPDATE pharmacy_staff SET status = 'Inactive' WHERE id = ? AND pharmacy_id = ?");
+        $stmt->bind_param("ii", $staff_id, $pharmacy_id);
+        $stmt->execute();
+        $stmt->close();
         $success = "Staff deactivated successfully!";
     }
 }
 
 // Fetch staff members and admins
-$staff_list = $conn->query("
+$staff_stmt = $conn->prepare("
     SELECT 'Admin' as role, pa.id, pa.pharmacy_id, pa.user_id, NULL as created_by, pa.assigned_at as created_at, 'Active' as status, u.full_name, u.email, u.phone, NULL as created_by_name
     FROM pharmacy_admins pa
     JOIN users u ON pa.user_id = u.id
-    WHERE pa.pharmacy_id = $pharmacy_id
+    WHERE pa.pharmacy_id = ?
     UNION ALL
     SELECT 'Staff' as role, ps.id, ps.pharmacy_id, ps.user_id, ps.created_by, ps.created_at, ps.status, u.full_name, u.email, u.phone, creator.full_name as created_by_name
     FROM pharmacy_staff ps
     JOIN users u ON ps.user_id = u.id
     LEFT JOIN users creator ON ps.created_by = creator.id
-    WHERE ps.pharmacy_id = $pharmacy_id
+    WHERE ps.pharmacy_id = ?
     ORDER BY created_at DESC
 ");
+$staff_stmt->bind_param("ii", $pharmacy_id, $pharmacy_id);
+$staff_stmt->execute();
+$staff_list = $staff_stmt->get_result();
 
 include_once('includes/header.php');
 ?>

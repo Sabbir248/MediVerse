@@ -23,7 +23,10 @@ $today_invoices = 0;
 $today_revenue = 0;
 $today_date = date('Y-m-d');
 
-$invoices_result = $conn->query("SELECT * FROM pharmacy_invoices WHERE pharmacy_id = $pharmacy_id ORDER BY created_at DESC");
+$inv_stats_stmt = $conn->prepare("SELECT id, total_amount, created_at FROM pharmacy_invoices WHERE pharmacy_id = ? ORDER BY created_at DESC");
+$inv_stats_stmt->bind_param("i", $pharmacy_id);
+$inv_stats_stmt->execute();
+$invoices_result = $inv_stats_stmt->get_result();
 if ($invoices_result) {
     $total_invoices = $invoices_result->num_rows;
     $invoices_result->data_seek(0);
@@ -39,7 +42,9 @@ if ($invoices_result) {
 
 // Filter by status
 $filter = $_GET['filter'] ?? 'all';
-$where_clause = "WHERE pharmacy_id = $pharmacy_id";
+$where_clause = "WHERE pharmacy_id = ?";
+$filter_params = [$pharmacy_id];
+$filter_types = "i";
 if ($filter === 'today') {
     $where_clause .= " AND DATE(created_at) = CURDATE()";
 } elseif ($filter === 'week') {
@@ -48,7 +53,16 @@ if ($filter === 'today') {
     $where_clause .= " AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)";
 }
 
-$invoices = $conn->query("SELECT * FROM pharmacy_invoices $where_clause ORDER BY created_at DESC");
+$inv_list_stmt = $conn->prepare("
+    SELECT pi.id, pi.invoice_number, pi.customer_name, pi.customer_phone, pi.total_amount, pi.created_at,
+           (SELECT COUNT(*) FROM pharmacy_invoice_items WHERE invoice_id = pi.id) as item_count
+    FROM pharmacy_invoices pi 
+    $where_clause 
+    ORDER BY pi.created_at DESC
+");
+$inv_list_stmt->bind_param($filter_types, ...$filter_params);
+$inv_list_stmt->execute();
+$invoices = $inv_list_stmt->get_result();
 
 include_once('includes/header.php');
 ?>
@@ -133,8 +147,7 @@ include_once('includes/header.php');
                             <?php while($inv = $invoices->fetch_assoc()): 
                                 $customer_name = $inv['customer_name'] ?? 'Walk-in';
                                 $initial = mb_substr($customer_name, 0, 1, 'UTF-8');
-                                $items = json_decode($inv['items_json'], true);
-                                $item_count = count($items ?? []);
+                                $item_count = $inv['item_count'];
                             ?>
                             <tr>
                                 <td><span class="bed-number"><?= htmlspecialchars($inv['invoice_number']) ?></span></td>

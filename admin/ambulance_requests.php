@@ -114,7 +114,14 @@ $stmt->close();
 // Fetch "active" requests from bookings table (hospital-based ambulance)
 $hospital_bookings = [];
 // Both SuperHospitalAdmin and SubHospitalAdmin now see only their currently selected branch
-$stmt = $conn->prepare("SELECT b.*, hb.branch_name FROM bookings b LEFT JOIN hospital_branches hb ON b.branch_id = hb.id WHERE b.branch_id = ? AND b.booking_type = 'ambulance' AND b.status IN ('Pending', 'Confirmed', 'On The Way') ORDER BY FIELD(b.status, 'Pending', 'Confirmed', 'On The Way'), b.created_at ASC");
+$stmt = $conn->prepare("
+    SELECT b.*, hb.branch_name, u.full_name as patient_name, u.phone as patient_phone 
+    FROM bookings b 
+    LEFT JOIN hospital_branches hb ON b.branch_id = hb.id 
+    LEFT JOIN users u ON b.user_id = u.id
+    WHERE b.branch_id = ? AND b.booking_type = 'ambulance' AND b.status IN ('Pending', 'Confirmed', 'On The Way') 
+    ORDER BY FIELD(b.status, 'Pending', 'Confirmed', 'On The Way'), b.created_at ASC
+");
 $stmt->bind_param("i", $branch_id);
 $stmt->execute();
 $hospital_bookings_result = $stmt->get_result();

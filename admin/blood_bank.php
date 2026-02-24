@@ -1,6 +1,7 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 include_once('../includes/db_config.php');
+include_once('../includes/csrf.php');
 include_once('../includes/ActivityLog.php');
 
 // Additional check for branch_id
@@ -121,20 +122,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     
     // Handle hotline update
     elseif (isset($_POST['update_hotline'])) {
-        $hotline = trim($_POST['hotline']);
-        $stmt = $conn->prepare("UPDATE hospital_branches SET hotline = ? WHERE id = ?");
-        $stmt->bind_param("si", $hotline, $branch_id);
-        if ($stmt->execute()) {
-            $success = "Emergency hotline updated successfully!";
-            // Log activity
-            if (class_exists('ActivityLog')) {
-                $activityLog = new ActivityLog($conn, $admin_user_id);
-                $activityLog->log('BLOOD_BANK', 'HOTLINE_UPDATED', "Emergency hotline updated to: $hotline", 'hospital_branches', $branch_id, 'Success');
-            }
+        if (!csrf_verify()) {
+            $error = "অবৈধ অনুরোধ। অনুগ্রহ করে আবার চেষ্টা করুন। (Invalid CSRF token)";
         } else {
-            $error = "Failed to update hotline.";
+            $hotline = trim($_POST['hotline']);
+            $stmt = $conn->prepare("UPDATE hospital_branches SET hotline = ?, updated_at = NOW() WHERE id = ?");
+            $stmt->bind_param("si", $hotline, $branch_id);
+            if ($stmt->execute()) {
+                $success = "হটলাইন সফলভাবে আপডেট করা হয়েছে।";
+            } else {
+                $error = "হটলাইন আপডেট করতে ব্যর্থ হয়েছে।";
+            }
+            $stmt->close();
         }
-        $stmt->close();
     }
 
     if ($success) $_SESSION['blood_bank_success'] = $success;
@@ -171,13 +171,13 @@ $don_stmt->execute();
 $donations = $don_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $don_stmt->close();
 
-// Fetch branch info
-$branch_stmt = $conn->prepare("SELECT hb.branch_name, hb.hotline, h.name as hospital_name FROM hospital_branches hb JOIN hospitals h ON hb.hospital_id = h.id WHERE hb.id = ?");
+$branch_stmt = $conn->prepare("SELECT hb.branch_name, hb.hotline, h.name as hospital_name, hb.upazila_id FROM hospital_branches hb JOIN hospitals h ON hb.hospital_id = h.id WHERE hb.id = ?");
 $branch_stmt->bind_param("i", $branch_id);
 $branch_stmt->execute();
 $branch_info = $branch_stmt->get_result()->fetch_assoc();
 $branch_stmt->close();
 
+// Blood Bank management page for admin
 include_once('includes/header.php');
 ?>
 
@@ -574,13 +574,125 @@ include_once('includes/header.php');
 .blood-badge {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    background: var(--blood-red);
-    color: white;
-    padding: 6px 14px;
-    border-radius: 20px;
+    justify-content: center;
+    background: #f8d7da;
+    color: #721c24;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 14px;
+    border: 2px solid #f5c6cb;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+/* Status & Urgency Badges */
+.badge {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
     font-weight: 600;
-    font-size: 13px;
+    display: inline-block;
+    text-transform: capitalize;
+}
+
+.badge-pending { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+.badge-approved { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.badge-fulfilled { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+.badge-rejected { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+.urgency-critical { background: #ff4d4d; color: #fff; box-shadow: 0 2px 8px rgba(255, 77, 77, 0.3); }
+.urgency-urgent { background: #ffa502; color: #fff; box-shadow: 0 2px 8px rgba(255, 165, 2, 0.3); }
+.urgency-normal { background: #70a1ff; color: #fff; box-shadow: 0 2px 8px rgba(112, 161, 255, 0.3); }
+
+/* Action Form Styling */
+.action-form {
+    background: #ffffff;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 220px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    transition: all 0.3s ease;
+}
+
+.action-form:focus-within {
+    border-color: var(--blood-red);
+    box-shadow: 0 10px 15px -3px rgba(231, 76, 60, 0.1), 0 4px 6px -2px rgba(231, 76, 60, 0.05);
+}
+
+.action-input-group {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.action-form select {
+    flex: 1;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+    height: 38px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    background-color: #f8fafc !important;
+    color: #1e293b !important;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.action-form select:focus {
+    border-color: var(--blood-red) !important;
+    outline: none;
+}
+
+.action-form textarea {
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.4;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    resize: vertical;
+    width: 100%;
+    min-height: 45px;
+    background-color: #f8fafc;
+    color: #334155;
+    transition: all 0.2s;
+}
+
+.action-form textarea:focus {
+    background-color: #ffffff;
+    border-color: var(--blood-red);
+    outline: none;
+}
+
+.btn-sm-ok {
+    height: 38px;
+    padding: 0 16px;
+    font-size: 12px;
+    border-radius: 8px;
+    background: #1e293b;
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-sm-ok:hover {
+    background: #0f172a;
+    transform: scale(1.02);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.btn-sm-ok:active {
+    transform: scale(0.98);
 }
 
 /* Alerts */
@@ -763,6 +875,7 @@ include_once('includes/header.php');
                 <div class="section-card">
                     <h3><i class="fas fa-edit"></i> স্টক আপডেট করুন</h3>
                     <form method="POST">
+                        <?= csrf_field() ?>
                         <div class="form-row">
                             <div class="form-group">
                                 <label><i class="fas fa-tint"></i> ব্লাড গ্রুপ</label>
@@ -799,6 +912,7 @@ include_once('includes/header.php');
             <div class="section-card">
                 <h3><i class="fas fa-headset"></i> ব্লাড ব্যাংক যোগাযোগ সেটিংস</h3>
                 <form action="blood_bank.php" method="POST">
+                    <?= csrf_field() ?>
                     <div class="form-row">
                         <div class="form-group">
                             <label><i class="fas fa-phone-alt"></i> জরুরি হটলাইন নাম্বার (একাধিক হলে কমা ',' দিয়ে লিখুন)</label>
@@ -817,6 +931,7 @@ include_once('includes/header.php');
             <div class="section-card">
                 <h3><i class="fas fa-hand-holding-heart"></i> রক্তদান রেকর্ড করুন</h3>
                 <form method="POST">
+                    <?= csrf_field() ?>
                     <div class="form-row">
                         <div class="form-group" style="flex: 2;">
                             <label><i class="fas fa-search"></i> দাতার নাম/ফোন দিয়ে খুঁজুন</label>

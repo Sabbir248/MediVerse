@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Feb 11, 2026 at 03:32 PM
+-- Generation Time: Feb 24, 2026 at 12:55 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -42,237 +42,279 @@ CREATE TABLE `activity_logs` (
   `created_at_date` date NOT NULL,
   `created_at_hour` int(2) NOT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
-  `deleted_by` int(10) UNSIGNED DEFAULT NULL,
-  `action_name` varchar(100) NOT NULL DEFAULT '',
-  `action_description` text DEFAULT NULL,
-  `action_severity_level` enum('INFO','WARNING','CRITICAL') DEFAULT 'INFO',
-  `category_name` varchar(50) NOT NULL DEFAULT '',
-  `category_description` text DEFAULT NULL
+  `deleted_by` int(10) UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `activity_logs`
 --
 
-INSERT INTO `activity_logs` (`id`, `user_id`, `action_id`, `entity_type`, `entity_id`, `description`, `ip_address`, `user_agent`, `status`, `additional_data`, `created_at`, `created_at_date`, `created_at_hour`, `deleted_at`, `deleted_by`, `action_name`, `action_description`, `action_severity_level`, `category_name`, `category_description`) VALUES
-(1, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-29 11:26:18', '2026-01-29', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(2, 10, 3, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-01-29 11:26:42', '2026-01-29', 12, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(3, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-29 11:47:42', '2026-01-29', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(4, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-01-29 12:02:54', '2026-01-29', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(5, 10, 6, 'appointment', 5, 'Appointment booked with Dr. Md. Sabbir Rahman Samir on 2026-01-31', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"doctor_id\":3,\"doctor_name\":\"Md. Sabbir Rahman Samir\",\"appointment_date\":\"2026-01-31\",\"serial_number\":2,\"consultation_fee\":\"500.00\",\"patient_id\":10}', '2026-01-29 12:03:45', '2026-01-29', 13, NULL, NULL, 'APPOINTMENT_BOOKED', 'Appointment successfully booked', 'INFO', 'APPOINTMENT', 'Appointment related activities (booking, cancellation, status change)'),
-(6, 10, 5, 'appointment', 7, 'Appointment booked with Dr. Md. Sabbir Rahman Samir on 2026-02-07', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"doctor_id\":3,\"doctor_name\":\"Md. Sabbir Rahman Samir\",\"appointment_date\":\"2026-02-07\",\"serial_number\":1,\"consultation_fee\":\"500.00\",\"patient_id\":10}', '2026-01-29 14:00:01', '2026-01-29', 15, NULL, NULL, 'APPOINTMENT_BOOKED', 'Appointment successfully booked', 'INFO', 'APPOINTMENT', 'Appointment related activities (booking, cancellation, status change)'),
-(7, 10, 5, 'appointment', 8, 'Appointment booked with Dr. Dr. Badrul Alam on 2026-02-03', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"doctor_id\":1,\"doctor_name\":\"Dr. Badrul Alam\",\"appointment_date\":\"2026-02-03\",\"serial_number\":1,\"consultation_fee\":\"200.00\",\"patient_id\":10}', '2026-01-29 14:00:32', '2026-01-29', 15, NULL, NULL, 'APPOINTMENT_BOOKED', 'Appointment successfully booked', 'INFO', 'APPOINTMENT', 'Appointment related activities (booking, cancellation, status change)'),
-(8, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-01-29 14:02:24', '2026-01-29', 15, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(9, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-29 14:32:44', '2026-01-29', 15, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(10, NULL, 2, 'user', NULL, 'Failed login attempt for email: ss@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Technician\"}', '2026-01-29 14:41:24', '2026-01-29', 15, NULL, NULL, 'LOGIN_FAILED', 'Failed login attempt', 'WARNING', 'AUTH', 'User authentication activities (login, logout, register)'),
-(11, 16, 1, 'user', 16, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"s@gmail.com\",\"role\":\"Technician\"}', '2026-01-29 14:41:31', '2026-01-29', 15, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(12, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-29 14:41:42', '2026-01-29', 15, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(13, 16, 1, 'user', 16, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"s@gmail.com\",\"role\":\"Technician\"}', '2026-01-29 14:41:53', '2026-01-29', 15, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(14, 16, 2, 'user', 16, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-01-29 14:42:03', '2026-01-29', 15, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(15, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-01-29 14:42:19', '2026-01-29', 15, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(16, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-29 14:47:02', '2026-01-29', 15, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(17, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-01-29 14:50:02', '2026-01-29', 15, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(18, 16, 1, 'user', 16, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"s@gmail.com\",\"role\":\"Technician\"}', '2026-01-29 15:12:14', '2026-01-29', 16, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(19, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-29 15:13:29', '2026-01-29', 16, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(20, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-01-29 15:22:14', '2026-01-29', 16, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(21, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-01-29 15:32:10', '2026-01-29', 16, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(22, 15, 20, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:32:31', '2026-01-29', 16, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(23, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:35:57', '2026-01-29', 16, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(24, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:36:09', '2026-01-29', 16, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(25, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:39:55', '2026-01-29', 16, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(26, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:39:58', '2026-01-29', 16, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(27, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:42:01', '2026-01-29', 16, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(28, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:43:57', '2026-01-29', 16, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(29, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:45:08', '2026-01-29', 16, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(30, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:45:21', '2026-01-29', 16, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(31, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:46:11', '2026-01-29', 16, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(32, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:47:12', '2026-01-29', 16, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(33, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Unknown column \'booking_id\' in \'field list\'\"}', '2026-01-29 15:47:31', '2026-01-29', 16, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(34, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Unknown column \'booking_id\' in \'field list\'\"}', '2026-01-29 15:49:01', '2026-01-29', 16, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(35, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Unknown column \'booking_id\' in \'field list\'\"}', '2026-01-29 15:49:30', '2026-01-29', 16, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(36, 15, 22, 'prescription', 16, 'Prescription created for patient', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"appointment_id\":7,\"diagnosis\":\"ss\",\"patient_id\":10,\"doctor_id\":3}', '2026-01-29 15:54:07', '2026-01-29', 16, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(37, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-01-30 17:51:49', '2026-01-30', 18, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(38, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-30 18:12:50', '2026-01-30', 19, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(39, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-01-31 05:44:50', '2026-01-31', 6, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(40, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-01-31 05:56:42', '2026-01-31', 6, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(41, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-31 09:39:52', '2026-01-31', 10, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(42, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-01-31 09:39:55', '2026-01-31', 10, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(43, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-01-31 09:57:32', '2026-01-31', 10, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(44, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-31 10:44:42', '2026-01-31', 11, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(45, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-01 06:39:35', '2026-02-01', 7, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(46, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-01 06:43:29', '2026-02-01', 7, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(47, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-01 06:46:16', '2026-02-01', 7, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(48, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-01 06:46:31', '2026-02-01', 7, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(49, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-02 09:33:38', '2026-02-02', 10, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(50, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-02 09:59:29', '2026-02-02', 10, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(51, 15, 22, 'prescription', 17, 'Prescription created for patient', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"appointment_id\":2,\"diagnosis\":\"hhh\",\"patient_id\":10,\"doctor_id\":3}', '2026-02-02 10:00:33', '2026-02-02', 11, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(52, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-02 10:00:48', '2026-02-02', 11, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(53, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 10:04:40', '2026-02-02', 11, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(54, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-02 10:21:56', '2026-02-02', 11, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(55, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 10:33:51', '2026-02-02', 11, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(56, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-02 10:35:59', '2026-02-02', 11, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(57, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-02 10:40:46', '2026-02-02', 11, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(58, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 10:46:44', '2026-02-02', 11, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(59, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-02 10:49:24', '2026-02-02', 11, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(60, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 10:53:27', '2026-02-02', 11, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(61, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-02 11:00:05', '2026-02-02', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(62, 19, 10, 'ambulance_booking', 1, 'Ambulance booking ID: 1', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"pickup_location\":\"d\",\"destination\":\"s\",\"ambulance_type\":\"Basic\",\"patient_id\":19}', '2026-02-02 12:21:49', '2026-02-02', 13, NULL, NULL, 'AMBULANCE_BOOKED', 'Ambulance booking request created', 'INFO', 'AMBULANCE', 'Ambulance booking and status changes'),
-(63, 19, 2, 'user', 19, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 12:57:14', '2026-02-02', 13, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(64, 19, 1, 'user', 19, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"driver@gmail.com\"}', '2026-02-02 13:00:54', '2026-02-02', 14, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(65, 19, 2, 'user', 19, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 13:01:09', '2026-02-02', 14, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(66, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-02 13:01:17', '2026-02-02', 14, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(83, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-02 13:59:40', '2026-02-02', 14, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(84, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-02 14:15:27', '2026-02-02', 15, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(85, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-02 14:28:49', '2026-02-02', 15, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(86, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-02 16:39:32', '2026-02-02', 17, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(87, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-02 17:05:55', '2026-02-02', 18, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(88, NULL, 10, 'user', NULL, 'Failed login attempt for email: sam@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Technician\"}', '2026-02-02 18:05:29', '2026-02-02', 19, NULL, NULL, 'LOGIN_FAILED', 'Failed login attempt', 'WARNING', 'AUTH', 'User authentication activities (login, logout, register)'),
-(89, 13, 1, 'user', 13, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"rahman@gmail.com\",\"role\":\"Technician\"}', '2026-02-02 18:05:38', '2026-02-02', 19, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(90, 13, 2, 'user', 13, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 18:14:15', '2026-02-02', 19, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(91, 20, 1, 'user', 20, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"technician@gmail.com\",\"role\":\"Technician\"}', '2026-02-02 18:15:12', '2026-02-02', 19, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(92, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbirrahman0084@gmail', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\"}', '2026-02-02 18:15:33', '2026-02-02', 19, NULL, NULL, 'LOGIN_FAILED', 'Failed login attempt', 'WARNING', 'AUTH', 'User authentication activities (login, logout, register)'),
-(93, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-02 18:15:46', '2026-02-02', 19, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(94, 20, 2, 'user', 20, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 18:44:30', '2026-02-02', 19, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(95, 13, 1, 'user', 13, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"rahman@gmail.com\",\"role\":\"Technician\"}', '2026-02-02 18:44:47', '2026-02-02', 19, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(96, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-02 18:45:16', '2026-02-02', 19, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(99, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-02 19:25:36', '2026-02-02', 20, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(100, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-02 19:38:16', '2026-02-02', 20, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(101, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 19:52:03', '2026-02-02', 20, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(102, 21, 1, 'user', 21, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"system@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-02 19:52:09', '2026-02-02', 20, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(103, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-02 20:07:21', '2026-02-02', 21, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(104, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-02 20:17:28', '2026-02-02', 21, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(105, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-02 20:17:50', '2026-02-02', 21, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(106, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-02 20:19:17', '2026-02-02', 21, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(107, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-02 20:20:36', '2026-02-02', 21, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(108, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-03 05:22:42', '2026-02-03', 6, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(116, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-03 08:39:25', '2026-02-03', 9, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(117, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-03 08:43:15', '2026-02-03', 9, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(118, 10, 5, 'appointment', 13, 'Appointment booked with Dr. Md. Sabbir Rahman Samir on 2026-02-07', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"doctor_id\":3,\"doctor_name\":\"Md. Sabbir Rahman Samir\",\"appointment_date\":\"2026-02-07\",\"serial_number\":1,\"consultation_fee\":\"500.00\",\"patient_id\":10}', '2026-02-03 08:50:50', '2026-02-03', 9, NULL, NULL, 'APPOINTMENT_BOOKED', 'Appointment successfully booked', 'INFO', 'APPOINTMENT', 'Appointment related activities (booking, cancellation, status change)'),
-(119, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-03 08:51:16', '2026-02-03', 9, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(120, 15, 22, 'prescription', 18, 'Prescription created for patient', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"appointment_id\":6,\"diagnosis\":\"s\",\"has_lab_tests\":false,\"has_admission\":false,\"is_signed\":1,\"patient_id\":10,\"doctor_id\":3}', '2026-02-03 08:52:05', '2026-02-03', 9, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(121, 15, 22, 'prescription', 19, 'Prescription created for patient', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"appointment_id\":5,\"diagnosis\":\"s\",\"has_lab_tests\":false,\"has_admission\":false,\"is_signed\":1,\"patient_id\":10,\"doctor_id\":3}', '2026-02-03 09:03:22', '2026-02-03', 10, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(122, 10, 5, 'appointment', 14, 'Appointment booked with Dr. Md. Sabbir Rahman Samir on 2026-02-07', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"doctor_id\":3,\"doctor_name\":\"Md. Sabbir Rahman Samir\",\"appointment_date\":\"2026-02-07\",\"serial_number\":1,\"consultation_fee\":\"500.00\",\"patient_id\":10}', '2026-02-03 09:14:33', '2026-02-03', 10, NULL, NULL, 'APPOINTMENT_BOOKED', 'Appointment successfully booked', 'INFO', 'APPOINTMENT', 'Appointment related activities (booking, cancellation, status change)'),
-(123, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-03 09:18:07', '2026-02-03', 10, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(124, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-03 09:23:28', '2026-02-03', 10, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(125, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-03 09:38:19', '2026-02-03', 10, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(126, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-03 09:42:46', '2026-02-03', 10, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(127, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-03 09:44:11', '2026-02-03', 10, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(128, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-03 09:51:46', '2026-02-03', 10, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(129, 22, 2, 'user', 22, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-03 09:52:57', '2026-02-03', 10, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(130, 22, 2, 'user', 22, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-03 10:12:08', '2026-02-03', 11, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(131, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-03 10:15:44', '2026-02-03', 11, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(132, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-03 10:32:58', '2026-02-03', 11, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(133, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-03 10:42:49', '2026-02-03', 11, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(134, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-03 11:00:46', '2026-02-03', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(135, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-03 11:08:01', '2026-02-03', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(136, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-03 11:15:58', '2026-02-03', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)');
-INSERT INTO `activity_logs` (`id`, `user_id`, `action_id`, `entity_type`, `entity_id`, `description`, `ip_address`, `user_agent`, `status`, `additional_data`, `created_at`, `created_at_date`, `created_at_hour`, `deleted_at`, `deleted_by`, `action_name`, `action_description`, `action_severity_level`, `category_name`, `category_description`) VALUES
-(137, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-03 11:18:10', '2026-02-03', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(138, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-03 11:39:50', '2026-02-03', 12, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(139, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-03 11:39:57', '2026-02-03', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(140, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-03 11:51:37', '2026-02-03', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(141, NULL, 10, 'user', NULL, 'Failed login attempt for email: driver1@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'FAILED', '{\"ip\":\"::1\"}', '2026-02-06 11:32:01', '2026-02-06', 12, NULL, NULL, 'LOGIN_FAILED', 'Failed login attempt', 'WARNING', 'AUTH', 'User authentication activities (login, logout, register)'),
-(142, NULL, 10, 'user', NULL, 'Failed login attempt for email: driver1@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'FAILED', '{\"ip\":\"::1\"}', '2026-02-06 11:32:08', '2026-02-06', 12, NULL, NULL, 'LOGIN_FAILED', 'Failed login attempt', 'WARNING', 'AUTH', 'User authentication activities (login, logout, register)'),
-(143, 25, 4, 'user', 25, 'New user registered: user', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\",\"phone\":\"01301201201\"}', '2026-02-06 11:33:39', '2026-02-06', 12, NULL, NULL, 'REGISTER_SUCCESS', 'New user registered', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(144, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\"}', '2026-02-06 11:33:50', '2026-02-06', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(147, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-06 11:38:29', '2026-02-06', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(149, 29, 2, 'user', 29, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', NULL, '2026-02-06 11:45:08', '2026-02-06', 12, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(150, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\"}', '2026-02-06 11:45:18', '2026-02-06', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(151, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-06 11:46:23', '2026-02-06', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(152, 30, 1, 'user', 30, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"tech@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 11:51:34', '2026-02-06', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(153, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-06 11:52:05', '2026-02-06', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(154, 30, 1, 'user', 30, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"tech@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 11:52:27', '2026-02-06', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(155, 30, 1, 'user', 30, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"tech@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 11:52:44', '2026-02-06', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(156, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-06 11:53:38', '2026-02-06', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(157, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-06 11:54:28', '2026-02-06', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(158, 30, 1, 'user', 30, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"tech@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 11:55:21', '2026-02-06', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(159, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 11:56:34', '2026-02-06', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(160, 30, 1, 'user', 30, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"tech@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 11:57:39', '2026-02-06', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(161, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-06 12:00:41', '2026-02-06', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(162, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-06 12:01:14', '2026-02-06', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(163, 29, 2, 'user', 29, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', NULL, '2026-02-06 12:34:06', '2026-02-06', 13, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(164, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\"}', '2026-02-06 12:34:18', '2026-02-06', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(165, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-06 12:35:43', '2026-02-06', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(166, 29, 2, 'user', 29, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', NULL, '2026-02-06 12:36:46', '2026-02-06', 13, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(167, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\"}', '2026-02-06 12:36:54', '2026-02-06', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(168, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 12:41:47', '2026-02-06', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(169, 30, 1, 'user', 30, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"tech@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 12:43:06', '2026-02-06', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(170, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 12:46:25', '2026-02-06', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(171, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-06 12:46:49', '2026-02-06', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(172, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 12:47:36', '2026-02-06', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(173, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-06 12:48:59', '2026-02-06', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(174, 30, 1, 'user', 30, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"tech@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 12:51:04', '2026-02-06', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(175, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 12:52:08', '2026-02-06', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(176, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 12:52:49', '2026-02-06', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(177, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-06 12:56:44', '2026-02-06', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(178, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 16:53:03', '2026-02-06', 17, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(179, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 17:00:22', '2026-02-06', 18, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(180, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 17:01:46', '2026-02-06', 18, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(181, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-06 17:01:56', '2026-02-06', 18, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(182, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 17:02:13', '2026-02-06', 18, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(183, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 17:04:03', '2026-02-06', 18, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(184, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 17:04:40', '2026-02-06', 18, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(185, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 18:31:41', '2026-02-06', 19, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(186, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 18:33:02', '2026-02-06', 19, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(187, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 18:33:32', '2026-02-06', 19, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(188, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 18:37:00', '2026-02-06', 19, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(189, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 18:37:42', '2026-02-06', 19, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(190, 31, 2, 'user', 31, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-06 18:37:44', '2026-02-06', 19, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(191, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 18:37:53', '2026-02-06', 19, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(192, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 18:38:18', '2026-02-06', 19, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(193, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-06 18:39:17', '2026-02-06', 19, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(194, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 18:47:31', '2026-02-06', 19, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(195, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 07:33:09', '2026-02-07', 8, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(196, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-07 07:33:18', '2026-02-07', 8, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(197, 10, 10, 'user', NULL, 'Failed login attempt for email: sub@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\"}', '2026-02-07 07:34:01', '2026-02-07', 8, NULL, NULL, 'LOGIN_FAILED', 'Failed login attempt', 'WARNING', 'AUTH', 'User authentication activities (login, logout, register)'),
-(198, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"user@gmail.com\",\"role\":\"SubHospitalAdmin\"}', '2026-02-07 07:34:56', '2026-02-07', 8, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(199, 25, 10, 'user', NULL, 'Failed login attempt for email: user@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\"}', '2026-02-07 07:38:53', '2026-02-07', 8, NULL, NULL, 'LOGIN_FAILED', 'Failed login attempt', 'WARNING', 'AUTH', 'User authentication activities (login, logout, register)'),
-(200, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 07:39:00', '2026-02-07', 8, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(201, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbir@gamil.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Doctor\"}', '2026-02-07 07:40:17', '2026-02-07', 8, NULL, NULL, 'LOGIN_FAILED', 'Failed login attempt', 'WARNING', 'AUTH', 'User authentication activities (login, logout, register)'),
-(202, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbir@gamil.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Doctor\"}', '2026-02-07 07:40:35', '2026-02-07', 8, NULL, NULL, 'LOGIN_FAILED', 'Failed login attempt', 'WARNING', 'AUTH', 'User authentication activities (login, logout, register)'),
-(203, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-07 07:40:46', '2026-02-07', 8, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(204, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-07 07:43:10', '2026-02-07', 8, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(205, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 11:23:47', '2026-02-07', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(206, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 11:29:21', '2026-02-07', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(207, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 11:29:35', '2026-02-07', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(208, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-07 11:39:21', '2026-02-07', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(209, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-07 11:39:46', '2026-02-07', 12, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(210, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 11:39:53', '2026-02-07', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(211, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 11:58:30', '2026-02-07', 12, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(212, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 12:20:12', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(213, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-07 12:20:31', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(214, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-07 12:21:03', '2026-02-07', 13, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(215, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 12:21:10', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(216, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-07 12:21:33', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(217, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-07 12:21:46', '2026-02-07', 13, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(218, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-07 12:21:52', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(219, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-07 12:26:23', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(220, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-07 12:26:45', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(221, 20, 1, 'user', 20, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"technician@gmail.com\",\"role\":\"Technician\"}', '2026-02-07 12:27:53', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(222, 20, 2, 'user', 20, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-07 12:28:07', '2026-02-07', 13, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(223, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-07 12:28:21', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(224, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-07 12:28:39', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(225, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbir@gamil.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Doctor\"}', '2026-02-07 12:35:14', '2026-02-07', 13, NULL, NULL, 'LOGIN_FAILED', 'Failed login attempt', 'WARNING', 'AUTH', 'User authentication activities (login, logout, register)'),
-(226, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbir@gamil.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Doctor\"}', '2026-02-07 12:35:28', '2026-02-07', 13, NULL, NULL, 'LOGIN_FAILED', 'Failed login attempt', 'WARNING', 'AUTH', 'User authentication activities (login, logout, register)'),
-(227, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbir@gamil.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Doctor\"}', '2026-02-07 12:35:37', '2026-02-07', 13, NULL, NULL, 'LOGIN_FAILED', 'Failed login attempt', 'WARNING', 'AUTH', 'User authentication activities (login, logout, register)'),
-(228, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-07 12:36:00', '2026-02-07', 13, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(229, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"user@gmail.com\"}', '2026-02-11 06:58:45', '2026-02-11', 7, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(230, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-11 07:31:57', '2026-02-11', 8, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(231, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-11 07:32:57', '2026-02-11', 8, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(232, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-11 07:33:02', '2026-02-11', 8, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(233, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-11 07:33:26', '2026-02-11', 8, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(234, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-11 07:41:24', '2026-02-11', 8, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(235, 42, 1, 'user', 42, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"shinchan@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-11 07:48:01', '2026-02-11', 8, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(236, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"user@gmail.com\"}', '2026-02-11 09:33:59', '2026-02-11', 10, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(237, 25, 5, 'appointment', 21, 'Appointment booked with Dr. Md. Sabbir Rahman Samir on 2026-02-14', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"doctor_id\":3,\"doctor_name\":\"Md. Sabbir Rahman Samir\",\"appointment_date\":\"2026-02-14\",\"serial_number\":1,\"consultation_fee\":\"500.00\",\"patient_id\":25}', '2026-02-11 09:42:03', '2026-02-11', 10, NULL, NULL, 'APPOINTMENT_BOOKED', 'Appointment successfully booked', 'INFO', 'APPOINTMENT', 'Appointment related activities (booking, cancellation, status change)'),
-(238, 25, 5, 'appointment', 22, 'Appointment booked with Dr. Dr. Badrul Alam on 2026-02-21', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"doctor_id\":1,\"doctor_name\":\"Dr. Badrul Alam\",\"appointment_date\":\"2026-02-21\",\"serial_number\":1,\"consultation_fee\":\"90.00\",\"patient_id\":25}', '2026-02-11 09:46:46', '2026-02-11', 10, NULL, NULL, 'APPOINTMENT_BOOKED', 'Appointment successfully booked', 'INFO', 'APPOINTMENT', 'Appointment related activities (booking, cancellation, status change)'),
-(239, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbir@gamil.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Doctor\"}', '2026-02-11 09:47:08', '2026-02-11', 10, NULL, NULL, 'LOGIN_FAILED', 'Failed login attempt', 'WARNING', 'AUTH', 'User authentication activities (login, logout, register)'),
-(240, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-11 09:47:18', '2026-02-11', 10, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(241, 15, 22, 'prescription', 20, 'Prescription created for patient', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"appointment_id\":21,\"diagnosis\":\"gff\",\"has_lab_tests\":false,\"has_admission\":false,\"is_signed\":1,\"patient_id\":25,\"doctor_id\":3}', '2026-02-11 09:53:30', '2026-02-11', 10, NULL, NULL, 'PRESCRIPTION_CREATED', 'Prescription created by doctor', 'INFO', 'PRESCRIPTION', 'Prescription creation and modification'),
-(242, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-11 13:24:18', '2026-02-11', 14, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(243, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-11 13:35:19', '2026-02-11', 14, NULL, NULL, 'LOGOUT', 'User logged out', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(244, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-11 13:35:26', '2026-02-11', 14, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)'),
-(245, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-11 13:47:27', '2026-02-11', 14, NULL, NULL, 'LOGIN_SUCCESS', 'User logged in successfully', 'INFO', 'AUTH', 'User authentication activities (login, logout, register)');
+INSERT INTO `activity_logs` (`id`, `user_id`, `action_id`, `entity_type`, `entity_id`, `description`, `ip_address`, `user_agent`, `status`, `additional_data`, `created_at`, `created_at_date`, `created_at_hour`, `deleted_at`, `deleted_by`) VALUES
+(1, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-29 11:26:18', '2026-01-29', 12, NULL, NULL),
+(2, 10, 3, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-01-29 11:26:42', '2026-01-29', 12, NULL, NULL),
+(3, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-29 11:47:42', '2026-01-29', 12, NULL, NULL),
+(4, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-01-29 12:02:54', '2026-01-29', 13, NULL, NULL),
+(5, 10, 6, 'appointment', 5, 'Appointment booked with Dr. Md. Sabbir Rahman Samir on 2026-01-31', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"doctor_id\":3,\"doctor_name\":\"Md. Sabbir Rahman Samir\",\"appointment_date\":\"2026-01-31\",\"serial_number\":2,\"consultation_fee\":\"500.00\",\"patient_id\":10}', '2026-01-29 12:03:45', '2026-01-29', 13, NULL, NULL),
+(6, 10, 5, 'appointment', 7, 'Appointment booked with Dr. Md. Sabbir Rahman Samir on 2026-02-07', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"doctor_id\":3,\"doctor_name\":\"Md. Sabbir Rahman Samir\",\"appointment_date\":\"2026-02-07\",\"serial_number\":1,\"consultation_fee\":\"500.00\",\"patient_id\":10}', '2026-01-29 14:00:01', '2026-01-29', 15, NULL, NULL),
+(7, 10, 5, 'appointment', 8, 'Appointment booked with Dr. Dr. Badrul Alam on 2026-02-03', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"doctor_id\":1,\"doctor_name\":\"Dr. Badrul Alam\",\"appointment_date\":\"2026-02-03\",\"serial_number\":1,\"consultation_fee\":\"200.00\",\"patient_id\":10}', '2026-01-29 14:00:32', '2026-01-29', 15, NULL, NULL),
+(8, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-01-29 14:02:24', '2026-01-29', 15, NULL, NULL),
+(9, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-29 14:32:44', '2026-01-29', 15, NULL, NULL),
+(10, NULL, 2, 'user', NULL, 'Failed login attempt for email: ss@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Technician\"}', '2026-01-29 14:41:24', '2026-01-29', 15, NULL, NULL),
+(11, 16, 1, 'user', 16, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"s@gmail.com\",\"role\":\"Technician\"}', '2026-01-29 14:41:31', '2026-01-29', 15, NULL, NULL),
+(12, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-29 14:41:42', '2026-01-29', 15, NULL, NULL),
+(13, 16, 1, 'user', 16, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"s@gmail.com\",\"role\":\"Technician\"}', '2026-01-29 14:41:53', '2026-01-29', 15, NULL, NULL),
+(14, 16, 2, 'user', 16, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-01-29 14:42:03', '2026-01-29', 15, NULL, NULL),
+(15, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-01-29 14:42:19', '2026-01-29', 15, NULL, NULL),
+(16, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-29 14:47:02', '2026-01-29', 15, NULL, NULL),
+(17, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-01-29 14:50:02', '2026-01-29', 15, NULL, NULL),
+(18, 16, 1, 'user', 16, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"s@gmail.com\",\"role\":\"Technician\"}', '2026-01-29 15:12:14', '2026-01-29', 16, NULL, NULL),
+(19, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-29 15:13:29', '2026-01-29', 16, NULL, NULL),
+(20, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-01-29 15:22:14', '2026-01-29', 16, NULL, NULL),
+(21, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-01-29 15:32:10', '2026-01-29', 16, NULL, NULL),
+(22, 15, 20, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:32:31', '2026-01-29', 16, NULL, NULL),
+(23, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:35:57', '2026-01-29', 16, NULL, NULL),
+(24, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:36:09', '2026-01-29', 16, NULL, NULL),
+(25, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:39:55', '2026-01-29', 16, NULL, NULL),
+(26, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:39:58', '2026-01-29', 16, NULL, NULL),
+(27, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:42:01', '2026-01-29', 16, NULL, NULL),
+(28, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:43:57', '2026-01-29', 16, NULL, NULL),
+(29, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:45:08', '2026-01-29', 16, NULL, NULL),
+(30, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:45:21', '2026-01-29', 16, NULL, NULL),
+(31, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:46:11', '2026-01-29', 16, NULL, NULL),
+(32, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Cannot add or update a child row: a foreign key constraint fails (`mediverse2_0`.`prescriptions`, CONSTRAINT `prescriptions_ibfk_1` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE CASCADE)\"}', '2026-01-29 15:47:12', '2026-01-29', 16, NULL, NULL),
+(33, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Unknown column \'booking_id\' in \'field list\'\"}', '2026-01-29 15:47:31', '2026-01-29', 16, NULL, NULL),
+(34, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Unknown column \'booking_id\' in \'field list\'\"}', '2026-01-29 15:49:01', '2026-01-29', 16, NULL, NULL),
+(35, 15, 22, 'prescription', NULL, 'Failed to create prescription for appointment 7', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"error\":\"Unknown column \'booking_id\' in \'field list\'\"}', '2026-01-29 15:49:30', '2026-01-29', 16, NULL, NULL),
+(36, 15, 22, 'prescription', 16, 'Prescription created for patient', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"appointment_id\":7,\"diagnosis\":\"ss\",\"patient_id\":10,\"doctor_id\":3}', '2026-01-29 15:54:07', '2026-01-29', 16, NULL, NULL),
+(37, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-01-30 17:51:49', '2026-01-30', 18, NULL, NULL),
+(38, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-30 18:12:50', '2026-01-30', 19, NULL, NULL),
+(39, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-01-31 05:44:50', '2026-01-31', 6, NULL, NULL),
+(40, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-01-31 05:56:42', '2026-01-31', 6, NULL, NULL),
+(41, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-31 09:39:52', '2026-01-31', 10, NULL, NULL),
+(42, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-01-31 09:39:55', '2026-01-31', 10, NULL, NULL),
+(43, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-01-31 09:57:32', '2026-01-31', 10, NULL, NULL),
+(44, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-01-31 10:44:42', '2026-01-31', 11, NULL, NULL),
+(45, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-01 06:39:35', '2026-02-01', 7, NULL, NULL),
+(46, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-01 06:43:29', '2026-02-01', 7, NULL, NULL),
+(47, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-01 06:46:16', '2026-02-01', 7, NULL, NULL),
+(48, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-01 06:46:31', '2026-02-01', 7, NULL, NULL),
+(49, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-02 09:33:38', '2026-02-02', 10, NULL, NULL),
+(50, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-02 09:59:29', '2026-02-02', 10, NULL, NULL),
+(51, 15, 22, 'prescription', 17, 'Prescription created for patient', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"appointment_id\":2,\"diagnosis\":\"hhh\",\"patient_id\":10,\"doctor_id\":3}', '2026-02-02 10:00:33', '2026-02-02', 11, NULL, NULL),
+(52, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-02 10:00:48', '2026-02-02', 11, NULL, NULL),
+(53, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 10:04:40', '2026-02-02', 11, NULL, NULL),
+(54, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-02 10:21:56', '2026-02-02', 11, NULL, NULL),
+(55, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 10:33:51', '2026-02-02', 11, NULL, NULL),
+(56, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-02 10:35:59', '2026-02-02', 11, NULL, NULL),
+(57, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-02 10:40:46', '2026-02-02', 11, NULL, NULL),
+(58, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 10:46:44', '2026-02-02', 11, NULL, NULL),
+(59, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-02 10:49:24', '2026-02-02', 11, NULL, NULL),
+(60, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 10:53:27', '2026-02-02', 11, NULL, NULL),
+(61, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-02 11:00:05', '2026-02-02', 12, NULL, NULL),
+(62, 19, 10, 'ambulance_booking', 1, 'Ambulance booking ID: 1', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"pickup_location\":\"d\",\"destination\":\"s\",\"ambulance_type\":\"Basic\",\"patient_id\":19}', '2026-02-02 12:21:49', '2026-02-02', 13, NULL, NULL),
+(63, 19, 2, 'user', 19, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 12:57:14', '2026-02-02', 13, NULL, NULL),
+(64, 19, 1, 'user', 19, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"driver@gmail.com\"}', '2026-02-02 13:00:54', '2026-02-02', 14, NULL, NULL),
+(65, 19, 2, 'user', 19, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 13:01:09', '2026-02-02', 14, NULL, NULL),
+(66, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-02 13:01:17', '2026-02-02', 14, NULL, NULL),
+(83, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-02 13:59:40', '2026-02-02', 14, NULL, NULL),
+(84, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-02 14:15:27', '2026-02-02', 15, NULL, NULL),
+(85, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-02 14:28:49', '2026-02-02', 15, NULL, NULL),
+(86, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-02 16:39:32', '2026-02-02', 17, NULL, NULL),
+(87, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-02 17:05:55', '2026-02-02', 18, NULL, NULL),
+(88, NULL, 10, 'user', NULL, 'Failed login attempt for email: sam@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Technician\"}', '2026-02-02 18:05:29', '2026-02-02', 19, NULL, NULL),
+(89, 13, 1, 'user', 13, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"rahman@gmail.com\",\"role\":\"Technician\"}', '2026-02-02 18:05:38', '2026-02-02', 19, NULL, NULL),
+(90, 13, 2, 'user', 13, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 18:14:15', '2026-02-02', 19, NULL, NULL),
+(91, 20, 1, 'user', 20, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"technician@gmail.com\",\"role\":\"Technician\"}', '2026-02-02 18:15:12', '2026-02-02', 19, NULL, NULL),
+(92, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbirrahman0084@gmail', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\"}', '2026-02-02 18:15:33', '2026-02-02', 19, NULL, NULL),
+(93, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-02 18:15:46', '2026-02-02', 19, NULL, NULL),
+(94, 20, 2, 'user', 20, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 18:44:30', '2026-02-02', 19, NULL, NULL),
+(95, 13, 1, 'user', 13, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"rahman@gmail.com\",\"role\":\"Technician\"}', '2026-02-02 18:44:47', '2026-02-02', 19, NULL, NULL),
+(96, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-02 18:45:16', '2026-02-02', 19, NULL, NULL),
+(99, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-02 19:25:36', '2026-02-02', 20, NULL, NULL),
+(100, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-02 19:38:16', '2026-02-02', 20, NULL, NULL),
+(101, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-02 19:52:03', '2026-02-02', 20, NULL, NULL),
+(102, 21, 1, 'user', 21, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"system@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-02 19:52:09', '2026-02-02', 20, NULL, NULL),
+(103, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-02 20:07:21', '2026-02-02', 21, NULL, NULL),
+(104, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-02 20:17:28', '2026-02-02', 21, NULL, NULL),
+(105, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-02 20:17:50', '2026-02-02', 21, NULL, NULL),
+(106, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-02 20:19:17', '2026-02-02', 21, NULL, NULL),
+(107, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-02 20:20:36', '2026-02-02', 21, NULL, NULL),
+(108, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-03 05:22:42', '2026-02-03', 6, NULL, NULL),
+(116, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-03 08:39:25', '2026-02-03', 9, NULL, NULL),
+(117, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-03 08:43:15', '2026-02-03', 9, NULL, NULL),
+(118, 10, 5, 'appointment', 13, 'Appointment booked with Dr. Md. Sabbir Rahman Samir on 2026-02-07', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"doctor_id\":3,\"doctor_name\":\"Md. Sabbir Rahman Samir\",\"appointment_date\":\"2026-02-07\",\"serial_number\":1,\"consultation_fee\":\"500.00\",\"patient_id\":10}', '2026-02-03 08:50:50', '2026-02-03', 9, NULL, NULL),
+(119, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-03 08:51:16', '2026-02-03', 9, NULL, NULL),
+(120, 15, 22, 'prescription', 18, 'Prescription created for patient', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"appointment_id\":6,\"diagnosis\":\"s\",\"has_lab_tests\":false,\"has_admission\":false,\"is_signed\":1,\"patient_id\":10,\"doctor_id\":3}', '2026-02-03 08:52:05', '2026-02-03', 9, NULL, NULL),
+(121, 15, 22, 'prescription', 19, 'Prescription created for patient', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"appointment_id\":5,\"diagnosis\":\"s\",\"has_lab_tests\":false,\"has_admission\":false,\"is_signed\":1,\"patient_id\":10,\"doctor_id\":3}', '2026-02-03 09:03:22', '2026-02-03', 10, NULL, NULL),
+(122, 10, 5, 'appointment', 14, 'Appointment booked with Dr. Md. Sabbir Rahman Samir on 2026-02-07', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"doctor_id\":3,\"doctor_name\":\"Md. Sabbir Rahman Samir\",\"appointment_date\":\"2026-02-07\",\"serial_number\":1,\"consultation_fee\":\"500.00\",\"patient_id\":10}', '2026-02-03 09:14:33', '2026-02-03', 10, NULL, NULL),
+(123, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-03 09:18:07', '2026-02-03', 10, NULL, NULL),
+(124, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-03 09:23:28', '2026-02-03', 10, NULL, NULL),
+(125, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-03 09:38:19', '2026-02-03', 10, NULL, NULL),
+(126, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-03 09:42:46', '2026-02-03', 10, NULL, NULL),
+(127, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-03 09:44:11', '2026-02-03', 10, NULL, NULL),
+(128, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-03 09:51:46', '2026-02-03', 10, NULL, NULL),
+(129, 22, 2, 'user', 22, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-03 09:52:57', '2026-02-03', 10, NULL, NULL),
+(130, 22, 2, 'user', 22, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-03 10:12:08', '2026-02-03', 11, NULL, NULL),
+(131, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-03 10:15:44', '2026-02-03', 11, NULL, NULL),
+(132, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-03 10:32:58', '2026-02-03', 11, NULL, NULL),
+(133, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-03 10:42:49', '2026-02-03', 11, NULL, NULL),
+(134, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-03 11:00:46', '2026-02-03', 12, NULL, NULL),
+(135, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-03 11:08:01', '2026-02-03', 12, NULL, NULL),
+(136, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-03 11:15:58', '2026-02-03', 12, NULL, NULL),
+(137, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-03 11:18:10', '2026-02-03', 12, NULL, NULL),
+(138, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-03 11:39:50', '2026-02-03', 12, NULL, NULL),
+(139, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-03 11:39:57', '2026-02-03', 12, NULL, NULL),
+(140, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-03 11:51:37', '2026-02-03', 12, NULL, NULL),
+(141, NULL, 10, 'user', NULL, 'Failed login attempt for email: driver1@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'FAILED', '{\"ip\":\"::1\"}', '2026-02-06 11:32:01', '2026-02-06', 12, NULL, NULL),
+(142, NULL, 10, 'user', NULL, 'Failed login attempt for email: driver1@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'FAILED', '{\"ip\":\"::1\"}', '2026-02-06 11:32:08', '2026-02-06', 12, NULL, NULL),
+(143, 25, 4, 'user', 25, 'New user registered: user', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\",\"phone\":\"01301201201\"}', '2026-02-06 11:33:39', '2026-02-06', 12, NULL, NULL),
+(144, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\"}', '2026-02-06 11:33:50', '2026-02-06', 12, NULL, NULL),
+(147, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-06 11:38:29', '2026-02-06', 12, NULL, NULL),
+(149, 29, 2, 'user', 29, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', NULL, '2026-02-06 11:45:08', '2026-02-06', 12, NULL, NULL),
+(150, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\"}', '2026-02-06 11:45:18', '2026-02-06', 12, NULL, NULL),
+(151, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-06 11:46:23', '2026-02-06', 12, NULL, NULL),
+(152, 30, 1, 'user', 30, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"tech@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 11:51:34', '2026-02-06', 12, NULL, NULL),
+(153, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-06 11:52:05', '2026-02-06', 12, NULL, NULL),
+(154, 30, 1, 'user', 30, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"tech@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 11:52:27', '2026-02-06', 12, NULL, NULL),
+(155, 30, 1, 'user', 30, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"tech@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 11:52:44', '2026-02-06', 12, NULL, NULL),
+(156, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-06 11:53:38', '2026-02-06', 12, NULL, NULL),
+(157, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-06 11:54:28', '2026-02-06', 12, NULL, NULL),
+(158, 30, 1, 'user', 30, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"tech@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 11:55:21', '2026-02-06', 12, NULL, NULL),
+(159, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 11:56:34', '2026-02-06', 12, NULL, NULL),
+(160, 30, 1, 'user', 30, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"tech@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 11:57:39', '2026-02-06', 12, NULL, NULL),
+(161, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-06 12:00:41', '2026-02-06', 13, NULL, NULL),
+(162, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-06 12:01:14', '2026-02-06', 13, NULL, NULL),
+(163, 29, 2, 'user', 29, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', NULL, '2026-02-06 12:34:06', '2026-02-06', 13, NULL, NULL),
+(164, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\"}', '2026-02-06 12:34:18', '2026-02-06', 13, NULL, NULL),
+(165, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-06 12:35:43', '2026-02-06', 13, NULL, NULL),
+(166, 29, 2, 'user', 29, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', NULL, '2026-02-06 12:36:46', '2026-02-06', 13, NULL, NULL),
+(167, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\"}', '2026-02-06 12:36:54', '2026-02-06', 13, NULL, NULL),
+(168, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 12:41:47', '2026-02-06', 13, NULL, NULL),
+(169, 30, 1, 'user', 30, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"tech@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 12:43:06', '2026-02-06', 13, NULL, NULL),
+(170, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 12:46:25', '2026-02-06', 13, NULL, NULL),
+(171, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"user@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-06 12:46:49', '2026-02-06', 13, NULL, NULL),
+(172, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 12:47:36', '2026-02-06', 13, NULL, NULL),
+(173, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-06 12:48:59', '2026-02-06', 13, NULL, NULL),
+(174, 30, 1, 'user', 30, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"tech@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 12:51:04', '2026-02-06', 13, NULL, NULL),
+(175, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 12:52:08', '2026-02-06', 13, NULL, NULL),
+(176, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 12:52:49', '2026-02-06', 13, NULL, NULL),
+(177, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-06 12:56:44', '2026-02-06', 13, NULL, NULL),
+(178, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 16:53:03', '2026-02-06', 17, NULL, NULL),
+(179, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 17:00:22', '2026-02-06', 18, NULL, NULL),
+(180, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 17:01:46', '2026-02-06', 18, NULL, NULL),
+(181, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-06 17:01:56', '2026-02-06', 18, NULL, NULL),
+(182, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 17:02:13', '2026-02-06', 18, NULL, NULL),
+(183, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 17:04:03', '2026-02-06', 18, NULL, NULL),
+(184, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 17:04:40', '2026-02-06', 18, NULL, NULL),
+(185, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 18:31:41', '2026-02-06', 19, NULL, NULL);
+INSERT INTO `activity_logs` (`id`, `user_id`, `action_id`, `entity_type`, `entity_id`, `description`, `ip_address`, `user_agent`, `status`, `additional_data`, `created_at`, `created_at_date`, `created_at_hour`, `deleted_at`, `deleted_by`) VALUES
+(186, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 18:33:02', '2026-02-06', 19, NULL, NULL),
+(187, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 18:33:32', '2026-02-06', 19, NULL, NULL),
+(188, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 18:37:00', '2026-02-06', 19, NULL, NULL),
+(189, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 18:37:42', '2026-02-06', 19, NULL, NULL),
+(190, 31, 2, 'user', 31, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-06 18:37:44', '2026-02-06', 19, NULL, NULL),
+(191, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 18:37:53', '2026-02-06', 19, NULL, NULL),
+(192, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-06 18:38:18', '2026-02-06', 19, NULL, NULL),
+(193, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-06 18:39:17', '2026-02-06', 19, NULL, NULL),
+(194, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-06 18:47:31', '2026-02-06', 19, NULL, NULL),
+(195, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 07:33:09', '2026-02-07', 8, NULL, NULL),
+(196, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-07 07:33:18', '2026-02-07', 8, NULL, NULL),
+(197, 10, 10, 'user', NULL, 'Failed login attempt for email: sub@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\"}', '2026-02-07 07:34:01', '2026-02-07', 8, NULL, NULL),
+(198, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"user@gmail.com\",\"role\":\"SubHospitalAdmin\"}', '2026-02-07 07:34:56', '2026-02-07', 8, NULL, NULL),
+(199, 25, 10, 'user', NULL, 'Failed login attempt for email: user@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\"}', '2026-02-07 07:38:53', '2026-02-07', 8, NULL, NULL),
+(200, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 07:39:00', '2026-02-07', 8, NULL, NULL),
+(201, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbir@gamil.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Doctor\"}', '2026-02-07 07:40:17', '2026-02-07', 8, NULL, NULL),
+(202, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbir@gamil.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Doctor\"}', '2026-02-07 07:40:35', '2026-02-07', 8, NULL, NULL),
+(203, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-07 07:40:46', '2026-02-07', 8, NULL, NULL),
+(204, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-07 07:43:10', '2026-02-07', 8, NULL, NULL),
+(205, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 11:23:47', '2026-02-07', 12, NULL, NULL),
+(206, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 11:29:21', '2026-02-07', 12, NULL, NULL),
+(207, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 11:29:35', '2026-02-07', 12, NULL, NULL),
+(208, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-07 11:39:21', '2026-02-07', 12, NULL, NULL),
+(209, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-07 11:39:46', '2026-02-07', 12, NULL, NULL),
+(210, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 11:39:53', '2026-02-07', 12, NULL, NULL),
+(211, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 11:58:30', '2026-02-07', 12, NULL, NULL),
+(212, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 12:20:12', '2026-02-07', 13, NULL, NULL),
+(213, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-07 12:20:31', '2026-02-07', 13, NULL, NULL),
+(214, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-07 12:21:03', '2026-02-07', 13, NULL, NULL),
+(215, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-07 12:21:10', '2026-02-07', 13, NULL, NULL),
+(216, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-07 12:21:33', '2026-02-07', 13, NULL, NULL),
+(217, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-07 12:21:46', '2026-02-07', 13, NULL, NULL),
+(218, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-07 12:21:52', '2026-02-07', 13, NULL, NULL),
+(219, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-07 12:26:23', '2026-02-07', 13, NULL, NULL),
+(220, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-07 12:26:45', '2026-02-07', 13, NULL, NULL),
+(221, 20, 1, 'user', 20, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"technician@gmail.com\",\"role\":\"Technician\"}', '2026-02-07 12:27:53', '2026-02-07', 13, NULL, NULL),
+(222, 20, 2, 'user', 20, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-07 12:28:07', '2026-02-07', 13, NULL, NULL),
+(223, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-07 12:28:21', '2026-02-07', 13, NULL, NULL),
+(224, 31, 1, 'user', 31, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"blood@gmail.com\",\"role\":\"Technician\"}', '2026-02-07 12:28:39', '2026-02-07', 13, NULL, NULL),
+(225, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbir@gamil.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Doctor\"}', '2026-02-07 12:35:14', '2026-02-07', 13, NULL, NULL),
+(226, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbir@gamil.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Doctor\"}', '2026-02-07 12:35:28', '2026-02-07', 13, NULL, NULL),
+(227, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbir@gamil.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Doctor\"}', '2026-02-07 12:35:37', '2026-02-07', 13, NULL, NULL),
+(228, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-07 12:36:00', '2026-02-07', 13, NULL, NULL),
+(229, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"user@gmail.com\"}', '2026-02-11 06:58:45', '2026-02-11', 7, NULL, NULL),
+(230, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-11 07:31:57', '2026-02-11', 8, NULL, NULL),
+(231, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-11 07:32:57', '2026-02-11', 8, NULL, NULL),
+(232, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-11 07:33:02', '2026-02-11', 8, NULL, NULL),
+(233, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-11 07:33:26', '2026-02-11', 8, NULL, NULL),
+(234, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-11 07:41:24', '2026-02-11', 8, NULL, NULL),
+(235, 42, 1, 'user', 42, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"shinchan@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-11 07:48:01', '2026-02-11', 8, NULL, NULL),
+(236, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"user@gmail.com\"}', '2026-02-11 09:33:59', '2026-02-11', 10, NULL, NULL),
+(237, 25, 5, 'appointment', 21, 'Appointment booked with Dr. Md. Sabbir Rahman Samir on 2026-02-14', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"doctor_id\":3,\"doctor_name\":\"Md. Sabbir Rahman Samir\",\"appointment_date\":\"2026-02-14\",\"serial_number\":1,\"consultation_fee\":\"500.00\",\"patient_id\":25}', '2026-02-11 09:42:03', '2026-02-11', 10, NULL, NULL),
+(238, 25, 5, 'appointment', 22, 'Appointment booked with Dr. Dr. Badrul Alam on 2026-02-21', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"doctor_id\":1,\"doctor_name\":\"Dr. Badrul Alam\",\"appointment_date\":\"2026-02-21\",\"serial_number\":1,\"consultation_fee\":\"90.00\",\"patient_id\":25}', '2026-02-11 09:46:46', '2026-02-11', 10, NULL, NULL),
+(239, NULL, 10, 'user', NULL, 'Failed login attempt for email: sabbir@gamil.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Doctor\"}', '2026-02-11 09:47:08', '2026-02-11', 10, NULL, NULL),
+(240, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-11 09:47:18', '2026-02-11', 10, NULL, NULL),
+(241, 15, 22, 'prescription', 20, 'Prescription created for patient', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"appointment_id\":21,\"diagnosis\":\"gff\",\"has_lab_tests\":false,\"has_admission\":false,\"is_signed\":1,\"patient_id\":25,\"doctor_id\":3}', '2026-02-11 09:53:30', '2026-02-11', 10, NULL, NULL),
+(242, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-11 13:24:18', '2026-02-11', 14, NULL, NULL),
+(243, 10, 2, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-11 13:35:19', '2026-02-11', 14, NULL, NULL),
+(244, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-11 13:35:26', '2026-02-11', 14, NULL, NULL),
+(245, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-11 13:47:27', '2026-02-11', 14, NULL, NULL),
+(246, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-11 16:29:56', '2026-02-11', 17, NULL, NULL),
+(247, 43, 2, 'user', 43, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-11 16:47:23', '2026-02-11', 17, NULL, NULL),
+(248, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"user@gmail.com\"}', '2026-02-11 16:47:30', '2026-02-11', 17, NULL, NULL),
+(249, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-11 16:48:14', '2026-02-11', 17, NULL, NULL),
+(250, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"user@gmail.com\"}', '2026-02-13 06:16:24', '2026-02-13', 7, NULL, NULL),
+(251, 25, 1, 'user', 25, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"user@gmail.com\"}', '2026-02-14 10:44:30', '2026-02-14', 11, NULL, NULL),
+(252, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-16 11:55:22', '2026-02-16', 12, NULL, NULL),
+(253, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-16 11:56:10', '2026-02-16', 12, NULL, NULL),
+(254, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-16 12:04:37', '2026-02-16', 13, NULL, NULL),
+(255, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-16 12:08:07', '2026-02-16', 13, NULL, NULL),
+(256, 10, 3, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-16 12:24:45', '2026-02-16', 13, NULL, NULL),
+(257, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-16 12:24:52', '2026-02-16', 13, NULL, NULL),
+(258, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-16 12:31:02', '2026-02-16', 13, NULL, NULL),
+(259, 13, 1, 'user', 13, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"rahman@gmail.com\",\"role\":\"Technician\"}', '2026-02-16 12:32:03', '2026-02-16', 13, NULL, NULL),
+(260, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-16 12:33:07', '2026-02-16', 13, NULL, NULL),
+(261, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-20 05:00:56', '2026-02-20', 6, NULL, NULL),
+(262, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-20 05:02:05', '2026-02-20', 6, NULL, NULL),
+(263, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-20 05:03:51', '2026-02-20', 6, NULL, NULL),
+(264, 12, 1, 'user', 12, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sam@gmail.com\",\"role\":\"LabAdmin\"}', '2026-02-20 05:16:43', '2026-02-20', 6, NULL, NULL),
+(265, NULL, 2, 'user', NULL, 'Failed login attempt for email: sam@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Technician\"}', '2026-02-20 05:17:26', '2026-02-20', 6, NULL, NULL),
+(266, NULL, 2, 'user', NULL, 'Failed login attempt for email: sam@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\",\"role\":\"Technician\"}', '2026-02-20 05:17:33', '2026-02-20', 6, NULL, NULL),
+(267, 13, 1, 'user', 13, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"rahman@gmail.com\",\"role\":\"Technician\"}', '2026-02-20 05:18:04', '2026-02-20', 6, NULL, NULL),
+(268, 15, 1, 'user', 15, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36 Edg/145.0.0.0', 'SUCCESS', '{\"email\":\"sabbir@gmail.com\",\"role\":\"Doctor\"}', '2026-02-20 05:22:45', '2026-02-20', 6, NULL, NULL),
+(269, 10, 6, 'appointment', 23, 'Appointment booked with Dr. Md. Sabbir Rahman Samir on 2026-02-20', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', '{\"doctor_id\":3,\"doctor_name\":\"Md. Sabbir Rahman Samir\",\"appointment_date\":\"2026-02-20\",\"serial_number\":1,\"consultation_fee\":\"500.00\",\"patient_id\":10}', '2026-02-20 05:42:17', '2026-02-20', 6, NULL, NULL),
+(270, 15, 20, 'prescription', 21, 'Prescription created for patient', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36 Edg/145.0.0.0', 'SUCCESS', '{\"appointment_id\":23,\"diagnosis\":\"Fever\",\"has_lab_tests\":true,\"has_admission\":false,\"is_signed\":1,\"patient_id\":10,\"doctor_id\":3}', '2026-02-20 05:44:04', '2026-02-20', 6, NULL, NULL),
+(271, 10, 10, 'ambulance_booking', 28, 'Ambulance booking ID: 28', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', '{\"pickup_location\":\"সড়ক ৫, উত্তরা, ঢাকা বিভাগ\",\"destination\":\"বাড়ি House no 09, গরিব-ই-নেওয়াজ এভিনিউ, উত্তরা, ঢাকা, ঢাকা বিভাগ\",\"ambulance_type\":\"Basic\",\"patient_id\":10}', '2026-02-20 05:52:45', '2026-02-20', 6, NULL, NULL),
+(272, NULL, 2, 'user', NULL, 'Failed login attempt for email: staff@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\"}', '2026-02-20 11:12:38', '2026-02-20', 12, NULL, NULL),
+(273, NULL, 2, 'user', NULL, 'Failed login attempt for email: staff@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\"}', '2026-02-20 11:12:55', '2026-02-20', 12, NULL, NULL),
+(274, NULL, 2, 'user', NULL, 'Failed login attempt for email: staff@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\"}', '2026-02-20 11:43:50', '2026-02-20', 12, NULL, NULL),
+(275, NULL, 2, 'user', NULL, 'Failed login attempt for email: staff@gmail.com', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'FAILED', '{\"ip\":\"::1\"}', '2026-02-20 11:44:01', '2026-02-20', 12, NULL, NULL),
+(276, 24, 1, 'user', 24, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"staff1@gmail.com\"}', '2026-02-20 11:46:10', '2026-02-20', 12, NULL, NULL),
+(277, 24, 3, 'user', 24, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-20 11:53:07', '2026-02-20', 12, NULL, NULL),
+(278, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-20 11:53:13', '2026-02-20', 12, NULL, NULL),
+(279, 24, 3, 'user', 24, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-20 11:56:39', '2026-02-20', 12, NULL, NULL),
+(280, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-20 11:56:45', '2026-02-20', 12, NULL, NULL),
+(281, 24, 3, 'user', 24, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-24 09:40:03', '2026-02-24', 10, NULL, NULL),
+(282, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-24 09:40:08', '2026-02-24', 10, NULL, NULL),
+(283, 10, 3, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-24 09:40:16', '2026-02-24', 10, NULL, NULL),
+(284, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-24 09:40:22', '2026-02-24', 10, NULL, NULL),
+(285, 10, 3, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-24 09:40:47', '2026-02-24', 10, NULL, NULL),
+(286, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-24 09:40:53', '2026-02-24', 10, NULL, NULL),
+(287, 10, 3, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-24 09:43:03', '2026-02-24', 10, NULL, NULL),
+(288, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-24 09:43:16', '2026-02-24', 10, NULL, NULL),
+(289, 10, 3, 'user', 10, 'User logged out', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', NULL, '2026-02-24 10:19:53', '2026-02-24', 11, NULL, NULL),
+(290, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\"}', '2026-02-24 10:20:05', '2026-02-24', 11, NULL, NULL),
+(291, 10, 1, 'user', 10, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sabbirrahman0084@gmail.com\",\"role\":\"SystemAdmin\"}', '2026-02-24 11:53:20', '2026-02-24', 12, NULL, NULL),
+(292, 11, 1, 'user', 11, 'User logged in successfully', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36', 'SUCCESS', '{\"email\":\"sab@gmail.com\",\"role\":\"SuperHospitalAdmin\"}', '2026-02-24 11:54:14', '2026-02-24', 12, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -383,7 +425,7 @@ CREATE TABLE `ambulances` (
 --
 
 INSERT INTO `ambulances` (`id`, `branch_id`, `vehicle_number`, `driver_phone`, `status`, `updated_at`, `deleted_at`, `deleted_by`) VALUES
-(1, 1, 'DM-CHA-11-1234', '01711000001', 'Available', '2026-02-03 07:07:11', NULL, NULL),
+(1, 1, 'DM-CHA-11-1234', '01711000001', 'On-Duty', '2026-02-20 05:59:24', NULL, NULL),
 (2, 1, 'DM-CHA-11-1235', '01711000002', 'Available', '2026-02-03 06:43:13', NULL, NULL),
 (3, 2, 'DH-GA-22-5678', '01822000001', 'Available', '2026-02-03 07:32:22', NULL, NULL),
 (4, 2, 'DH-GA-22-5679', '01822000002', 'Available', '2026-02-03 07:32:21', NULL, NULL),
@@ -424,7 +466,7 @@ CREATE TABLE `ambulance_drivers` (
 --
 
 INSERT INTO `ambulance_drivers` (`id`, `user_id`, `driver_type`, `branch_id`, `driving_license_number`, `license_document`, `ambulance_number`, `ambulance_type`, `vehicle_document`, `current_latitude`, `current_longitude`, `last_location_update`, `is_available`, `is_online`, `total_rides`, `status`, `verified_by`, `verified_at`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 19, 'Independent', NULL, '9950059669', 'license_19_1770029988.jpg', '56678898', 'Basic', 'vehicle_19_1770029988.png', 23.87307029, 90.37652500, '2026-02-02 19:24:37', 1, 0, 14, 'Verified', 10, '2026-02-02 11:08:07', '2026-02-02 10:59:48', '2026-02-07 12:55:35', NULL),
+(1, 19, 'Independent', NULL, '9950059669', 'license_19_1770029988.jpg', '56678898', 'Basic', 'vehicle_19_1770029988.png', 23.87276132, 90.37691537, '2026-02-20 05:54:08', 1, 1, 15, 'Verified', 10, '2026-02-02 11:08:07', '2026-02-02 10:59:48', '2026-02-20 05:54:08', NULL),
 (2, 29, 'Independent', NULL, '2154263', 'uploads/driver_docs/license_29_1770377859.png', '121212', 'Advanced', 'uploads/driver_docs/vehicle_29_1770377859.png', NULL, NULL, NULL, 1, 1, 0, 'Verified', 25, '2026-02-06 11:39:17', '2026-02-06 11:37:39', '2026-02-06 11:44:58', NULL);
 
 -- --------------------------------------------------------
@@ -439,7 +481,6 @@ CREATE TABLE `ambulance_pricing` (
   `base_fare` decimal(10,2) NOT NULL,
   `per_km_rate` decimal(10,2) NOT NULL,
   `waiting_charge_per_min` decimal(10,2) DEFAULT 0.00,
-  `night_surcharge_percent` decimal(5,2) DEFAULT 0.00,
   `is_active` tinyint(1) DEFAULT 1,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
@@ -449,10 +490,10 @@ CREATE TABLE `ambulance_pricing` (
 -- Dumping data for table `ambulance_pricing`
 --
 
-INSERT INTO `ambulance_pricing` (`id`, `ambulance_type`, `base_fare`, `per_km_rate`, `waiting_charge_per_min`, `night_surcharge_percent`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Basic', 200.00, 15.00, 2.00, 20.00, 1, '2026-02-02 10:37:05', '2026-02-02 10:37:05'),
-(2, 'Advanced', 500.00, 25.00, 3.00, 25.00, 1, '2026-02-02 10:37:05', '2026-02-02 10:37:05'),
-(3, 'ICU', 1000.00, 40.00, 5.00, 30.00, 1, '2026-02-02 10:37:05', '2026-02-02 10:37:05');
+INSERT INTO `ambulance_pricing` (`id`, `ambulance_type`, `base_fare`, `per_km_rate`, `waiting_charge_per_min`, `is_active`, `created_at`, `updated_at`) VALUES
+(1, 'Basic', 200.00, 15.00, 2.00, 1, '2026-02-02 10:37:05', '2026-02-02 10:37:05'),
+(2, 'Advanced', 500.00, 25.00, 3.00, 1, '2026-02-02 10:37:05', '2026-02-02 10:37:05'),
+(3, 'ICU', 1000.00, 40.00, 5.00, 1, '2026-02-02 10:37:05', '2026-02-02 10:37:05');
 
 -- --------------------------------------------------------
 
@@ -473,19 +514,15 @@ CREATE TABLE `ambulance_rides` (
   `destination_latitude` decimal(10,8) DEFAULT NULL,
   `destination_longitude` decimal(11,8) DEFAULT NULL,
   `destination_address` text DEFAULT NULL,
-  `destination_hospital_id` int(10) UNSIGNED DEFAULT NULL,
   `destination_branch_id` int(10) UNSIGNED DEFAULT NULL,
   `branch_id` int(10) UNSIGNED DEFAULT NULL,
   `ambulance_type` enum('Basic','Advanced','ICU') DEFAULT 'Basic',
   `estimated_distance_km` decimal(10,2) DEFAULT NULL,
-  `actual_distance_km` decimal(10,2) DEFAULT NULL,
   `estimated_fare` decimal(10,2) DEFAULT NULL,
   `final_fare` decimal(10,2) DEFAULT NULL,
   `payment_status` enum('Pending','Paid','Failed') DEFAULT 'Pending',
   `payment_method` varchar(50) DEFAULT NULL,
   `status` enum('Requested','Accepted','Driver En Route','Arrived','In Progress','Completed','Cancelled') DEFAULT 'Requested',
-  `cancelled_by` enum('Patient','Driver','System') DEFAULT NULL,
-  `cancellation_reason` text DEFAULT NULL,
   `requested_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `accepted_at` timestamp NULL DEFAULT NULL,
   `arrived_at` timestamp NULL DEFAULT NULL,
@@ -500,26 +537,27 @@ CREATE TABLE `ambulance_rides` (
 -- Dumping data for table `ambulance_rides`
 --
 
-INSERT INTO `ambulance_rides` (`id`, `booking_id`, `driver_id`, `patient_user_id`, `patient_name`, `patient_phone`, `pickup_latitude`, `pickup_longitude`, `pickup_address`, `destination_latitude`, `destination_longitude`, `destination_address`, `destination_hospital_id`, `destination_branch_id`, `branch_id`, `ambulance_type`, `estimated_distance_km`, `actual_distance_km`, `estimated_fare`, `final_fare`, `payment_status`, `payment_method`, `status`, `cancelled_by`, `cancellation_reason`, `requested_at`, `accepted_at`, `arrived_at`, `started_at`, `completed_at`, `cancelled_at`, `created_at`, `updated_at`) VALUES
-(1, NULL, 1, 19, 'driver', '01625896555', 23.87279486, 90.37676962, 'd', 23.87232542, 90.38296223, 's', NULL, NULL, NULL, 'Basic', 0.63, NULL, 229.48, NULL, 'Pending', NULL, 'Completed', NULL, NULL, '2026-02-02 12:21:49', '2026-02-02 12:48:23', NULL, '2026-02-02 12:49:40', '2026-02-02 12:50:00', NULL, '2026-02-02 12:21:49', '2026-02-02 12:50:00'),
-(2, NULL, 1, 19, 'driver', '01625896555', 23.87286396, 90.37646769, 'f', 23.87194606, 90.38150310, 's', NULL, NULL, NULL, 'Basic', 0.52, NULL, 227.83, NULL, 'Pending', NULL, 'Completed', NULL, NULL, '2026-02-02 13:02:43', '2026-02-02 13:02:56', NULL, '2026-02-02 13:04:57', '2026-02-02 13:05:52', NULL, '2026-02-02 13:02:43', '2026-02-02 13:05:52'),
-(3, NULL, 1, 19, 'driver', '01625896555', 23.87286396, 90.37646769, 'f', 23.87194606, 90.38150310, 's', NULL, NULL, NULL, 'Basic', 0.52, NULL, 227.83, NULL, 'Pending', NULL, 'Completed', NULL, NULL, '2026-02-02 13:05:02', '2026-02-02 13:06:02', NULL, '2026-02-02 13:06:12', '2026-02-02 13:07:43', NULL, '2026-02-02 13:05:02', '2026-02-02 13:07:43'),
-(4, NULL, 1, 19, 'driver', '01625896555', 23.87286396, 90.37646769, 'f', 23.87194606, 90.38150310, 's', NULL, NULL, NULL, 'Basic', 0.52, NULL, 227.83, NULL, 'Pending', NULL, 'Completed', NULL, NULL, '2026-02-02 13:05:40', '2026-02-02 13:08:54', NULL, '2026-02-02 13:08:57', '2026-02-02 13:09:18', NULL, '2026-02-02 13:05:40', '2026-02-02 13:09:18'),
-(5, NULL, 1, 19, 'driver', '01625896555', 23.87286396, 90.37646769, 'f', 23.87194606, 90.38150310, 's', NULL, NULL, NULL, 'Basic', 0.52, NULL, 227.83, NULL, 'Pending', NULL, 'Completed', NULL, NULL, '2026-02-02 13:05:49', '2026-02-02 13:09:21', NULL, '2026-02-02 13:09:24', '2026-02-02 13:12:06', NULL, '2026-02-02 13:05:49', '2026-02-02 13:12:06'),
-(6, NULL, 1, 19, 'driver', '01625896555', 23.87286396, 90.37646769, 'f', 23.87194606, 90.38150310, 's', NULL, NULL, NULL, 'Basic', 0.52, NULL, 227.83, NULL, 'Pending', NULL, 'Completed', NULL, NULL, '2026-02-02 13:06:08', '2026-02-02 13:07:51', NULL, '2026-02-02 13:08:14', '2026-02-02 13:08:51', NULL, '2026-02-02 13:06:08', '2026-02-02 13:08:51'),
-(7, NULL, 1, 19, 'driver', '01625896555', 23.87291766, 90.37651796, 'a', 23.87173676, 90.38236141, 'b', NULL, NULL, NULL, 'Basic', 0.61, NULL, 229.13, NULL, 'Pending', NULL, 'Completed', NULL, NULL, '2026-02-02 13:11:59', '2026-02-02 13:12:10', NULL, '2026-02-02 13:12:23', '2026-02-02 13:13:17', NULL, '2026-02-02 13:11:59', '2026-02-02 13:13:17'),
-(8, NULL, 1, 19, 'driver', '01625896555', 23.87291766, 90.37651796, 'a', 23.87173676, 90.38236141, 'b', NULL, NULL, NULL, 'Basic', 0.61, NULL, 229.13, NULL, 'Pending', NULL, 'Completed', NULL, NULL, '2026-02-02 13:12:44', '2026-02-02 13:13:26', NULL, '2026-02-02 13:13:29', '2026-02-02 13:17:53', NULL, '2026-02-02 13:12:44', '2026-02-02 13:17:53'),
-(9, NULL, 1, 19, 'driver', '01625896555', 23.87291766, 90.37651796, 'a', 23.87173676, 90.38236141, 'b', NULL, NULL, NULL, 'Basic', 0.61, NULL, 229.13, NULL, 'Pending', NULL, 'Completed', NULL, NULL, '2026-02-02 13:13:45', '2026-02-02 13:17:57', NULL, '2026-02-02 13:18:07', '2026-02-02 13:25:18', NULL, '2026-02-02 13:13:45', '2026-02-02 13:25:18'),
-(10, NULL, 1, 19, 'driver', '01625896555', 23.87308542, 90.37654056, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87270477, 90.38472176, 'বাড়ি 32, সড়ক ১২, উত্তরা, ঢাকা বিভাগ', NULL, NULL, NULL, 'Basic', 0.83, NULL, 232.49, NULL, 'Pending', NULL, 'Completed', NULL, NULL, '2026-02-02 13:29:43', '2026-02-02 13:31:05', NULL, '2026-02-02 13:31:20', '2026-02-02 13:40:57', NULL, '2026-02-02 13:29:43', '2026-02-02 13:40:57'),
-(11, NULL, NULL, 19, 'driver', '01625896555', 23.87308542, 90.37654056, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87270477, 90.38472176, 'বাড়ি 32, সড়ক ১২, উত্তরা, ঢাকা বিভাগ', NULL, NULL, NULL, 'Basic', 0.83, NULL, 232.49, NULL, 'Pending', NULL, 'Cancelled', NULL, NULL, '2026-02-02 13:31:34', NULL, NULL, NULL, NULL, '2026-02-02 13:33:41', '2026-02-02 13:31:34', '2026-02-02 13:33:41'),
-(12, NULL, 1, 19, 'driver', '01625896555', 23.87291576, 90.37643224, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87487298, 90.39670587, 'বাড়ি House 34, Road 4, Sector 9, সোনারগাঁও জনপথ, উত্তরা, ঢাকা বিভাগ', NULL, NULL, NULL, 'Basic', 2.07, NULL, 251.09, NULL, 'Pending', NULL, 'Completed', NULL, NULL, '2026-02-02 13:45:06', '2026-02-02 13:45:15', NULL, '2026-02-02 13:45:31', '2026-02-02 13:52:24', NULL, '2026-02-02 13:45:06', '2026-02-02 13:52:24'),
-(13, NULL, 1, 19, 'driver', '01625896555', 23.87291576, 90.37643224, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87487298, 90.39670587, 'বাড়ি House 34, Road 4, Sector 9, সোনারগাঁও জনপথ, উত্তরা, ঢাকা বিভাগ', NULL, NULL, NULL, 'Basic', 2.07, NULL, 251.09, NULL, 'Pending', NULL, 'Completed', NULL, NULL, '2026-02-02 13:45:38', '2026-02-02 13:52:27', NULL, '2026-02-02 13:52:35', '2026-02-02 13:52:54', NULL, '2026-02-02 13:45:38', '2026-02-02 13:52:54'),
-(14, NULL, 1, 19, 'driver', '01625896555', 23.87291576, 90.37643224, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87487298, 90.39670587, 'বাড়ি House 34, Road 4, Sector 9, সোনারগাঁও জনপথ, উত্তরা, ঢাকা বিভাগ', NULL, NULL, NULL, 'Basic', 2.07, NULL, 251.09, NULL, 'Pending', NULL, 'Completed', NULL, NULL, '2026-02-02 13:52:46', '2026-02-02 13:52:57', NULL, '2026-02-02 13:52:59', '2026-02-02 13:56:06', NULL, '2026-02-02 13:52:46', '2026-02-02 13:56:06'),
-(16, NULL, NULL, 19, 'driver', '01625896555', 23.87291576, 90.37643224, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87487298, 90.39670587, 'বাড়ি House 34, Road 4, Sector 9, সোনারগাঁও জনপথ, উত্তরা, ঢাকা বিভাগ', NULL, NULL, NULL, 'Basic', 2.07, NULL, 251.09, NULL, 'Pending', NULL, 'Cancelled', NULL, NULL, '2026-02-02 13:55:39', NULL, NULL, NULL, NULL, '2026-02-02 13:55:44', '2026-02-02 13:55:39', '2026-02-02 13:55:44'),
-(17, NULL, 1, 19, 'driver', '01625896555', 23.87303939, 90.37656644, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87321494, 90.39000034, 'সড়ক ১৩, উত্তরা, ঢাকা বিভাগ', NULL, NULL, NULL, 'Basic', 1.37, NULL, 240.49, NULL, 'Pending', NULL, 'Completed', NULL, NULL, '2026-02-02 13:56:02', '2026-02-02 13:56:09', NULL, '2026-02-02 13:56:14', '2026-02-02 13:59:38', NULL, '2026-02-02 13:56:02', '2026-02-02 13:59:38'),
-(19, NULL, 1, 19, 'driver', '01625896555', 23.87282045, 90.37658142, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87030230, 90.39068699, 'বাড়ি House no 09, গরিব-ই-নেওয়াজ এভিনিউ, উত্তরা, ঢাকা বিভাগ', NULL, NULL, NULL, 'Basic', 1.46, NULL, 241.92, NULL, 'Pending', NULL, 'Completed', NULL, NULL, '2026-02-02 19:15:53', '2026-02-02 19:16:05', NULL, '2026-02-02 19:16:46', '2026-02-02 19:24:38', NULL, '2026-02-02 19:15:53', '2026-02-02 19:24:38'),
-(26, NULL, NULL, 19, '0', '1625896555', 23.87309363, 90.37640709, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87410446, 90.30951134, 'আশুলিয়া মডেল টাউন, ঢাকা বিভাগ', NULL, 2, 2, 'Basic', 6.80, NULL, 322.04, NULL, 'Pending', NULL, 'Requested', NULL, NULL, '2026-02-03 07:31:35', NULL, NULL, NULL, NULL, NULL, '2026-02-03 07:31:35', '2026-02-03 07:31:35'),
-(27, NULL, NULL, 29, '0', '1521010202', 23.82806380, 90.38493078, 'মানিকদি, ঢাকা, ঢাকা বিভাগ', 23.81660016, 90.38218559, 'বাউনিয়াবাদ সড়ক, মিরপুর, ঢাকা, ঢাকা বিভাগ', NULL, 1, 1, 'Advanced', 1.30, NULL, 562.62, NULL, 'Pending', NULL, 'Requested', NULL, NULL, '2026-02-06 11:43:14', NULL, NULL, NULL, NULL, NULL, '2026-02-06 11:43:14', '2026-02-06 11:43:14');
+INSERT INTO `ambulance_rides` (`id`, `booking_id`, `driver_id`, `patient_user_id`, `patient_name`, `patient_phone`, `pickup_latitude`, `pickup_longitude`, `pickup_address`, `destination_latitude`, `destination_longitude`, `destination_address`, `destination_branch_id`, `branch_id`, `ambulance_type`, `estimated_distance_km`, `estimated_fare`, `final_fare`, `payment_status`, `payment_method`, `status`, `requested_at`, `accepted_at`, `arrived_at`, `started_at`, `completed_at`, `cancelled_at`, `created_at`, `updated_at`) VALUES
+(1, NULL, 1, 19, 'driver', '01625896555', 23.87279486, 90.37676962, 'd', 23.87232542, 90.38296223, 's', NULL, NULL, 'Basic', 0.63, 229.48, NULL, 'Pending', NULL, 'Completed', '2026-02-02 12:21:49', '2026-02-02 12:48:23', NULL, '2026-02-02 12:49:40', '2026-02-02 12:50:00', NULL, '2026-02-02 12:21:49', '2026-02-02 12:50:00'),
+(2, NULL, 1, 19, 'driver', '01625896555', 23.87286396, 90.37646769, 'f', 23.87194606, 90.38150310, 's', NULL, NULL, 'Basic', 0.52, 227.83, NULL, 'Pending', NULL, 'Completed', '2026-02-02 13:02:43', '2026-02-02 13:02:56', NULL, '2026-02-02 13:04:57', '2026-02-02 13:05:52', NULL, '2026-02-02 13:02:43', '2026-02-02 13:05:52'),
+(3, NULL, 1, 19, 'driver', '01625896555', 23.87286396, 90.37646769, 'f', 23.87194606, 90.38150310, 's', NULL, NULL, 'Basic', 0.52, 227.83, NULL, 'Pending', NULL, 'Completed', '2026-02-02 13:05:02', '2026-02-02 13:06:02', NULL, '2026-02-02 13:06:12', '2026-02-02 13:07:43', NULL, '2026-02-02 13:05:02', '2026-02-02 13:07:43'),
+(4, NULL, 1, 19, 'driver', '01625896555', 23.87286396, 90.37646769, 'f', 23.87194606, 90.38150310, 's', NULL, NULL, 'Basic', 0.52, 227.83, NULL, 'Pending', NULL, 'Completed', '2026-02-02 13:05:40', '2026-02-02 13:08:54', NULL, '2026-02-02 13:08:57', '2026-02-02 13:09:18', NULL, '2026-02-02 13:05:40', '2026-02-02 13:09:18'),
+(5, NULL, 1, 19, 'driver', '01625896555', 23.87286396, 90.37646769, 'f', 23.87194606, 90.38150310, 's', NULL, NULL, 'Basic', 0.52, 227.83, NULL, 'Pending', NULL, 'Completed', '2026-02-02 13:05:49', '2026-02-02 13:09:21', NULL, '2026-02-02 13:09:24', '2026-02-02 13:12:06', NULL, '2026-02-02 13:05:49', '2026-02-02 13:12:06'),
+(6, NULL, 1, 19, 'driver', '01625896555', 23.87286396, 90.37646769, 'f', 23.87194606, 90.38150310, 's', NULL, NULL, 'Basic', 0.52, 227.83, NULL, 'Pending', NULL, 'Completed', '2026-02-02 13:06:08', '2026-02-02 13:07:51', NULL, '2026-02-02 13:08:14', '2026-02-02 13:08:51', NULL, '2026-02-02 13:06:08', '2026-02-02 13:08:51'),
+(7, NULL, 1, 19, 'driver', '01625896555', 23.87291766, 90.37651796, 'a', 23.87173676, 90.38236141, 'b', NULL, NULL, 'Basic', 0.61, 229.13, NULL, 'Pending', NULL, 'Completed', '2026-02-02 13:11:59', '2026-02-02 13:12:10', NULL, '2026-02-02 13:12:23', '2026-02-02 13:13:17', NULL, '2026-02-02 13:11:59', '2026-02-02 13:13:17'),
+(8, NULL, 1, 19, 'driver', '01625896555', 23.87291766, 90.37651796, 'a', 23.87173676, 90.38236141, 'b', NULL, NULL, 'Basic', 0.61, 229.13, NULL, 'Pending', NULL, 'Completed', '2026-02-02 13:12:44', '2026-02-02 13:13:26', NULL, '2026-02-02 13:13:29', '2026-02-02 13:17:53', NULL, '2026-02-02 13:12:44', '2026-02-02 13:17:53'),
+(9, NULL, 1, 19, 'driver', '01625896555', 23.87291766, 90.37651796, 'a', 23.87173676, 90.38236141, 'b', NULL, NULL, 'Basic', 0.61, 229.13, NULL, 'Pending', NULL, 'Completed', '2026-02-02 13:13:45', '2026-02-02 13:17:57', NULL, '2026-02-02 13:18:07', '2026-02-02 13:25:18', NULL, '2026-02-02 13:13:45', '2026-02-02 13:25:18'),
+(10, NULL, 1, 19, 'driver', '01625896555', 23.87308542, 90.37654056, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87270477, 90.38472176, 'বাড়ি 32, সড়ক ১২, উত্তরা, ঢাকা বিভাগ', NULL, NULL, 'Basic', 0.83, 232.49, NULL, 'Pending', NULL, 'Completed', '2026-02-02 13:29:43', '2026-02-02 13:31:05', NULL, '2026-02-02 13:31:20', '2026-02-02 13:40:57', NULL, '2026-02-02 13:29:43', '2026-02-02 13:40:57'),
+(11, NULL, NULL, 19, 'driver', '01625896555', 23.87308542, 90.37654056, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87270477, 90.38472176, 'বাড়ি 32, সড়ক ১২, উত্তরা, ঢাকা বিভাগ', NULL, NULL, 'Basic', 0.83, 232.49, NULL, 'Pending', NULL, 'Cancelled', '2026-02-02 13:31:34', NULL, NULL, NULL, NULL, '2026-02-02 13:33:41', '2026-02-02 13:31:34', '2026-02-02 13:33:41'),
+(12, NULL, 1, 19, 'driver', '01625896555', 23.87291576, 90.37643224, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87487298, 90.39670587, 'বাড়ি House 34, Road 4, Sector 9, সোনারগাঁও জনপথ, উত্তরা, ঢাকা বিভাগ', NULL, NULL, 'Basic', 2.07, 251.09, NULL, 'Pending', NULL, 'Completed', '2026-02-02 13:45:06', '2026-02-02 13:45:15', NULL, '2026-02-02 13:45:31', '2026-02-02 13:52:24', NULL, '2026-02-02 13:45:06', '2026-02-02 13:52:24'),
+(13, NULL, 1, 19, 'driver', '01625896555', 23.87291576, 90.37643224, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87487298, 90.39670587, 'বাড়ি House 34, Road 4, Sector 9, সোনারগাঁও জনপথ, উত্তরা, ঢাকা বিভাগ', NULL, NULL, 'Basic', 2.07, 251.09, NULL, 'Pending', NULL, 'Completed', '2026-02-02 13:45:38', '2026-02-02 13:52:27', NULL, '2026-02-02 13:52:35', '2026-02-02 13:52:54', NULL, '2026-02-02 13:45:38', '2026-02-02 13:52:54'),
+(14, NULL, 1, 19, 'driver', '01625896555', 23.87291576, 90.37643224, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87487298, 90.39670587, 'বাড়ি House 34, Road 4, Sector 9, সোনারগাঁও জনপথ, উত্তরা, ঢাকা বিভাগ', NULL, NULL, 'Basic', 2.07, 251.09, NULL, 'Pending', NULL, 'Completed', '2026-02-02 13:52:46', '2026-02-02 13:52:57', NULL, '2026-02-02 13:52:59', '2026-02-02 13:56:06', NULL, '2026-02-02 13:52:46', '2026-02-02 13:56:06'),
+(16, NULL, NULL, 19, 'driver', '01625896555', 23.87291576, 90.37643224, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87487298, 90.39670587, 'বাড়ি House 34, Road 4, Sector 9, সোনারগাঁও জনপথ, উত্তরা, ঢাকা বিভাগ', NULL, NULL, 'Basic', 2.07, 251.09, NULL, 'Pending', NULL, 'Cancelled', '2026-02-02 13:55:39', NULL, NULL, NULL, NULL, '2026-02-02 13:55:44', '2026-02-02 13:55:39', '2026-02-02 13:55:44'),
+(17, NULL, 1, 19, 'driver', '01625896555', 23.87303939, 90.37656644, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87321494, 90.39000034, 'সড়ক ১৩, উত্তরা, ঢাকা বিভাগ', NULL, NULL, 'Basic', 1.37, 240.49, NULL, 'Pending', NULL, 'Completed', '2026-02-02 13:56:02', '2026-02-02 13:56:09', NULL, '2026-02-02 13:56:14', '2026-02-02 13:59:38', NULL, '2026-02-02 13:56:02', '2026-02-02 13:59:38'),
+(19, NULL, 1, 19, 'driver', '01625896555', 23.87282045, 90.37658142, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87030230, 90.39068699, 'বাড়ি House no 09, গরিব-ই-নেওয়াজ এভিনিউ, উত্তরা, ঢাকা বিভাগ', NULL, NULL, 'Basic', 1.46, 241.92, NULL, 'Pending', NULL, 'Completed', '2026-02-02 19:15:53', '2026-02-02 19:16:05', NULL, '2026-02-02 19:16:46', '2026-02-02 19:24:38', NULL, '2026-02-02 19:15:53', '2026-02-02 19:24:38'),
+(26, NULL, NULL, 19, '0', '1625896555', 23.87309363, 90.37640709, 'দিয়াবাড়ি, ঢাকা বিভাগ', 23.87410446, 90.30951134, 'আশুলিয়া মডেল টাউন, ঢাকা বিভাগ', 2, 2, 'Basic', 6.80, 322.04, NULL, 'Pending', NULL, 'Requested', '2026-02-03 07:31:35', NULL, NULL, NULL, NULL, NULL, '2026-02-03 07:31:35', '2026-02-03 07:31:35'),
+(27, NULL, NULL, 29, '0', '1521010202', 23.82806380, 90.38493078, 'মানিকদি, ঢাকা, ঢাকা বিভাগ', 23.81660016, 90.38218559, 'বাউনিয়াবাদ সড়ক, মিরপুর, ঢাকা, ঢাকা বিভাগ', 1, 1, 'Advanced', 1.30, 562.62, NULL, 'Pending', NULL, 'Requested', '2026-02-06 11:43:14', NULL, NULL, NULL, NULL, NULL, '2026-02-06 11:43:14', '2026-02-06 11:43:14'),
+(28, NULL, 1, 10, '0', '1625896097', 23.87000000, 90.38000000, 'সড়ক ৫, উত্তরা, ঢাকা বিভাগ', 23.87056924, 90.39088471, 'বাড়ি House no 09, গরিব-ই-নেওয়াজ এভিনিউ, উত্তরা, ঢাকা, ঢাকা বিভাগ', NULL, NULL, 'Basic', 1.11, 236.63, NULL, 'Pending', NULL, 'Completed', '2026-02-20 05:52:45', '2026-02-20 05:53:19', NULL, '2026-02-20 05:53:35', '2026-02-20 05:53:46', NULL, '2026-02-20 05:52:45', '2026-02-20 05:53:46');
 
 -- --------------------------------------------------------
 
@@ -544,7 +582,7 @@ CREATE TABLE `beds` (
 --
 
 INSERT INTO `beds` (`id`, `branch_id`, `bed_number`, `bed_type`, `status`, `cost_per_day`, `updated_at`, `deleted_at`, `deleted_by`) VALUES
-(1, 1, 'ICU-1', 'ICU', 'Available', 2000.00, '2026-02-06 12:57:27', NULL, NULL);
+(1, 1, 'ICU-1', 'ICU', 'Available', 2000.00, '2026-02-20 05:46:46', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -558,7 +596,6 @@ CREATE TABLE `bed_admissions` (
   `bed_id` int(10) UNSIGNED NOT NULL,
   `patient_user_id` int(10) UNSIGNED NOT NULL,
   `admission_date` datetime NOT NULL,
-  `expected_discharge_date` date DEFAULT NULL,
   `actual_discharge_date` datetime DEFAULT NULL,
   `cost_per_day` decimal(10,2) NOT NULL,
   `total_days` int(11) DEFAULT NULL,
@@ -607,7 +644,8 @@ CREATE TABLE `bed_invoices` (
 
 INSERT INTO `bed_invoices` (`id`, `booking_id`, `patient_name`, `admission_date`, `release_date`, `total_days`, `bed_type`, `bed_number`, `cost_per_day`, `total_cost`, `hospital_name`, `branch_name`, `invoice_number`, `generated_at`, `generated_by`, `payment_status`, `paid_at`) VALUES
 (1, 4, 'Md. Sabbir Rahman Samir', '2026-02-02 20:32:16', '2026-02-02 15:38:21', 1, 'ICU', 'ICU-1', 2000.00, 2000.00, 'Square Hospitals Ltd.', 'Dhanmondi Branch', 'BED-20260202-00004', '2026-02-02 14:38:21', 11, 'Paid', '2026-02-02 20:39:25'),
-(2, 19, 'driver1', '2026-02-06 18:57:09', '2026-02-06 13:57:27', 1, 'ICU', 'ICU-1', 2000.00, 2000.00, 'Square Hospitals Ltd.', 'Dhanmondi Branch', 'BED-20260206-00019', '2026-02-06 12:57:27', 11, 'Paid', '2026-02-06 18:57:37');
+(2, 19, 'driver1', '2026-02-06 18:57:09', '2026-02-06 13:57:27', 1, 'ICU', 'ICU-1', 2000.00, 2000.00, 'Square Hospitals Ltd.', 'Dhanmondi Branch', 'BED-20260206-00019', '2026-02-06 12:57:27', 11, 'Paid', '2026-02-06 18:57:37'),
+(3, 24, 'Md. Sabbir Rahman Samir', '2026-02-20 11:46:26', '2026-02-20 06:46:46', 1, 'ICU', 'ICU-1', 2000.00, 2000.00, 'Square Hospitals Ltd.', 'Dhanmondi Branch', 'BED-20260220-00024', '2026-02-20 05:46:46', 11, 'Paid', '2026-02-20 11:47:07');
 
 -- --------------------------------------------------------
 
@@ -665,31 +703,6 @@ INSERT INTO `blood_donations` (`id`, `donor_user_id`, `branch_id`, `blood_group`
 -- --------------------------------------------------------
 
 --
--- Table structure for table `blood_requests`
---
-
-CREATE TABLE `blood_requests` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `requester_user_id` int(10) UNSIGNED NOT NULL,
-  `patient_name` varchar(255) NOT NULL,
-  `blood_group` enum('A+','A-','B+','B-','AB+','AB-','O+','O-') NOT NULL,
-  `units_needed` int(11) NOT NULL DEFAULT 1,
-  `request_type` enum('Direct Donor','Hospital Blood Bank') NOT NULL,
-  `branch_id` int(10) UNSIGNED DEFAULT NULL,
-  `hospital_name` varchar(255) DEFAULT NULL,
-  `urgency` enum('Normal','Urgent','Emergency') DEFAULT 'Normal',
-  `contact_phone` varchar(20) NOT NULL,
-  `status` enum('Pending','Matched','Fulfilled','Cancelled') DEFAULT 'Pending',
-  `division_id` int(10) UNSIGNED DEFAULT NULL,
-  `district_id` int(10) UNSIGNED DEFAULT NULL,
-  `notes` text DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `bookings`
 --
 
@@ -719,8 +732,6 @@ CREATE TABLE `bookings` (
   `consultation_type` varchar(50) DEFAULT NULL,
   `final_cost` decimal(10,2) DEFAULT NULL,
   `report_file_path` varchar(255) DEFAULT NULL,
-  `patient_name` varchar(255) DEFAULT NULL,
-  `patient_phone` varchar(20) DEFAULT NULL,
   `description` text DEFAULT NULL,
   `additional_data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`additional_data`)),
   `deleted_at` timestamp NULL DEFAULT NULL,
@@ -731,25 +742,33 @@ CREATE TABLE `bookings` (
 -- Dumping data for table `bookings`
 --
 
-INSERT INTO `bookings` (`id`, `user_id`, `branch_id`, `booking_type`, `reference_id`, `status`, `created_at`, `updated_at`, `ambulance_id`, `pickup_location`, `destination`, `bed_id`, `bed_type`, `admission_date`, `release_date`, `notes`, `prescription_file`, `rejection_reason`, `doctor_schedule_id`, `assigned_technician_id`, `appointment_date`, `serial_number`, `consultation_type`, `final_cost`, `report_file_path`, `patient_name`, `patient_phone`, `description`, `additional_data`, `deleted_at`, `deleted_by`) VALUES
-(2, 10, 1, 'doctor', 5, 'Completed', '2026-01-29 12:03:45', '2026-02-02 09:59:40', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2, NULL, '2026-01-31', 2, 'In-Person', 500.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(4, 10, 1, 'bed', 1, 'Released', '2026-01-29 13:43:15', '2026-02-02 14:38:21', NULL, NULL, NULL, NULL, 'ICU', '2026-02-02 20:32:16', '2026-02-02 15:38:21', '', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2000.00, NULL, 'sakib', '01625896097', NULL, NULL, NULL, NULL),
-(5, 10, 1, 'doctor', NULL, 'Completed', '2026-01-29 13:56:38', '2026-02-03 08:51:36', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2, NULL, '0000-00-00', 1, 'In-Person', 500.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(6, 10, 1, 'doctor', NULL, 'Completed', '2026-01-29 13:58:26', '2026-02-02 10:36:07', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2, NULL, '0000-00-00', 1, 'In-Person', 500.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(7, 10, 1, 'doctor', NULL, 'Completed', '2026-01-29 14:00:01', '2026-01-29 15:32:17', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2, NULL, '0000-00-00', 1, 'In-Person', 500.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(8, 10, 1, 'doctor', NULL, 'Scheduled', '2026-01-29 14:00:32', '2026-01-29 14:00:32', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 3, NULL, '0000-00-00', 1, 'In-Person', 200.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(9, 19, 1, 'lab_test', 1, 'Report_Ready', '2026-02-02 22:17:52', '2026-02-06 18:35:13', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_19_1770070672_6981229090c41.webp', NULL, 2, 7, '2026-02-14', NULL, NULL, NULL, 'uploads/lab_reports/report_19_1_1770402913.png', NULL, NULL, NULL, NULL, NULL, NULL),
-(12, 19, 2, 'ambulance', 3, 'Completed', '2026-02-03 07:31:35', '2026-02-03 07:32:10', NULL, 'দিয়াবাড়ি, ঢাকা বিভাগ', 'আশুলিয়া মডেল টাউন, ঢাকা বিভাগ', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'driver', '01625896555', NULL, NULL, NULL, NULL),
-(13, 10, 1, 'doctor', NULL, 'Cancelled', '2026-02-03 08:50:50', '2026-02-03 09:13:11', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2, NULL, '0000-00-00', 1, 'In-Person', 500.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(14, 10, 1, 'doctor', NULL, 'Completed', '2026-02-03 09:14:33', '2026-02-03 09:14:45', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2, NULL, '0000-00-00', 1, 'In-Person', 500.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(15, 29, 1, 'ambulance', NULL, 'Pending', '2026-02-06 11:43:14', '2026-02-06 11:43:14', NULL, 'মানিকদি, ঢাকা, ঢাকা বিভাগ', 'বাউনিয়াবাদ সড়ক, মিরপুর, ঢাকা, ঢাকা বিভাগ', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'user', '01521010202', NULL, NULL, NULL, NULL),
-(16, 25, 1, 'lab_test', 1, 'Report_Ready', '2026-02-06 11:55:59', '2026-02-06 11:57:14', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_25_1770378959_6985d6cfa99ac.png', NULL, 2, NULL, '2026-02-14', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(17, 29, 1, 'lab_test', 1, 'Report_Ready', '2026-02-06 12:29:59', '2026-02-06 18:38:00', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_29_1770380999_6985dec7dec0b.png', NULL, 2, 7, '2026-02-14', NULL, NULL, NULL, 'uploads/lab_reports/report_29_1_1770403080.jpg', NULL, NULL, NULL, NULL, NULL, NULL),
-(18, 29, 1, 'lab_test', 1, 'Report_Ready', '2026-02-06 12:50:21', '2026-02-06 12:52:19', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_29_1770382221_6985e38d8a243.png', NULL, 3, NULL, '2026-02-15', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(19, 29, 1, 'bed', 1, 'Released', '2026-02-06 12:55:48', '2026-02-06 12:57:27', NULL, NULL, NULL, NULL, 'ICU', '2026-02-06 18:57:09', '2026-02-06 13:57:27', 'some', 'uploads/prescriptions/bed_prescription_29_1770382548_6985e4d480d41.png', NULL, NULL, NULL, NULL, NULL, NULL, 2000.00, NULL, 'user', '01234563214', NULL, NULL, NULL, NULL),
-(20, 10, 1, 'lab_test', 1, 'Report_Ready', '2026-02-06 18:39:32', '2026-02-06 18:56:23', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_10_1770403172_6986356483436.jpg', NULL, 3, 7, '2026-02-08', NULL, NULL, NULL, 'uploads/lab_reports/report_10_1_1770404183.png', NULL, NULL, NULL, NULL, NULL, NULL),
-(21, 25, 1, 'doctor', NULL, 'Completed', '2026-02-11 09:42:03', '2026-02-11 09:53:30', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2, NULL, '0000-00-00', 1, 'In-Person', 500.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(22, 25, 1, 'doctor', NULL, 'Scheduled', '2026-02-11 09:46:46', '2026-02-11 09:46:46', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 4, NULL, '2026-02-21', 1, 'In-Person', 90.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `bookings` (`id`, `user_id`, `branch_id`, `booking_type`, `reference_id`, `status`, `created_at`, `updated_at`, `ambulance_id`, `pickup_location`, `destination`, `bed_id`, `bed_type`, `admission_date`, `release_date`, `notes`, `prescription_file`, `rejection_reason`, `doctor_schedule_id`, `assigned_technician_id`, `appointment_date`, `serial_number`, `consultation_type`, `final_cost`, `report_file_path`, `description`, `additional_data`, `deleted_at`, `deleted_by`) VALUES
+(2, 10, 1, 'doctor', 5, 'Completed', '2026-01-29 12:03:45', '2026-02-02 09:59:40', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2, NULL, '2026-01-31', 2, 'In-Person', 500.00, NULL, NULL, NULL, NULL, NULL),
+(4, 10, 1, 'bed', 1, 'Released', '2026-01-29 13:43:15', '2026-02-02 14:38:21', NULL, NULL, NULL, NULL, 'ICU', '2026-02-02 20:32:16', '2026-02-02 15:38:21', '', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2000.00, NULL, NULL, NULL, NULL, NULL),
+(5, 10, 1, 'doctor', NULL, 'Completed', '2026-01-29 13:56:38', '2026-02-03 08:51:36', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2, NULL, '0000-00-00', 1, 'In-Person', 500.00, NULL, NULL, NULL, NULL, NULL),
+(6, 10, 1, 'doctor', NULL, 'Completed', '2026-01-29 13:58:26', '2026-02-02 10:36:07', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2, NULL, '0000-00-00', 1, 'In-Person', 500.00, NULL, NULL, NULL, NULL, NULL),
+(7, 10, 1, 'doctor', NULL, 'Completed', '2026-01-29 14:00:01', '2026-01-29 15:32:17', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2, NULL, '0000-00-00', 1, 'In-Person', 500.00, NULL, NULL, NULL, NULL, NULL),
+(8, 10, 1, 'doctor', NULL, 'Scheduled', '2026-01-29 14:00:32', '2026-01-29 14:00:32', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 3, NULL, '0000-00-00', 1, 'In-Person', 200.00, NULL, NULL, NULL, NULL, NULL),
+(9, 19, 1, 'lab_test', 1, 'Report_Ready', '2026-02-02 22:17:52', '2026-02-06 18:35:13', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_19_1770070672_6981229090c41.webp', NULL, 2, 7, '2026-02-14', NULL, NULL, NULL, 'uploads/lab_reports/report_19_1_1770402913.png', NULL, NULL, NULL, NULL),
+(12, 19, 2, 'ambulance', 3, 'Completed', '2026-02-03 07:31:35', '2026-02-03 07:32:10', NULL, 'দিয়াবাড়ি, ঢাকা বিভাগ', 'আশুলিয়া মডেল টাউন, ঢাকা বিভাগ', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(13, 10, 1, 'doctor', NULL, 'Cancelled', '2026-02-03 08:50:50', '2026-02-03 09:13:11', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2, NULL, '0000-00-00', 1, 'In-Person', 500.00, NULL, NULL, NULL, NULL, NULL),
+(14, 10, 1, 'doctor', NULL, 'Completed', '2026-02-03 09:14:33', '2026-02-03 09:14:45', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2, NULL, '0000-00-00', 1, 'In-Person', 500.00, NULL, NULL, NULL, NULL, NULL),
+(15, 29, 1, 'ambulance', NULL, 'Cancelled', '2026-02-06 11:43:14', '2026-02-20 05:04:31', NULL, 'মানিকদি, ঢাকা, ঢাকা বিভাগ', 'বাউনিয়াবাদ সড়ক, মিরপুর, ঢাকা, ঢাকা বিভাগ', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(16, 25, 1, 'lab_test', 1, 'Report_Ready', '2026-02-06 11:55:59', '2026-02-06 11:57:14', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_25_1770378959_6985d6cfa99ac.png', NULL, 2, NULL, '2026-02-14', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(17, 29, 1, 'lab_test', 1, 'Report_Ready', '2026-02-06 12:29:59', '2026-02-06 18:38:00', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_29_1770380999_6985dec7dec0b.png', NULL, 2, 7, '2026-02-14', NULL, NULL, NULL, 'uploads/lab_reports/report_29_1_1770403080.jpg', NULL, NULL, NULL, NULL),
+(18, 29, 1, 'lab_test', 1, 'Report_Ready', '2026-02-06 12:50:21', '2026-02-06 12:52:19', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_29_1770382221_6985e38d8a243.png', NULL, 3, NULL, '2026-02-15', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(19, 29, 1, 'bed', 1, 'Released', '2026-02-06 12:55:48', '2026-02-06 12:57:27', NULL, NULL, NULL, NULL, 'ICU', '2026-02-06 18:57:09', '2026-02-06 13:57:27', 'some', 'uploads/prescriptions/bed_prescription_29_1770382548_6985e4d480d41.png', NULL, NULL, NULL, NULL, NULL, NULL, 2000.00, NULL, NULL, NULL, NULL, NULL),
+(20, 10, 1, 'lab_test', 1, 'Report_Ready', '2026-02-06 18:39:32', '2026-02-06 18:56:23', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_10_1770403172_6986356483436.jpg', NULL, 3, 7, '2026-02-08', NULL, NULL, NULL, 'uploads/lab_reports/report_10_1_1770404183.png', NULL, NULL, NULL, NULL),
+(21, 25, 1, 'doctor', NULL, 'Completed', '2026-02-11 09:42:03', '2026-02-11 09:53:30', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2, NULL, '0000-00-00', 1, 'In-Person', 500.00, NULL, NULL, NULL, NULL, NULL),
+(22, 25, 1, 'doctor', NULL, 'Scheduled', '2026-02-11 09:46:46', '2026-02-11 09:46:46', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 4, NULL, '2026-02-21', 1, 'In-Person', 90.00, NULL, NULL, NULL, NULL, NULL),
+(23, 10, 1, 'doctor', NULL, 'Completed', '2026-02-20 05:42:17', '2026-02-20 05:44:04', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 5, NULL, '2026-02-20', 1, 'In-Person', 500.00, NULL, NULL, NULL, NULL, NULL),
+(24, 10, 1, 'bed', 1, 'Released', '2026-02-20 05:45:51', '2026-02-20 05:46:46', NULL, NULL, NULL, NULL, 'ICU', '2026-02-20 11:46:26', '2026-02-20 06:46:46', 'রোগী: sabbir | ফোন: 01625896555', 'uploads/prescriptions/bed_prescription_10_1771566351_6997f50f2cdfb.jpg', NULL, NULL, NULL, NULL, NULL, NULL, 2000.00, NULL, NULL, NULL, NULL, NULL),
+(25, 10, 1, 'lab_test', 1, 'Report_Ready', '2026-02-20 05:47:53', '2026-02-20 05:50:30', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_10_1771566473_6997f589a7832.jpg', NULL, 2, 2, '2026-02-21', NULL, NULL, NULL, 'uploads/lab_reports/report_10_1_1771566630.jpeg', NULL, NULL, NULL, NULL),
+(26, 10, 1, 'lab_test', 1, 'Pending', '2026-02-20 05:48:47', '2026-02-20 05:48:47', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_10_1771566527_6997f5bf6a372.jpg', NULL, 2, NULL, '2026-02-21', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(28, 10, 1, 'lab_test', 1, 'Pending', '2026-02-24 09:59:33', '2026-02-24 09:59:33', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_10_1771927173_699d7685459aa.png', NULL, 3, NULL, '2026-03-01', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(30, 10, 12, 'lab_test', 4, 'Pending', '2026-02-24 10:05:20', '2026-02-24 10:05:20', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_10_1771927520_699d77e0514ba.png', NULL, NULL, NULL, '2026-02-25', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(31, 10, 1, 'lab_test', 1, 'Pending', '2026-02-24 10:06:58', '2026-02-24 10:06:58', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_10_1771927618_699d784212852.png', NULL, NULL, NULL, '2026-03-01', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(32, 10, 1, 'lab_test', 1, 'Pending', '2026-02-24 10:10:40', '2026-02-24 10:10:40', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'uploads/prescriptions/prescription_10_1771927840_699d79201eca4.png', NULL, NULL, NULL, '2026-03-01', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -831,7 +850,8 @@ CREATE TABLE `branch_lab_tests` (
 --
 
 INSERT INTO `branch_lab_tests` (`id`, `branch_id`, `test_id`, `price`, `is_available`, `updated_at`) VALUES
-(1, 1, 1, 500.00, 1, '2026-01-27 17:42:45');
+(1, 1, 1, 500.00, 1, '2026-01-27 17:42:45'),
+(2, 12, 4, 200.00, 1, '2026-02-24 09:49:00');
 
 -- --------------------------------------------------------
 
@@ -1062,7 +1082,8 @@ CREATE TABLE `doctor_schedules` (
 INSERT INTO `doctor_schedules` (`id`, `doctor_id`, `branch_id`, `day_of_week`, `start_time`, `end_time`, `consultation_fee`, `created_at`, `updated_at`, `deleted_at`, `deleted_by`) VALUES
 (2, 3, 1, 'Saturday', '16:00:00', '22:00:00', 500.00, '2026-01-29 06:50:28', '2026-01-29 06:50:28', NULL, NULL),
 (3, 1, 1, 'Tuesday', '16:00:00', '22:00:00', 200.00, '2026-01-29 06:50:51', '2026-01-29 06:50:51', NULL, NULL),
-(4, 1, 1, 'Saturday', '15:33:00', '17:02:00', 90.00, '2026-01-29 15:08:05', '2026-01-29 15:08:05', NULL, NULL);
+(4, 1, 1, 'Saturday', '15:33:00', '17:02:00', 90.00, '2026-01-29 15:08:05', '2026-01-29 15:08:05', NULL, NULL),
+(5, 3, 1, 'Friday', '10:00:00', '16:00:00', 500.00, '2026-02-20 05:23:48', '2026-02-20 05:23:48', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -1141,7 +1162,8 @@ INSERT INTO `driver_earnings` (`id`, `driver_id`, `ride_id`, `fare_amount`, `com
 (11, 1, 13, 251.09, 10.00, 25.11, 225.98, '2026-02-02', '2026-02-02 13:52:43'),
 (12, 1, 14, 251.09, 10.00, 25.11, 225.98, '2026-02-02', '2026-02-02 13:53:01'),
 (13, 1, 17, 240.49, 10.00, 24.05, 216.44, '2026-02-02', '2026-02-02 13:56:19'),
-(14, 1, 19, 241.92, 10.00, 24.19, 217.73, '2026-02-03', '2026-02-02 19:16:56');
+(14, 1, 19, 241.92, 10.00, 24.19, 217.73, '2026-02-03', '2026-02-02 19:16:56'),
+(15, 1, 28, 236.63, 10.00, 23.66, 212.97, '2026-02-20', '2026-02-20 05:53:46');
 
 -- --------------------------------------------------------
 
@@ -1345,7 +1367,8 @@ INSERT INTO `lab_schedules` (`id`, `schedule_name`, `branch_id`, `test_type_id`,
 (2, 'সাধারণ শিডিউল', 1, NULL, 'Saturday', '09:00:00', '17:00:00', 50, NULL, NULL),
 (3, 'সাধারণ শিডিউল', 1, NULL, 'Sunday', '09:00:00', '17:00:00', 50, NULL, NULL),
 (4, 'সকালের শিফট', 1, 1, 'Sunday', '09:00:00', '17:00:00', 123, '2026-01-29 15:24:11', 12),
-(5, '24 ঘণ্টা খোলা', 1, 1, 'Saturday', '09:00:00', '17:00:00', 20, NULL, NULL);
+(5, '24 ঘণ্টা খোলা', 1, 1, 'Saturday', '09:00:00', '17:00:00', 20, NULL, NULL),
+(6, 'সাধারণ শিডিউল', 12, 4, 'Wednesday', '09:00:00', '18:53:54', 100, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -1361,7 +1384,6 @@ CREATE TABLE `lab_technicians` (
   `verification_date` timestamp NULL DEFAULT NULL,
   `last_verification_date` datetime DEFAULT NULL,
   `verification_notes` text DEFAULT NULL,
-  `verification_expiry` date DEFAULT NULL,
   `verified_by` int(10) UNSIGNED DEFAULT NULL,
   `application_date` timestamp NOT NULL DEFAULT current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
@@ -1372,14 +1394,14 @@ CREATE TABLE `lab_technicians` (
 -- Dumping data for table `lab_technicians`
 --
 
-INSERT INTO `lab_technicians` (`id`, `user_id`, `qualifications`, `status`, `verification_date`, `last_verification_date`, `verification_notes`, `verification_expiry`, `verified_by`, `application_date`, `deleted_at`, `deleted_by`) VALUES
-(1, 9, 'B.Sc in Pathology', 'Verified', NULL, NULL, NULL, NULL, NULL, '2026-01-20 06:05:21', NULL, NULL),
-(2, 13, 'Bsc', 'Verified', NULL, NULL, NULL, NULL, NULL, '2026-01-27 14:39:40', NULL, NULL),
-(3, 16, 'Bsc', 'Verified', NULL, NULL, NULL, NULL, NULL, '2026-01-29 14:40:38', NULL, NULL),
-(4, 18, 'Bsc', 'Inactive', NULL, NULL, 'e', NULL, NULL, '2026-01-31 10:42:48', NULL, NULL),
-(5, 20, 'Bsc', 'Verified', '2026-02-02 13:28:10', '2026-02-02 19:28:10', NULL, NULL, 10, '2026-02-02 18:15:02', NULL, NULL),
-(6, 30, 'B.SC in Microbiology', 'Verified', '2026-02-06 06:52:14', '2026-02-06 12:52:14', NULL, NULL, 25, '2026-02-06 11:51:22', NULL, NULL),
-(7, 31, 'B.SC in Cardiology', 'Verified', '2026-02-06 07:47:00', '2026-02-06 13:47:00', NULL, NULL, 25, '2026-02-06 12:46:11', NULL, NULL);
+INSERT INTO `lab_technicians` (`id`, `user_id`, `qualifications`, `status`, `verification_date`, `last_verification_date`, `verification_notes`, `verified_by`, `application_date`, `deleted_at`, `deleted_by`) VALUES
+(1, 9, 'B.Sc in Pathology', 'Verified', NULL, NULL, NULL, NULL, '2026-01-20 06:05:21', NULL, NULL),
+(2, 13, 'Bsc', 'Verified', NULL, NULL, NULL, NULL, '2026-01-27 14:39:40', NULL, NULL),
+(3, 16, 'Bsc', 'Verified', NULL, NULL, NULL, NULL, '2026-01-29 14:40:38', NULL, NULL),
+(4, 18, 'Bsc', 'Inactive', NULL, NULL, 'e', NULL, '2026-01-31 10:42:48', NULL, NULL),
+(5, 20, 'Bsc', 'Verified', '2026-02-02 13:28:10', '2026-02-02 19:28:10', NULL, 10, '2026-02-02 18:15:02', NULL, NULL),
+(6, 30, 'B.SC in Microbiology', 'Verified', '2026-02-06 06:52:14', '2026-02-06 12:52:14', NULL, 25, '2026-02-06 11:51:22', NULL, NULL),
+(7, 31, 'B.SC in Cardiology', 'Verified', '2026-02-06 07:47:00', '2026-02-06 13:47:00', NULL, 25, '2026-02-06 12:46:11', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -1656,7 +1678,7 @@ CREATE TABLE `license_notifications` (
 
 CREATE TABLE `medical_records` (
   `id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL,
   `record_type` enum('Lab Report','X-Ray','Prescription','Medical Certificate','Other') NOT NULL,
   `title` varchar(255) NOT NULL,
   `description` text DEFAULT NULL,
@@ -1674,7 +1696,8 @@ CREATE TABLE `medical_records` (
 
 INSERT INTO `medical_records` (`id`, `user_id`, `record_type`, `title`, `description`, `file_path`, `file_type`, `file_size`, `record_date`, `uploaded_at`, `deleted_at`) VALUES
 (1, 10, 'Prescription', 'Prescription - 03 Feb 2026', 'Diagnosis: s', 'view_prescription.php?id=19', 'prescription', NULL, '2026-02-03', '2026-02-03 09:03:22', NULL),
-(2, 25, 'Prescription', 'Prescription - 11 Feb 2026', 'Diagnosis: gff', 'view_prescription.php?id=20', 'prescription', NULL, '2026-02-11', '2026-02-11 09:53:30', NULL);
+(2, 25, 'Prescription', 'Prescription - 11 Feb 2026', 'Diagnosis: gff', 'view_prescription.php?id=20', 'prescription', NULL, '2026-02-11', '2026-02-11 09:53:30', NULL),
+(3, 10, 'Prescription', 'Prescription - 20 Feb 2026', 'Diagnosis: Fever', 'view_prescription.php?id=21', 'prescription', NULL, '2026-02-20', '2026-02-20 05:44:04', NULL);
 
 -- --------------------------------------------------------
 
@@ -1705,6 +1728,19 @@ INSERT INTO `medicines` (`id`, `name`, `generic_name`, `manufacturer`, `category
 (3, 'Sergel 20mg', 'Omeprazole', 'Incepta Pharmaceuticals', 'Capsule', '20mg', 'Piece', 'Proton pump inhibitor', '2026-02-03 08:37:35', '2026-02-03 08:37:35'),
 (4, 'Amodis 500mg', 'Amoxicillin', 'Healthcare Pharmaceuticals', 'Capsule', '500mg', 'Piece', 'Antibiotic', '2026-02-03 08:37:35', '2026-02-03 08:37:35'),
 (5, 'Fexo 120mg', 'Fexofenadine', 'Renata Limited', 'Tablet', '120mg', 'Piece', 'Antihistamine', '2026-02-03 08:37:35', '2026-02-03 08:37:35');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `migrations`
+--
+
+CREATE TABLE `migrations` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `migration` varchar(255) NOT NULL,
+  `batch` int(11) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -1773,7 +1809,14 @@ INSERT INTO `notifications` (`id`, `user_id`, `message`, `is_read`, `created_at`
 (48, 4, 'আপনার ডাক্তার প্রোফাইলের স্ট্যাটাস \'Verified\'-এ পরিবর্তন করা হয়েছে।', 0, '2026-02-11 13:26:44', NULL, NULL),
 (49, 18, 'আপনার ল্যাব টেকনিশিয়ান অ্যাকাউন্ট নিষ্ক্রিয় করা হয়েছে। কারণ: e', 0, '2026-02-11 13:26:55', NULL, NULL),
 (50, 41, 'আপনার হাসপাতাল শাখার স্ট্যাটাস \'Suspended\'-এ পরিবর্তন করা হয়েছে।', 0, '2026-02-11 13:34:59', NULL, NULL),
-(51, 41, 'আপনার হাসপাতাল শাখার স্ট্যাটাস \'Active\'-এ পরিবর্তন করা হয়েছে।', 0, '2026-02-11 13:35:03', NULL, NULL);
+(51, 41, 'আপনার হাসপাতাল শাখার স্ট্যাটাস \'Active\'-এ পরিবর্তন করা হয়েছে।', 0, '2026-02-11 13:35:03', NULL, NULL),
+(52, 43, 'আপনার রক্তের অনুরোধটি (B-) এখন Approved অবস্থায় আছে।', 0, '2026-02-11 16:37:01', NULL, NULL),
+(53, 43, 'আপনার রক্তের অনুরোধটি (B-) এখন Approved অবস্থায় আছে।', 0, '2026-02-11 16:37:07', NULL, NULL),
+(54, 25, 'আপনার রক্তের অনুরোধটি (A-) এখন Approved অবস্থায় আছে।', 1, '2026-02-11 16:48:27', NULL, NULL),
+(55, 10, 'Dr. Md. Sabbir Rahman Samir এর সাথে আপনার অ্যাপয়েন্টমেন্টটি 2026-02-20 তারিখে সফলভাবে বুক করা হয়েছে। আপনার সিরিয়াল নম্বর: 1।', 1, '2026-02-20 05:42:17', NULL, NULL),
+(56, 10, '✅ অভিনন্দন! Square Hospitals Ltd.-এ আপনার ICU বেডের আবেদনটি অনুমোদন করা হয়েছে।', 1, '2026-02-20 05:46:26', NULL, NULL),
+(57, 10, '🏥 আপনার Square Hospitals Ltd. থেকে বেড রিলিজ করা হয়েছে।\n📋 ইনভয়েস নম্বর: BED-20260220-00024\n📅 মোট থাকা: 1 দিন\n💰 মোট বিল: ৳2,000.00', 1, '2026-02-20 05:46:46', NULL, NULL),
+(58, 10, 'আপনার \'Complete Blood Count (CBC)\' টেস্টের রিপোর্ট তৈরি হয়েছে।', 1, '2026-02-20 05:50:30', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -1785,7 +1828,7 @@ CREATE TABLE `pharmacies` (
   `id` int(11) NOT NULL,
   `pharmacy_type` enum('Hospital','Outside') NOT NULL,
   `name` varchar(255) NOT NULL,
-  `branch_id` int(11) DEFAULT NULL,
+  `branch_id` int(10) UNSIGNED DEFAULT NULL,
   `license_number` varchar(100) NOT NULL,
   `phone` varchar(20) NOT NULL,
   `email` varchar(255) NOT NULL,
@@ -1863,27 +1906,6 @@ INSERT INTO `pharmacy_applications` (`id`, `pharmacy_name`, `owner_name`, `email
 -- --------------------------------------------------------
 
 --
--- Table structure for table `pharmacy_delivery_orders`
---
-
-CREATE TABLE `pharmacy_delivery_orders` (
-  `id` int(11) NOT NULL,
-  `order_number` varchar(50) NOT NULL,
-  `pharmacy_id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
-  `prescription_image` varchar(500) DEFAULT NULL,
-  `delivery_address` text NOT NULL,
-  `delivery_phone` varchar(20) NOT NULL,
-  `invoice_id` int(11) DEFAULT NULL,
-  `status` enum('Pending','Processing','Ready','Out for Delivery','Delivered','Cancelled') DEFAULT 'Pending',
-  `notes` text DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `pharmacy_invoices`
 --
 
@@ -1891,7 +1913,7 @@ CREATE TABLE `pharmacy_invoices` (
   `id` int(11) NOT NULL,
   `invoice_number` varchar(50) NOT NULL,
   `pharmacy_id` int(11) NOT NULL,
-  `created_by` int(11) NOT NULL,
+  `created_by` int(10) UNSIGNED NOT NULL,
   `customer_name` varchar(255) DEFAULT NULL,
   `customer_phone` varchar(20) DEFAULT NULL,
   `subtotal` decimal(10,2) NOT NULL,
@@ -1904,6 +1926,16 @@ CREATE TABLE `pharmacy_invoices` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `pharmacy_invoices`
+--
+
+INSERT INTO `pharmacy_invoices` (`id`, `invoice_number`, `pharmacy_id`, `created_by`, `customer_name`, `customer_phone`, `subtotal`, `discount`, `tax`, `total_amount`, `payment_method`, `payment_status`, `notes`, `created_at`) VALUES
+(1, 'INV-1-20260220-1811', 1, 24, '', '', 120.00, 0.00, 0.00, 120.00, 'Cash', 'Paid', NULL, '2026-02-20 05:57:19'),
+(2, 'INV-1-20260224-8325', 1, 24, 'Md. Sabbir Rahman Samir', '4567576567565', 290.00, 0.00, 0.00, 290.00, 'Cash', 'Paid', 'Home Delivery Order #4', '2026-02-24 09:43:59'),
+(3, 'INV-1-20260224-9939', 1, 24, 'Md. Sabbir Rahman Samir', '3445345656', 62.00, 0.00, 0.00, 62.00, 'Cash', 'Paid', 'Home Delivery Order #5', '2026-02-24 09:44:35'),
+(4, 'INV-1-20260224-3041', 1, 24, 'Md. Sabbir Rahman Samir', '456757656756', 62.00, 0.00, 0.00, 62.00, 'Cash', 'Paid', 'Home Delivery Order #6', '2026-02-24 10:11:19');
+
 -- --------------------------------------------------------
 
 --
@@ -1914,12 +1946,21 @@ CREATE TABLE `pharmacy_invoice_items` (
   `id` int(11) NOT NULL,
   `invoice_id` int(11) NOT NULL,
   `medicine_id` int(11) NOT NULL,
-  `medicine_name` varchar(255) NOT NULL,
   `batch_number` varchar(100) DEFAULT NULL,
   `quantity` int(11) NOT NULL,
   `unit_price` decimal(10,2) NOT NULL,
   `total_price` decimal(10,2) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `pharmacy_invoice_items`
+--
+
+INSERT INTO `pharmacy_invoice_items` (`id`, `invoice_id`, `medicine_id`, `batch_number`, `quantity`, `unit_price`, `total_price`) VALUES
+(1, 1, 1, '4678', 10, 12.00, 120.00),
+(2, 2, 1, '4678', 20, 12.00, 240.00),
+(3, 3, 1, '4678', 1, 12.00, 12.00),
+(4, 4, 1, '4678', 1, 12.00, 12.00);
 
 -- --------------------------------------------------------
 
@@ -1930,14 +1971,52 @@ CREATE TABLE `pharmacy_invoice_items` (
 CREATE TABLE `pharmacy_orders` (
   `id` int(11) NOT NULL,
   `pharmacy_id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
-  `items_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`items_json`)),
+  `user_id` int(10) UNSIGNED NOT NULL,
   `total_amount` decimal(10,2) DEFAULT NULL,
   `delivery_address` text DEFAULT NULL,
   `contact_number` varchar(20) DEFAULT NULL,
   `status` enum('Pending','Processing','Out for Delivery','Delivered','Cancelled') DEFAULT 'Pending',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `pharmacy_orders`
+--
+
+INSERT INTO `pharmacy_orders` (`id`, `pharmacy_id`, `user_id`, `total_amount`, `delivery_address`, `contact_number`, `status`, `created_at`) VALUES
+(1, 1, 10, 74.00, 'fjskdf', '4893369876345', 'Delivered', '2026-02-20 05:14:15'),
+(2, 1, 10, 170.00, 'gusj,gnhug', '456757656756', 'Delivered', '2026-02-20 05:56:15'),
+(3, 1, 10, 290.00, 'fdgdfh', '4567576567565', 'Delivered', '2026-02-20 11:53:35'),
+(4, 1, 10, 290.00, 'gdfd5', '4567576567565', 'Delivered', '2026-02-24 09:43:37'),
+(5, 1, 10, 62.00, 'khjkh', '3445345656', 'Delivered', '2026-02-24 09:44:25'),
+(6, 1, 10, 62.00, 'g', '456757656756', 'Delivered', '2026-02-24 10:11:05');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `pharmacy_order_items`
+--
+
+CREATE TABLE `pharmacy_order_items` (
+  `id` int(11) NOT NULL,
+  `order_id` int(11) NOT NULL,
+  `medicine_id` int(11) DEFAULT NULL,
+  `medicine_name` varchar(255) NOT NULL,
+  `quantity` int(11) NOT NULL DEFAULT 1,
+  `unit_price` decimal(10,2) NOT NULL DEFAULT 0.00
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `pharmacy_order_items`
+--
+
+INSERT INTO `pharmacy_order_items` (`id`, `order_id`, `medicine_id`, `medicine_name`, `quantity`, `unit_price`) VALUES
+(1, 1, 1, 'Napa 500mg', 2, 12.00),
+(2, 2, 1, 'Napa 500mg', 10, 12.00),
+(3, 3, 1, 'Napa 500mg', 20, 12.00),
+(4, 4, 1, 'Napa 500mg', 20, 12.00),
+(5, 5, 1, 'Napa 500mg', 1, 12.00),
+(6, 6, 1, 'Napa 500mg', 1, 12.00);
 
 -- --------------------------------------------------------
 
@@ -1948,8 +2027,8 @@ CREATE TABLE `pharmacy_orders` (
 CREATE TABLE `pharmacy_staff` (
   `id` int(11) NOT NULL,
   `pharmacy_id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
-  `created_by` int(11) NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `created_by` int(10) UNSIGNED NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `status` enum('Active','Inactive') DEFAULT 'Active'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1980,6 +2059,13 @@ CREATE TABLE `pharmacy_stock` (
   `last_updated` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `pharmacy_stock`
+--
+
+INSERT INTO `pharmacy_stock` (`id`, `pharmacy_id`, `medicine_id`, `quantity`, `price_per_piece`, `reorder_level`, `batch_number`, `expiry_date`, `last_updated`) VALUES
+(1, 1, 1, 936, 12.00, 10, '4678', '2036-01-01', '2026-02-24 10:11:29');
+
 -- --------------------------------------------------------
 
 --
@@ -2008,7 +2094,8 @@ INSERT INTO `prescriptions` (`id`, `booking_id`, `diagnosis`, `advice`, `doctor_
 (17, 2, 'hhh', '', NULL, NULL, '2026-02-02 10:00:33', '2026-02-02 10:00:33', NULL, NULL),
 (18, 6, 's', '', 1, '2026-02-03 03:52:05', '2026-02-03 08:52:05', '2026-02-03 08:52:05', NULL, NULL),
 (19, 5, 's', '', 1, '2026-02-03 04:03:22', '2026-02-03 09:03:22', '2026-02-03 09:03:22', NULL, NULL),
-(20, 21, 'gff', 'ghhg', 3, '2026-02-11 04:53:30', '2026-02-11 09:53:30', '2026-02-11 09:53:30', NULL, NULL);
+(20, 21, 'gff', 'ghhg', 3, '2026-02-11 04:53:30', '2026-02-11 09:53:30', '2026-02-11 09:53:30', NULL, NULL),
+(21, 23, 'Fever', '', 3, '2026-02-20 00:44:04', '2026-02-20 05:44:04', '2026-02-20 05:44:04', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -2071,7 +2158,8 @@ INSERT INTO `prescription_medicines` (`id`, `prescription_id`, `medicine_name`, 
 (5, 17, 'Napa', '1+1+1', '30days'),
 (6, 18, 'Napa', '1+1+1', '30days'),
 (7, 19, 'Napa', '1+1+1', '30days'),
-(8, 20, 'Napa', '1+1+1', '2');
+(8, 20, 'Napa', '1+1+1', '2'),
+(9, 21, 'Napa', '1+1+1', '2');
 
 -- --------------------------------------------------------
 
@@ -2486,23 +2574,6 @@ INSERT INTO `technician_specializations` (`id`, `technician_id`, `category_id`, 
 (5, 7, 3, 0, '2026-02-06 17:57:00'),
 (6, 2, 7, 0, '2026-02-06 18:07:49'),
 (7, 3, 8, 0, '2026-02-06 18:07:55');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `technician_verification_history`
---
-
-CREATE TABLE `technician_verification_history` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `technician_id` int(10) UNSIGNED NOT NULL,
-  `status` enum('Verified','Pending','Rejected','Inactive') NOT NULL,
-  `verification_date` timestamp NULL DEFAULT NULL,
-  `expiry_date` date DEFAULT NULL,
-  `changed_by_admin_id` int(10) UNSIGNED NOT NULL,
-  `remarks` text DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -3030,13 +3101,12 @@ CREATE TABLE `users` (
   `password_hash` varchar(255) NOT NULL,
   `date_of_birth` date DEFAULT NULL,
   `blood_group` enum('A+','A-','B+','B-','AB+','AB-','O+','O-') DEFAULT NULL,
-  `role` enum('Patient','Doctor','SuperHospitalAdmin','SubHospitalAdmin','LabAdmin','SystemAdmin','Staff','Technician','PharmacyAdmin','PharmacyStaff','AmbulanceDriver') NOT NULL,
+  `role` enum('Patient','Doctor','SuperHospitalAdmin','SubHospitalAdmin','LabAdmin','SystemAdmin','Technician','PharmacyAdmin','PharmacyStaff','AmbulanceDriver') NOT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `profile_image` varchar(255) DEFAULT NULL,
   `is_donor` tinyint(1) NOT NULL DEFAULT 0,
   `last_donation_date` date DEFAULT NULL,
   `donor_availability` enum('Available','Unavailable') NOT NULL DEFAULT 'Unavailable',
-  `division_id` int(10) UNSIGNED DEFAULT NULL,
   `district_id` int(10) UNSIGNED DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
@@ -3048,39 +3118,39 @@ CREATE TABLE `users` (
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `full_name`, `email`, `phone`, `password_hash`, `date_of_birth`, `blood_group`, `role`, `is_active`, `profile_image`, `is_donor`, `last_donation_date`, `donor_availability`, `division_id`, `district_id`, `created_at`, `updated_at`, `deleted_at`, `deleted_by`) VALUES
-(1, 'Nazmul Patient', 'nazmul@patient.com', '01711111101', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'Patient', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL),
-(2, 'Salma Patient', 'salma@patient.com', '01822222202', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'Patient', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL),
-(3, 'Dr. Badrul Alam', 'badrul@doctor.com', '01700000001', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'Doctor', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL),
-(4, 'Dr. Farida Yasmin', 'farida@doctor.com', '01800000002', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'Doctor', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL),
-(5, 'Anis Super Admin', 'anis@super.com', '01900000001', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'SuperHospitalAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL),
-(6, 'Kabir Sub Admin', 'kabir@sub.com', '01900000002', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'SubHospitalAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL),
-(7, 'Mina Lab Admin', 'mina@lab.com', '01900000003', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'LabAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-01-20 06:05:21', '2026-01-22 11:54:30', NULL, NULL),
-(8, 'System Admin', 'sysadmin@mediverse.com', '01500000000', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'SystemAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL),
-(9, 'Raju Technician', 'raju@tech.com', '01600000001', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'Technician', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL),
-(10, 'Md. Sabbir Rahman Samir', 'sabbirrahman0084@gmail.com', '01625896097', '$2y$10$s3SXd8wNO2Vw.J3MJovjbOQnNnHWiVVwtJmKYpo7.r0XOl/QdcjUG', '2003-01-05', 'B+', 'SystemAdmin', 1, 'uploads/profile_pics/user_10_1769531836.jpg', 1, '2026-02-03', 'Available', 5, 2, '2026-01-20 06:07:57', '2026-02-03 05:39:01', NULL, NULL),
-(11, 'Sab', 'sab@gmail.com', '01625896091', '$2y$10$poKP4NGPz6mNZ3XNlgnj2e3/fmmgVRbLZB4dlnh1JyrHX0saTcR7q', NULL, 'B+', 'SuperHospitalAdmin', 1, NULL, 1, NULL, '', 8, 22, '2026-01-22 10:31:03', '2026-01-29 07:47:49', NULL, NULL),
-(12, 'sam', 'sam@gmail.com', '01625896090', '$2y$10$SzaABnbXeLZSv0omwD0NhOU1GdOb5kTQuRHmLnf6dGRzj/ghhfa8y', NULL, NULL, 'LabAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-01-27 14:36:51', '2026-01-27 14:37:40', NULL, NULL),
-(13, 'rahman', 'rahman@gmail.com', '01625896099', '$2y$10$rm0urO5tr4.G9BOn0dc5GetNEVCHTLugKmXTcZsLqhcFsKJOPj2Ty', NULL, 'A+', 'Technician', 1, NULL, 1, NULL, 'Available', 5, 2, '2026-01-27 14:39:40', '2026-01-29 07:55:26', NULL, NULL),
-(15, 'Md. Sabbir Rahman Samir', 'sabbir@gmail.com', '01625896098', '$2y$10$9C7aWBhCe95LVY4MCDV7ieIttyeMjnTtV6egR6PsB1x5yRIhGYNgq', NULL, NULL, 'Doctor', 1, 'uploads/profile_pics/user_15_1769532502.jpg', 0, NULL, 'Unavailable', NULL, NULL, '2026-01-27 14:42:57', '2026-01-27 16:48:22', NULL, NULL),
-(16, 'ss', 's@gmail.com', '01625896094', '$2y$10$vzZqERp.CsCuHb9z4AJQYukGPxuYOiDvZilWvb9h.3Knt9Mw0MOT.', NULL, NULL, 'Technician', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-01-29 14:40:38', '2026-01-29 14:40:38', NULL, NULL),
-(17, 'Md. Sabbir Rahman Samir', 'sub@gmail.com', '01625896096', '$2y$10$DwzANBl/7PLuo.5/zS9wNO8Q4nqL1PZAZJtRlEAKYB1hJ1EmTRmYC', NULL, NULL, 'SubHospitalAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-01-29 15:20:11', '2026-01-29 15:20:11', NULL, NULL),
-(18, 'hh', 'h@gmail.com', '01625896022', '$2y$10$OJks1SAqy9zxPx4J342zbOj4rg9/f/HakGuaPU4MvH76HKypCTfjG', NULL, NULL, 'Technician', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-01-31 10:42:48', '2026-01-31 10:42:48', NULL, NULL),
-(19, 'driver', 'driver@gmail.com', '01625896555', '$2y$10$STGiS/L6xBzc3SPEOQwBs.UmEpHJcYBQXJH3.693cUoY.kEEcIkW6', NULL, NULL, 'AmbulanceDriver', 1, 'uploads/profile/driver_19_1770035830.webp', 0, NULL, 'Unavailable', NULL, 14, '2026-02-02 10:59:48', '2026-02-02 12:37:10', NULL, NULL),
-(20, 'Technician', 'technician@gmail.com', '01625896666', '$2y$10$e29Ntp8R1utVRuAoVWoM/.8BV7PyWC23YG5N/lxM5sdnMycsSGZkq', NULL, NULL, 'Technician', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-02-02 18:15:02', '2026-02-02 18:15:02', NULL, NULL),
-(21, 'system', 'system@gmail.com', '01918692201', '$2y$10$V4K/WDXSi.iJg6CxhRz3neYGqOfSSwQiOvdqn48JHOCESxeWP7WZy', NULL, NULL, 'SystemAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-02-02 19:51:49', '2026-02-02 19:52:31', NULL, NULL),
-(22, 'pharmacy', 'pharmacy@gmail.com', '222', '$2y$10$YQqSZ9E3nolRcvzHo0rwS.VB5LsUNa0ZnkTgjRalvv55Nd.Fjxi4C', NULL, NULL, 'PharmacyAdmin', 1, 'uploads/profiles/profile_6981c9520a497.png', 0, NULL, 'Unavailable', NULL, NULL, '2026-02-03 09:51:59', '2026-02-03 10:09:22', NULL, NULL),
-(23, 'staff', 'staff@gmail.com', '01625896999', '$2y$10$h2a8ew4i/fmiJFdN4qxmjO3LIQ4m5AdoQtavtzJKIhknVlwlQGm/y', NULL, NULL, 'PharmacyStaff', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-02-03 10:11:44', '2026-02-03 10:11:44', NULL, NULL),
-(24, 'staff1', 'staff1@gmail.com', '01625893333', '$2y$10$/2Ouc1PK8UXUy3KtKY5sZ.hRuBDEqxfuwGEOeFgG0FluNGcMVunVG', NULL, NULL, 'PharmacyStaff', 1, 'uploads/profiles/profile_6981cdb971986.jpg', 0, NULL, 'Unavailable', NULL, NULL, '2026-02-03 10:20:19', '2026-02-03 10:28:09', NULL, NULL),
-(25, 'user', 'user@gmail.com', '01301201201', '$2y$10$u6jrw1VfM8a2.aEOQtxgcu3bx/PBMxLjPDChmwJa8j1rxpxIudX/S', '2003-01-05', NULL, 'Patient', 1, NULL, 0, NULL, 'Unavailable', NULL, 14, '2026-02-06 11:33:39', '2026-02-11 09:54:36', NULL, NULL),
-(29, 'driver1', 'driver1@gmail.com', '01521010101', '$2y$10$KgrNFkMtXI5LLtL.tIhU3./o8ViaMjiPwSYavykDcwyh.eb6r91zm', NULL, NULL, 'AmbulanceDriver', 1, NULL, 0, NULL, 'Unavailable', NULL, 14, '2026-02-06 11:37:39', '2026-02-06 11:37:39', NULL, NULL),
-(30, 'tech', 'tech@gmail.com', '01710101010', '$2y$10$Lv4q1BflDoQwkC.r2.usiOa/cm/s6NdVRIVBX1evVPrfxG/DYK2iu', NULL, NULL, 'Technician', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-02-06 11:51:22', '2026-02-06 11:51:22', NULL, NULL),
-(31, 'blood', 'blood@gmail.com', '01510121201', '$2y$10$KZYRbSI4ArJCsDxbznB5Luhk4gCSXXUjlTZuYNGfUCpGGiJds7veO', NULL, NULL, 'Technician', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-02-06 12:46:11', '2026-02-06 12:46:11', NULL, NULL),
-(32, 'hospitalpharmacyadmin', 'hospitalpharmacyadmin@gmail.com', '012764643394', '$2y$10$COHvEb/IGaInEqsq2XOuSufoSSkeaSf4AGWJ1SC.qL33.Ig5EM4Wy', NULL, NULL, 'PharmacyAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-02-07 11:51:30', '2026-02-07 11:52:23', NULL, NULL),
-(33, 'hospitalpharmacyadmin2', 'hospitalpharmacyadmin2@gmail.com', '28687548457', '$2y$10$.q3WLtRZDuDcq9edZw34B..a.xnCg2CPfvQlHNojgg9.UmsiC3YD2', NULL, NULL, 'PharmacyAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-02-07 12:00:55', '2026-02-07 12:01:31', NULL, NULL),
-(41, 'Test Admin', 'admin@expired.test', '01999999999', 'hash', NULL, NULL, 'SuperHospitalAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-02-11 07:28:47', '2026-02-11 07:28:47', NULL, NULL),
-(42, 'shinchan', 'shinchan@gmail.com', '01625896000', '$2y$10$TmW9XRK1R8l5hoWYdXcQfemKufhiAIgZHlDXVVFIWDYSjagDWZ.Y.', NULL, NULL, 'SuperHospitalAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, NULL, '2026-02-11 07:47:35', '2026-02-11 07:48:14', NULL, NULL),
-(43, 'shinchan', 'shinchanadmin@gmail.com', '999222', '$2y$10$cIc4xjiaFit94j8XGWyyzejQIQUEG0QaKMN9Am4ED/hWGHrnAft/a', NULL, NULL, 'PharmacyAdmin', 1, 'uploads/profiles/profile_698c8f64c7255.jpg', 0, NULL, 'Unavailable', NULL, NULL, '2026-02-11 13:47:32', '2026-02-11 14:17:08', NULL, NULL);
+INSERT INTO `users` (`id`, `full_name`, `email`, `phone`, `password_hash`, `date_of_birth`, `blood_group`, `role`, `is_active`, `profile_image`, `is_donor`, `last_donation_date`, `donor_availability`, `district_id`, `created_at`, `updated_at`, `deleted_at`, `deleted_by`) VALUES
+(1, 'Nazmul Patient', 'nazmul@patient.com', '01711111101', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'Patient', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-01-20 06:05:21', '2026-02-11 15:25:44', NULL, NULL),
+(2, 'Salma Patient', 'salma@patient.com', '01822222202', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'Patient', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL),
+(3, 'Dr. Badrul Alam', 'badrul@doctor.com', '01700000001', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'Doctor', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL),
+(4, 'Dr. Farida Yasmin', 'farida@doctor.com', '01800000002', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'Doctor', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL),
+(5, 'Anis Super Admin', 'anis@super.com', '01900000001', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'SuperHospitalAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL),
+(6, 'Kabir Sub Admin', 'kabir@sub.com', '01900000002', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'SubHospitalAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL),
+(7, 'Mina Lab Admin', 'mina@lab.com', '01900000003', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'LabAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-01-20 06:05:21', '2026-01-22 11:54:30', NULL, NULL),
+(8, 'System Admin', 'sysadmin@mediverse.com', '01500000000', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'SystemAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL),
+(9, 'Raju Technician', 'raju@tech.com', '01600000001', '$2y$10$E.A.s4d5c6g7h8i9j0k.l.m2n3o4p5q6r7s8t9u0v', NULL, NULL, 'Technician', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-01-20 06:05:21', '2026-01-20 06:05:21', NULL, NULL),
+(10, 'Md. Sabbir Rahman Samir', 'sabbirrahman0084@gmail.com', '01625896097', '$2y$10$s3SXd8wNO2Vw.J3MJovjbOQnNnHWiVVwtJmKYpo7.r0XOl/QdcjUG', '2003-01-05', 'B+', 'SystemAdmin', 1, 'uploads/profile_pics/user_10_1769531836.jpg', 1, '2026-02-03', 'Available', 2, '2026-01-20 06:07:57', '2026-02-03 05:39:01', NULL, NULL),
+(11, 'Sab', 'sab@gmail.com', '01625896091', '$2y$10$poKP4NGPz6mNZ3XNlgnj2e3/fmmgVRbLZB4dlnh1JyrHX0saTcR7q', NULL, 'B+', 'SuperHospitalAdmin', 1, NULL, 1, NULL, '', 22, '2026-01-22 10:31:03', '2026-01-29 07:47:49', NULL, NULL),
+(12, 'sam', 'sam@gmail.com', '01625896090', '$2y$10$SzaABnbXeLZSv0omwD0NhOU1GdOb5kTQuRHmLnf6dGRzj/ghhfa8y', NULL, NULL, 'LabAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-01-27 14:36:51', '2026-01-27 14:37:40', NULL, NULL),
+(13, 'rahman', 'rahman@gmail.com', '01625896099', '$2y$10$rm0urO5tr4.G9BOn0dc5GetNEVCHTLugKmXTcZsLqhcFsKJOPj2Ty', NULL, 'A+', 'Technician', 1, NULL, 1, NULL, 'Available', 2, '2026-01-27 14:39:40', '2026-01-29 07:55:26', NULL, NULL),
+(15, 'Md. Sabbir Rahman Samir', 'sabbir@gmail.com', '01625896098', '$2y$10$9C7aWBhCe95LVY4MCDV7ieIttyeMjnTtV6egR6PsB1x5yRIhGYNgq', NULL, NULL, 'Doctor', 1, 'uploads/profile_pics/user_15_1769532502.jpg', 0, NULL, 'Unavailable', NULL, '2026-01-27 14:42:57', '2026-01-27 16:48:22', NULL, NULL),
+(16, 'ss', 's@gmail.com', '01625896094', '$2y$10$vzZqERp.CsCuHb9z4AJQYukGPxuYOiDvZilWvb9h.3Knt9Mw0MOT.', NULL, NULL, 'Technician', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-01-29 14:40:38', '2026-01-29 14:40:38', NULL, NULL),
+(17, 'Md. Sabbir Rahman Samir', 'sub@gmail.com', '01625896096', '$2y$10$DwzANBl/7PLuo.5/zS9wNO8Q4nqL1PZAZJtRlEAKYB1hJ1EmTRmYC', NULL, NULL, 'SubHospitalAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-01-29 15:20:11', '2026-01-29 15:20:11', NULL, NULL),
+(18, 'hh', 'h@gmail.com', '01625896022', '$2y$10$OJks1SAqy9zxPx4J342zbOj4rg9/f/HakGuaPU4MvH76HKypCTfjG', NULL, NULL, 'Technician', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-01-31 10:42:48', '2026-01-31 10:42:48', NULL, NULL),
+(19, 'driver', 'driver@gmail.com', '01625896555', '$2y$10$STGiS/L6xBzc3SPEOQwBs.UmEpHJcYBQXJH3.693cUoY.kEEcIkW6', NULL, NULL, 'AmbulanceDriver', 1, 'uploads/profile/driver_19_1770035830.webp', 0, NULL, 'Unavailable', 14, '2026-02-02 10:59:48', '2026-02-02 12:37:10', NULL, NULL),
+(20, 'Technician', 'technician@gmail.com', '01625896666', '$2y$10$e29Ntp8R1utVRuAoVWoM/.8BV7PyWC23YG5N/lxM5sdnMycsSGZkq', NULL, NULL, 'Technician', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-02-02 18:15:02', '2026-02-02 18:15:02', NULL, NULL),
+(21, 'system', 'system@gmail.com', '01918692201', '$2y$10$V4K/WDXSi.iJg6CxhRz3neYGqOfSSwQiOvdqn48JHOCESxeWP7WZy', NULL, NULL, 'SystemAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-02-02 19:51:49', '2026-02-02 19:52:31', NULL, NULL),
+(22, 'pharmacy', 'pharmacy@gmail.com', '222', '$2y$10$YQqSZ9E3nolRcvzHo0rwS.VB5LsUNa0ZnkTgjRalvv55Nd.Fjxi4C', NULL, NULL, 'PharmacyAdmin', 1, 'uploads/profiles/profile_6981c9520a497.png', 0, NULL, 'Unavailable', NULL, '2026-02-03 09:51:59', '2026-02-03 10:09:22', NULL, NULL),
+(23, 'staff', 'staff@gmail.com', '01625896999', '$2y$10$h2a8ew4i/fmiJFdN4qxmjO3LIQ4m5AdoQtavtzJKIhknVlwlQGm/y', NULL, NULL, 'PharmacyStaff', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-02-03 10:11:44', '2026-02-03 10:11:44', NULL, NULL),
+(24, 'staff1', 'staff1@gmail.com', '01625893333', '$2y$10$/2Ouc1PK8UXUy3KtKY5sZ.hRuBDEqxfuwGEOeFgG0FluNGcMVunVG', NULL, NULL, 'PharmacyStaff', 1, 'uploads/profiles/profile_6981cdb971986.jpg', 0, NULL, 'Unavailable', NULL, '2026-02-03 10:20:19', '2026-02-03 10:28:09', NULL, NULL),
+(25, 'user', 'user@gmail.com', '01301201201', '$2y$10$u6jrw1VfM8a2.aEOQtxgcu3bx/PBMxLjPDChmwJa8j1rxpxIudX/S', '2003-01-05', NULL, 'Patient', 1, NULL, 0, NULL, 'Unavailable', 14, '2026-02-06 11:33:39', '2026-02-11 09:54:36', NULL, NULL),
+(29, 'driver1', 'driver1@gmail.com', '01521010101', '$2y$10$KgrNFkMtXI5LLtL.tIhU3./o8ViaMjiPwSYavykDcwyh.eb6r91zm', NULL, NULL, 'AmbulanceDriver', 1, NULL, 0, NULL, 'Unavailable', 14, '2026-02-06 11:37:39', '2026-02-06 11:37:39', NULL, NULL),
+(30, 'tech', 'tech@gmail.com', '01710101010', '$2y$10$Lv4q1BflDoQwkC.r2.usiOa/cm/s6NdVRIVBX1evVPrfxG/DYK2iu', NULL, NULL, 'Technician', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-02-06 11:51:22', '2026-02-06 11:51:22', NULL, NULL),
+(31, 'blood', 'blood@gmail.com', '01510121201', '$2y$10$KZYRbSI4ArJCsDxbznB5Luhk4gCSXXUjlTZuYNGfUCpGGiJds7veO', NULL, NULL, 'Technician', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-02-06 12:46:11', '2026-02-06 12:46:11', NULL, NULL),
+(32, 'hospitalpharmacyadmin', 'hospitalpharmacyadmin@gmail.com', '012764643394', '$2y$10$COHvEb/IGaInEqsq2XOuSufoSSkeaSf4AGWJ1SC.qL33.Ig5EM4Wy', NULL, NULL, 'PharmacyAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-02-07 11:51:30', '2026-02-07 11:52:23', NULL, NULL),
+(33, 'hospitalpharmacyadmin2', 'hospitalpharmacyadmin2@gmail.com', '28687548457', '$2y$10$.q3WLtRZDuDcq9edZw34B..a.xnCg2CPfvQlHNojgg9.UmsiC3YD2', NULL, NULL, 'PharmacyAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-02-07 12:00:55', '2026-02-07 12:01:31', NULL, NULL),
+(41, 'Test Admin', 'admin@expired.test', '01999999999', 'hash', NULL, NULL, 'SuperHospitalAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-02-11 07:28:47', '2026-02-11 07:28:47', NULL, NULL),
+(42, 'shinchan', 'shinchan@gmail.com', '01625896000', '$2y$10$TmW9XRK1R8l5hoWYdXcQfemKufhiAIgZHlDXVVFIWDYSjagDWZ.Y.', NULL, NULL, 'SuperHospitalAdmin', 1, NULL, 0, NULL, 'Unavailable', NULL, '2026-02-11 07:47:35', '2026-02-11 07:48:14', NULL, NULL),
+(43, 'shinchan', 'shinchanadmin@gmail.com', '999222', '$2y$10$cIc4xjiaFit94j8XGWyyzejQIQUEG0QaKMN9Am4ED/hWGHrnAft/a', NULL, NULL, 'PharmacyAdmin', 1, 'uploads/profiles/profile_698c8f64c7255.jpg', 0, NULL, 'Unavailable', NULL, '2026-02-11 13:47:32', '2026-02-11 14:17:08', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -3130,7 +3200,7 @@ CREATE TABLE `vw_active_appointments` (
 ,`consultation_type` varchar(50)
 ,`final_cost` decimal(10,2)
 ,`report_file_path` varchar(255)
-,`patient_name` varchar(255)
+,`patient_name` varchar(100)
 ,`patient_phone` varchar(20)
 ,`description` text
 ,`additional_data` longtext
@@ -3263,7 +3333,7 @@ CREATE TABLE `vw_active_lab_tests` (
 --
 CREATE TABLE `vw_active_medical_records` (
 `id` int(11)
-,`user_id` int(11)
+,`user_id` int(10) unsigned
 ,`record_type` enum('Lab Report','X-Ray','Prescription','Medical Certificate','Other')
 ,`title` varchar(255)
 ,`description` text
@@ -3326,20 +3396,12 @@ CREATE TABLE `vw_active_users` (
 ,`email` varchar(100)
 ,`phone` varchar(20)
 ,`password_hash` varchar(255)
-,`date_of_birth` date
-,`blood_group` enum('A+','A-','B+','B-','AB+','AB-','O+','O-')
-,`role` enum('Patient','Doctor','SuperHospitalAdmin','SubHospitalAdmin','LabAdmin','SystemAdmin','Staff','Technician','PharmacyAdmin','PharmacyStaff','AmbulanceDriver')
+,`role` enum('Patient','Doctor','SuperHospitalAdmin','SubHospitalAdmin','LabAdmin','SystemAdmin','Technician','PharmacyAdmin','PharmacyStaff','AmbulanceDriver')
 ,`is_active` tinyint(1)
-,`profile_image` varchar(255)
-,`is_donor` tinyint(1)
-,`last_donation_date` date
-,`donor_availability` enum('Available','Unavailable')
-,`division_id` int(10) unsigned
-,`district_id` int(10) unsigned
 ,`created_at` timestamp
 ,`updated_at` timestamp
 ,`deleted_at` timestamp
-,`deleted_by` int(10) unsigned
+,`display_role` varchar(10)
 );
 
 -- --------------------------------------------------------
@@ -3352,7 +3414,7 @@ CREATE TABLE `vw_activity_logs_complete` (
 `id` bigint(20) unsigned
 ,`user_id` int(10) unsigned
 ,`user_name` varchar(100)
-,`user_role` enum('Patient','Doctor','SuperHospitalAdmin','SubHospitalAdmin','LabAdmin','SystemAdmin','Staff','Technician','PharmacyAdmin','PharmacyStaff','AmbulanceDriver')
+,`user_role` enum('Patient','Doctor','SuperHospitalAdmin','SubHospitalAdmin','LabAdmin','SystemAdmin','Technician','PharmacyAdmin','PharmacyStaff','AmbulanceDriver')
 ,`category_name` varchar(50)
 ,`action_name` varchar(100)
 ,`action_description` text
@@ -3384,7 +3446,7 @@ CREATE TABLE `vw_ambulance_bookings` (
 ,`ambulance_id` int(10) unsigned
 ,`pickup_location` text
 ,`destination` text
-,`patient_name` varchar(255)
+,`patient_name` varchar(100)
 ,`patient_phone` varchar(20)
 ,`created_at` timestamp
 ,`updated_at` timestamp
@@ -3454,25 +3516,6 @@ CREATE TABLE `vw_available_beds` (
 -- --------------------------------------------------------
 
 --
--- Stand-in structure for view `vw_available_blood_donors`
--- (See below for the actual view)
---
-CREATE TABLE `vw_available_blood_donors` (
-`id` int(10) unsigned
-,`full_name` varchar(100)
-,`phone` varchar(20)
-,`blood_group` enum('A+','A-','B+','B-','AB+','AB-','O+','O-')
-,`last_donation_date` date
-,`division_id` int(10) unsigned
-,`district_id` int(10) unsigned
-,`division_name` varchar(50)
-,`district_name` varchar(50)
-,`days_since_donation` int(7)
-);
-
--- --------------------------------------------------------
-
---
 -- Stand-in structure for view `vw_bed_bookings`
 -- (See below for the actual view)
 --
@@ -3487,7 +3530,7 @@ CREATE TABLE `vw_bed_bookings` (
 ,`bed_type` varchar(50)
 ,`notes` text
 ,`release_date` datetime
-,`patient_name` varchar(255)
+,`patient_name` varchar(100)
 ,`patient_phone` varchar(20)
 ,`created_at` timestamp
 ,`updated_at` timestamp
@@ -3591,49 +3634,6 @@ CREATE TABLE `vw_open_branches` (
 -- --------------------------------------------------------
 
 --
--- Stand-in structure for view `vw_pending_doctors`
--- (See below for the actual view)
---
-CREATE TABLE `vw_pending_doctors` (
-`id` int(10) unsigned
-,`user_id` int(10) unsigned
-,`full_name` varchar(100)
-,`email` varchar(100)
-,`phone` varchar(20)
-,`profile_image` varchar(255)
-,`specialization_id` int(10) unsigned
-,`qualifications` text
-,`is_verified` enum('Verified','Pending','Rejected','Inactive')
-,`application_date` timestamp
-,`created_at` timestamp
-,`updated_at` timestamp
-,`deleted_at` timestamp
-,`deleted_by` int(10) unsigned
-);
-
--- --------------------------------------------------------
-
---
--- Stand-in structure for view `vw_pending_lab_technicians`
--- (See below for the actual view)
---
-CREATE TABLE `vw_pending_lab_technicians` (
-`id` int(10) unsigned
-,`user_id` int(10) unsigned
-,`full_name` varchar(100)
-,`email` varchar(100)
-,`phone` varchar(20)
-,`profile_image` varchar(255)
-,`qualifications` text
-,`status` enum('Verified','Pending','Rejected','Inactive')
-,`application_date` timestamp
-,`deleted_at` timestamp
-,`deleted_by` int(10) unsigned
-);
-
--- --------------------------------------------------------
-
---
 -- Stand-in structure for view `vw_pharmacy_stock_status`
 -- (See below for the actual view)
 --
@@ -3723,7 +3723,7 @@ CREATE TABLE `vw_user_activity_summary` (
 `user_id` int(10) unsigned
 ,`full_name` varchar(100)
 ,`email` varchar(100)
-,`role` enum('Patient','Doctor','SuperHospitalAdmin','SubHospitalAdmin','LabAdmin','SystemAdmin','Staff','Technician','PharmacyAdmin','PharmacyStaff','AmbulanceDriver')
+,`role` enum('Patient','Doctor','SuperHospitalAdmin','SubHospitalAdmin','LabAdmin','SystemAdmin','Technician','PharmacyAdmin','PharmacyStaff','AmbulanceDriver')
 ,`category_name` varchar(50)
 ,`activity_count` bigint(21)
 ,`last_activity` timestamp
@@ -3868,7 +3868,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 --
 DROP TABLE IF EXISTS `vw_active_appointments`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_active_appointments`  AS SELECT `bookings`.`id` AS `id`, `bookings`.`user_id` AS `user_id`, `bookings`.`branch_id` AS `branch_id`, `bookings`.`booking_type` AS `booking_type`, `bookings`.`reference_id` AS `reference_id`, `bookings`.`status` AS `status`, `bookings`.`created_at` AS `created_at`, `bookings`.`updated_at` AS `updated_at`, `bookings`.`ambulance_id` AS `ambulance_id`, `bookings`.`pickup_location` AS `pickup_location`, `bookings`.`destination` AS `destination`, `bookings`.`bed_id` AS `bed_id`, `bookings`.`bed_type` AS `bed_type`, `bookings`.`admission_date` AS `admission_date`, `bookings`.`release_date` AS `release_date`, `bookings`.`notes` AS `notes`, `bookings`.`prescription_file` AS `prescription_file`, `bookings`.`rejection_reason` AS `rejection_reason`, `bookings`.`doctor_schedule_id` AS `doctor_schedule_id`, `bookings`.`appointment_date` AS `appointment_date`, `bookings`.`serial_number` AS `serial_number`, `bookings`.`consultation_type` AS `consultation_type`, `bookings`.`final_cost` AS `final_cost`, `bookings`.`report_file_path` AS `report_file_path`, `bookings`.`patient_name` AS `patient_name`, `bookings`.`patient_phone` AS `patient_phone`, `bookings`.`description` AS `description`, `bookings`.`additional_data` AS `additional_data`, `bookings`.`deleted_at` AS `deleted_at`, `bookings`.`deleted_by` AS `deleted_by` FROM `bookings` WHERE `bookings`.`deleted_at` is null AND `bookings`.`booking_type` = 'doctor' ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_active_appointments`  AS SELECT `b`.`id` AS `id`, `b`.`user_id` AS `user_id`, `b`.`branch_id` AS `branch_id`, `b`.`booking_type` AS `booking_type`, `b`.`reference_id` AS `reference_id`, `b`.`status` AS `status`, `b`.`created_at` AS `created_at`, `b`.`updated_at` AS `updated_at`, `b`.`ambulance_id` AS `ambulance_id`, `b`.`pickup_location` AS `pickup_location`, `b`.`destination` AS `destination`, `b`.`bed_id` AS `bed_id`, `b`.`bed_type` AS `bed_type`, `b`.`admission_date` AS `admission_date`, `b`.`release_date` AS `release_date`, `b`.`notes` AS `notes`, `b`.`prescription_file` AS `prescription_file`, `b`.`rejection_reason` AS `rejection_reason`, `b`.`doctor_schedule_id` AS `doctor_schedule_id`, `b`.`appointment_date` AS `appointment_date`, `b`.`serial_number` AS `serial_number`, `b`.`consultation_type` AS `consultation_type`, `b`.`final_cost` AS `final_cost`, `b`.`report_file_path` AS `report_file_path`, `u`.`full_name` AS `patient_name`, `u`.`phone` AS `patient_phone`, `b`.`description` AS `description`, `b`.`additional_data` AS `additional_data`, `b`.`deleted_at` AS `deleted_at`, `b`.`deleted_by` AS `deleted_by` FROM (`bookings` `b` left join `users` `u` on(`b`.`user_id` = `u`.`id`)) WHERE `b`.`deleted_at` is null AND `b`.`booking_type` = 'doctor' ;
 
 -- --------------------------------------------------------
 
@@ -3958,7 +3958,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 --
 DROP TABLE IF EXISTS `vw_active_users`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_active_users`  AS SELECT `users`.`id` AS `id`, `users`.`full_name` AS `full_name`, `users`.`email` AS `email`, `users`.`phone` AS `phone`, `users`.`password_hash` AS `password_hash`, `users`.`date_of_birth` AS `date_of_birth`, `users`.`blood_group` AS `blood_group`, `users`.`role` AS `role`, `users`.`is_active` AS `is_active`, `users`.`profile_image` AS `profile_image`, `users`.`is_donor` AS `is_donor`, `users`.`last_donation_date` AS `last_donation_date`, `users`.`donor_availability` AS `donor_availability`, `users`.`division_id` AS `division_id`, `users`.`district_id` AS `district_id`, `users`.`created_at` AS `created_at`, `users`.`updated_at` AS `updated_at`, `users`.`deleted_at` AS `deleted_at`, `users`.`deleted_by` AS `deleted_by` FROM `users` WHERE `users`.`deleted_at` is null ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_active_users`  AS SELECT `u`.`id` AS `id`, `u`.`full_name` AS `full_name`, `u`.`email` AS `email`, `u`.`phone` AS `phone`, `u`.`password_hash` AS `password_hash`, `u`.`role` AS `role`, `u`.`is_active` AS `is_active`, `u`.`created_at` AS `created_at`, `u`.`updated_at` AS `updated_at`, `u`.`deleted_at` AS `deleted_at`, CASE WHEN `u`.`role` = 'Patient' THEN 'Patient' WHEN `u`.`role` = 'Doctor' THEN 'Doctor' WHEN `u`.`role` = 'Technician' THEN 'Technician' WHEN `u`.`role` = 'SystemAdmin' THEN 'Admin' WHEN `u`.`role` = 'SuperHospitalAdmin' THEN 'Admin' WHEN `u`.`role` = 'SubHospitalAdmin' THEN 'Admin' ELSE 'Other' END AS `display_role` FROM `users` AS `u` WHERE `u`.`deleted_at` is null ;
 
 -- --------------------------------------------------------
 
@@ -3976,7 +3976,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 --
 DROP TABLE IF EXISTS `vw_ambulance_bookings`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_ambulance_bookings`  AS SELECT `bookings`.`id` AS `id`, `bookings`.`user_id` AS `patient_id`, `bookings`.`branch_id` AS `branch_id`, `bookings`.`booking_type` AS `booking_type`, `bookings`.`reference_id` AS `reference_id`, `bookings`.`status` AS `status`, `bookings`.`ambulance_id` AS `ambulance_id`, `bookings`.`pickup_location` AS `pickup_location`, `bookings`.`destination` AS `destination`, `bookings`.`patient_name` AS `patient_name`, `bookings`.`patient_phone` AS `patient_phone`, `bookings`.`created_at` AS `created_at`, `bookings`.`updated_at` AS `updated_at`, `bookings`.`deleted_at` AS `deleted_at`, `bookings`.`deleted_by` AS `deleted_by` FROM `bookings` WHERE `bookings`.`booking_type` = 'ambulance' AND `bookings`.`deleted_at` is null ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_ambulance_bookings`  AS SELECT `b`.`id` AS `id`, `b`.`user_id` AS `patient_id`, `b`.`branch_id` AS `branch_id`, `b`.`booking_type` AS `booking_type`, `b`.`reference_id` AS `reference_id`, `b`.`status` AS `status`, `b`.`ambulance_id` AS `ambulance_id`, `b`.`pickup_location` AS `pickup_location`, `b`.`destination` AS `destination`, `u`.`full_name` AS `patient_name`, `u`.`phone` AS `patient_phone`, `b`.`created_at` AS `created_at`, `b`.`updated_at` AS `updated_at`, `b`.`deleted_at` AS `deleted_at`, `b`.`deleted_by` AS `deleted_by` FROM (`bookings` `b` left join `users` `u` on(`b`.`user_id` = `u`.`id`)) WHERE `b`.`booking_type` = 'ambulance' AND `b`.`deleted_at` is null ;
 
 -- --------------------------------------------------------
 
@@ -4008,20 +4008,11 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 -- --------------------------------------------------------
 
 --
--- Structure for view `vw_available_blood_donors`
---
-DROP TABLE IF EXISTS `vw_available_blood_donors`;
-
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_available_blood_donors`  AS SELECT `u`.`id` AS `id`, `u`.`full_name` AS `full_name`, `u`.`phone` AS `phone`, `u`.`blood_group` AS `blood_group`, `u`.`last_donation_date` AS `last_donation_date`, `u`.`division_id` AS `division_id`, `u`.`district_id` AS `district_id`, `d`.`name` AS `division_name`, `di`.`name` AS `district_name`, to_days(curdate()) - to_days(`u`.`last_donation_date`) AS `days_since_donation` FROM ((`users` `u` left join `divisions` `d` on(`u`.`division_id` = `d`.`id`)) left join `districts` `di` on(`u`.`district_id` = `di`.`id`)) WHERE `u`.`is_donor` = 1 AND `u`.`donor_availability` = 'Available' AND `u`.`is_active` = 1 AND `u`.`deleted_at` is null AND `u`.`blood_group` is not null AND (`u`.`last_donation_date` is null OR to_days(curdate()) - to_days(`u`.`last_donation_date`) >= 90) ;
-
--- --------------------------------------------------------
-
---
 -- Structure for view `vw_bed_bookings`
 --
 DROP TABLE IF EXISTS `vw_bed_bookings`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_bed_bookings`  AS SELECT `bookings`.`id` AS `id`, `bookings`.`user_id` AS `patient_id`, `bookings`.`branch_id` AS `branch_id`, `bookings`.`booking_type` AS `booking_type`, `bookings`.`reference_id` AS `reference_id`, `bookings`.`status` AS `status`, `bookings`.`bed_id` AS `bed_id`, `bookings`.`bed_type` AS `bed_type`, `bookings`.`notes` AS `notes`, `bookings`.`release_date` AS `release_date`, `bookings`.`patient_name` AS `patient_name`, `bookings`.`patient_phone` AS `patient_phone`, `bookings`.`created_at` AS `created_at`, `bookings`.`updated_at` AS `updated_at`, `bookings`.`deleted_at` AS `deleted_at`, `bookings`.`deleted_by` AS `deleted_by` FROM `bookings` WHERE `bookings`.`booking_type` = 'bed' AND `bookings`.`deleted_at` is null ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_bed_bookings`  AS SELECT `b`.`id` AS `id`, `b`.`user_id` AS `patient_id`, `b`.`branch_id` AS `branch_id`, `b`.`booking_type` AS `booking_type`, `b`.`reference_id` AS `reference_id`, `b`.`status` AS `status`, `b`.`bed_id` AS `bed_id`, `b`.`bed_type` AS `bed_type`, `b`.`notes` AS `notes`, `b`.`release_date` AS `release_date`, `u`.`full_name` AS `patient_name`, `u`.`phone` AS `patient_phone`, `b`.`created_at` AS `created_at`, `b`.`updated_at` AS `updated_at`, `b`.`deleted_at` AS `deleted_at`, `b`.`deleted_by` AS `deleted_by` FROM (`bookings` `b` left join `users` `u` on(`b`.`user_id` = `u`.`id`)) WHERE `b`.`booking_type` = 'bed' AND `b`.`deleted_at` is null ;
 
 -- --------------------------------------------------------
 
@@ -4067,24 +4058,6 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 DROP TABLE IF EXISTS `vw_open_branches`;
 
 CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_open_branches`  AS SELECT `vw_active_branches`.`id` AS `id`, `vw_active_branches`.`hospital_id` AS `hospital_id`, `vw_active_branches`.`hospital_name` AS `hospital_name`, `vw_active_branches`.`branch_name` AS `branch_name`, `vw_active_branches`.`address` AS `address`, `vw_active_branches`.`hotline` AS `hotline`, `vw_active_branches`.`status` AS `status`, `vw_active_branches`.`is_main_branch` AS `is_main_branch`, `vw_active_branches`.`created_at` AS `created_at`, `vw_active_branches`.`updated_at` AS `updated_at`, `vw_active_branches`.`deleted_at` AS `deleted_at`, `vw_active_branches`.`deleted_by` AS `deleted_by` FROM `vw_active_branches` WHERE `vw_active_branches`.`status` = 'Active' ;
-
--- --------------------------------------------------------
-
---
--- Structure for view `vw_pending_doctors`
---
-DROP TABLE IF EXISTS `vw_pending_doctors`;
-
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_pending_doctors`  AS SELECT `vw_active_doctors`.`id` AS `id`, `vw_active_doctors`.`user_id` AS `user_id`, `vw_active_doctors`.`full_name` AS `full_name`, `vw_active_doctors`.`email` AS `email`, `vw_active_doctors`.`phone` AS `phone`, `vw_active_doctors`.`profile_image` AS `profile_image`, `vw_active_doctors`.`specialization_id` AS `specialization_id`, `vw_active_doctors`.`qualifications` AS `qualifications`, `vw_active_doctors`.`is_verified` AS `is_verified`, `vw_active_doctors`.`application_date` AS `application_date`, `vw_active_doctors`.`created_at` AS `created_at`, `vw_active_doctors`.`updated_at` AS `updated_at`, `vw_active_doctors`.`deleted_at` AS `deleted_at`, `vw_active_doctors`.`deleted_by` AS `deleted_by` FROM `vw_active_doctors` WHERE `vw_active_doctors`.`is_verified` in ('Pending','Rejected','Inactive') ;
-
--- --------------------------------------------------------
-
---
--- Structure for view `vw_pending_lab_technicians`
---
-DROP TABLE IF EXISTS `vw_pending_lab_technicians`;
-
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vw_pending_lab_technicians`  AS SELECT `vw_active_lab_technicians`.`id` AS `id`, `vw_active_lab_technicians`.`user_id` AS `user_id`, `vw_active_lab_technicians`.`full_name` AS `full_name`, `vw_active_lab_technicians`.`email` AS `email`, `vw_active_lab_technicians`.`phone` AS `phone`, `vw_active_lab_technicians`.`profile_image` AS `profile_image`, `vw_active_lab_technicians`.`qualifications` AS `qualifications`, `vw_active_lab_technicians`.`status` AS `status`, `vw_active_lab_technicians`.`application_date` AS `application_date`, `vw_active_lab_technicians`.`deleted_at` AS `deleted_at`, `vw_active_lab_technicians`.`deleted_by` AS `deleted_by` FROM `vw_active_lab_technicians` WHERE `vw_active_lab_technicians`.`status` in ('Pending','Rejected') ;
 
 -- --------------------------------------------------------
 
@@ -4206,9 +4179,9 @@ ALTER TABLE `activity_logs`
   ADD KEY `idx_entity_date` (`entity_type`,`created_at_date`),
   ADD KEY `idx_activity_logs_deleted_at` (`deleted_at`),
   ADD KEY `idx_activity_logs_deleted_by` (`deleted_by`),
-  ADD KEY `idx_action_name` (`action_name`),
-  ADD KEY `idx_category_name` (`category_name`),
-  ADD KEY `idx_severity_level` (`action_severity_level`);
+  ADD KEY `idx_activity_logs_created` (`created_at`),
+  ADD KEY `idx_activity_logs_user` (`user_id`),
+  ADD KEY `idx_activity_logs_composite` (`created_at`);
 
 --
 -- Indexes for table `activity_log_actions`
@@ -4254,7 +4227,8 @@ ALTER TABLE `ambulance_drivers`
   ADD KEY `idx_location` (`current_latitude`,`current_longitude`),
   ADD KEY `idx_available` (`is_available`,`is_online`),
   ADD KEY `idx_status` (`status`),
-  ADD KEY `verified_by` (`verified_by`);
+  ADD KEY `verified_by` (`verified_by`),
+  ADD KEY `idx_ambulance_drivers_status` (`status`,`is_available`,`is_online`);
 
 --
 -- Indexes for table `ambulance_pricing`
@@ -4274,11 +4248,14 @@ ALTER TABLE `ambulance_rides`
   ADD KEY `idx_status` (`status`),
   ADD KEY `idx_pickup_location` (`pickup_latitude`,`pickup_longitude`),
   ADD KEY `idx_requested_at` (`requested_at`),
-  ADD KEY `destination_hospital_id` (`destination_hospital_id`),
   ADD KEY `destination_branch_id` (`destination_branch_id`),
   ADD KEY `idx_driver_status` (`driver_id`,`status`),
   ADD KEY `idx_status_type_requested` (`status`,`ambulance_type`,`requested_at`),
-  ADD KEY `idx_driver_created` (`driver_id`,`created_at`);
+  ADD KEY `idx_driver_created` (`driver_id`,`created_at`),
+  ADD KEY `idx_ambulance_rides_user` (`patient_user_id`,`status`),
+  ADD KEY `idx_ambulance_driver_status` (`driver_id`,`status`),
+  ADD KEY `idx_ambulance_patient_status` (`patient_user_id`,`status`),
+  ADD KEY `idx_ambulance_created` (`created_at`);
 
 --
 -- Indexes for table `beds`
@@ -4338,18 +4315,6 @@ ALTER TABLE `blood_donations`
   ADD KEY `recorded_by` (`recorded_by`);
 
 --
--- Indexes for table `blood_requests`
---
-ALTER TABLE `blood_requests`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_requester` (`requester_user_id`),
-  ADD KEY `idx_blood_group` (`blood_group`),
-  ADD KEY `idx_status` (`status`),
-  ADD KEY `idx_branch` (`branch_id`),
-  ADD KEY `idx_location` (`division_id`,`district_id`),
-  ADD KEY `district_id` (`district_id`);
-
---
 -- Indexes for table `bookings`
 --
 ALTER TABLE `bookings`
@@ -4367,7 +4332,19 @@ ALTER TABLE `bookings`
   ADD KEY `bed_id` (`bed_id`),
   ADD KEY `doctor_schedule_id` (`doctor_schedule_id`),
   ADD KEY `deleted_by` (`deleted_by`),
-  ADD KEY `idx_booking_technician` (`assigned_technician_id`);
+  ADD KEY `idx_booking_technician` (`assigned_technician_id`),
+  ADD KEY `idx_bookings_user_date` (`user_id`,`appointment_date`,`status`),
+  ADD KEY `idx_bookings_doctor_date` (`doctor_schedule_id`,`appointment_date`,`status`),
+  ADD KEY `idx_bookings_type` (`booking_type`),
+  ADD KEY `idx_bookings_status` (`status`),
+  ADD KEY `idx_bookings_schedule` (`doctor_schedule_id`),
+  ADD KEY `idx_bookings_user` (`user_id`),
+  ADD KEY `idx_bookings_date` (`appointment_date`),
+  ADD KEY `idx_bookings_user_type_date` (`user_id`,`booking_type`,`appointment_date`),
+  ADD KEY `idx_bookings_user_type_admission` (`user_id`,`booking_type`,`admission_date`),
+  ADD KEY `idx_bookings_user_type_created` (`user_id`,`booking_type`,`created_at`),
+  ADD KEY `idx_bookings_doctor_schedule` (`doctor_schedule_id`),
+  ADD KEY `idx_bookings_branch_id` (`branch_id`);
 
 --
 -- Indexes for table `branch_admins`
@@ -4397,7 +4374,8 @@ ALTER TABLE `branch_lab_tests`
   ADD KEY `test_id` (`test_id`),
   ADD KEY `idx_branch_tests_branch` (`branch_id`),
   ADD KEY `idx_branch_tests_test` (`test_id`),
-  ADD KEY `idx_branch_tests_available` (`is_available`);
+  ADD KEY `idx_branch_tests_available` (`is_available`),
+  ADD KEY `idx_branch_lab_tests_search` (`test_id`,`branch_id`,`is_available`);
 
 --
 -- Indexes for table `branch_services`
@@ -4437,14 +4415,15 @@ ALTER TABLE `doctors`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `user_id` (`user_id`),
   ADD KEY `specialization_id` (`specialization_id`),
-  ADD KEY `idx_is_verified` (`is_verified`),
   ADD KEY `idx_doctors_user` (`user_id`),
   ADD KEY `idx_doctors_specialization` (`specialization_id`),
   ADD KEY `idx_doctors_verified` (`is_verified`),
   ADD KEY `idx_doctors_spec_verified` (`specialization_id`,`is_verified`),
   ADD KEY `idx_deleted_at` (`deleted_at`),
   ADD KEY `idx_doctors_deleted_at` (`deleted_at`),
-  ADD KEY `idx_doctors_deleted_by` (`deleted_by`);
+  ADD KEY `idx_doctors_deleted_by` (`deleted_by`),
+  ADD KEY `idx_doctors_user_id` (`user_id`),
+  ADD KEY `idx_doctors_listing` (`is_verified`,`specialization_id`,`deleted_at`);
 
 --
 -- Indexes for table `doctor_documents`
@@ -4469,7 +4448,9 @@ ALTER TABLE `doctor_schedules`
   ADD KEY `idx_schedules_doctor_branch` (`doctor_id`,`branch_id`),
   ADD KEY `idx_deleted_at` (`deleted_at`),
   ADD KEY `idx_doctor_schedules_deleted_at` (`deleted_at`),
-  ADD KEY `idx_doctor_schedules_deleted_by` (`deleted_by`);
+  ADD KEY `idx_doctor_schedules_deleted_by` (`deleted_by`),
+  ADD KEY `idx_doctor_schedules_search` (`doctor_id`,`day_of_week`,`deleted_at`),
+  ADD KEY `idx_doctor_schedules_branch` (`branch_id`);
 
 --
 -- Indexes for table `doctor_signatures`
@@ -4506,7 +4487,8 @@ ALTER TABLE `hospitals`
   ADD KEY `idx_hospital_name` (`name`),
   ADD KEY `idx_deleted_at` (`deleted_at`),
   ADD KEY `idx_hospitals_deleted_at` (`deleted_at`),
-  ADD KEY `idx_hospitals_deleted_by` (`deleted_by`);
+  ADD KEY `idx_hospitals_deleted_by` (`deleted_by`),
+  ADD KEY `idx_hospitals_status` (`status`);
 ALTER TABLE `hospitals` ADD FULLTEXT KEY `ft_hospitals_name` (`name`);
 
 --
@@ -4520,7 +4502,9 @@ ALTER TABLE `hospital_branches`
   ADD KEY `idx_branches_status` (`status`),
   ADD KEY `idx_deleted_at` (`deleted_at`),
   ADD KEY `idx_hospital_branches_deleted_at` (`deleted_at`),
-  ADD KEY `idx_hospital_branches_deleted_by` (`deleted_by`);
+  ADD KEY `idx_hospital_branches_deleted_by` (`deleted_by`),
+  ADD KEY `idx_hospital_branches_search` (`hospital_id`,`status`,`deleted_at`),
+  ADD KEY `idx_hospital_branches_location` (`upazila_id`);
 
 --
 -- Indexes for table `hospital_doctor_assoc`
@@ -4588,7 +4572,8 @@ ALTER TABLE `lab_tests`
   ADD UNIQUE KEY `test_code` (`test_code`),
   ADD KEY `idx_lab_tests_deleted_at` (`deleted_at`),
   ADD KEY `idx_lab_tests_deleted_by` (`deleted_by`),
-  ADD KEY `idx_lab_tests_category` (`category_id`);
+  ADD KEY `idx_lab_tests_category` (`category_id`),
+  ADD KEY `idx_lab_tests_name` (`test_name`);
 
 --
 -- Indexes for table `lab_test_categories`
@@ -4622,7 +4607,14 @@ ALTER TABLE `medicines`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_name` (`name`),
   ADD KEY `idx_generic` (`generic_name`),
-  ADD KEY `idx_category` (`category`);
+  ADD KEY `idx_category` (`category`),
+  ADD KEY `idx_medicines_search` (`name`,`generic_name`);
+
+--
+-- Indexes for table `migrations`
+--
+ALTER TABLE `migrations`
+  ADD PRIMARY KEY (`id`);
 
 --
 -- Indexes for table `notifications`
@@ -4662,17 +4654,6 @@ ALTER TABLE `pharmacy_applications`
   ADD KEY `idx_email` (`email`);
 
 --
--- Indexes for table `pharmacy_delivery_orders`
---
-ALTER TABLE `pharmacy_delivery_orders`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `order_number` (`order_number`),
-  ADD KEY `idx_status` (`status`),
-  ADD KEY `idx_pharmacy` (`pharmacy_id`),
-  ADD KEY `idx_user` (`user_id`),
-  ADD KEY `idx_order_number` (`order_number`);
-
---
 -- Indexes for table `pharmacy_invoices`
 --
 ALTER TABLE `pharmacy_invoices`
@@ -4681,7 +4662,9 @@ ALTER TABLE `pharmacy_invoices`
   ADD KEY `idx_invoice_number` (`invoice_number`),
   ADD KEY `idx_pharmacy_date` (`pharmacy_id`,`created_at`),
   ADD KEY `idx_payment_status` (`payment_status`),
-  ADD KEY `idx_pharmacy_created` (`pharmacy_id`,`created_at`);
+  ADD KEY `idx_pharmacy_created` (`pharmacy_id`,`created_at`),
+  ADD KEY `idx_invoice_created` (`created_at`),
+  ADD KEY `fk_pharmacy_invoices_created_by` (`created_by`);
 
 --
 -- Indexes for table `pharmacy_invoice_items`
@@ -4701,12 +4684,22 @@ ALTER TABLE `pharmacy_orders`
   ADD KEY `idx_pharmacy_status` (`pharmacy_id`,`status`);
 
 --
+-- Indexes for table `pharmacy_order_items`
+--
+ALTER TABLE `pharmacy_order_items`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_order` (`order_id`),
+  ADD KEY `idx_medicine` (`medicine_id`);
+
+--
 -- Indexes for table `pharmacy_staff`
 --
 ALTER TABLE `pharmacy_staff`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_pharmacy` (`pharmacy_id`),
-  ADD KEY `idx_status` (`status`);
+  ADD KEY `idx_status` (`status`),
+  ADD KEY `fk_pharmacy_staff_user_id` (`user_id`),
+  ADD KEY `fk_pharmacy_staff_created_by` (`created_by`);
 
 --
 -- Indexes for table `pharmacy_stock`
@@ -4728,7 +4721,8 @@ ALTER TABLE `prescriptions`
   ADD KEY `idx_prescriptions_appointment` (`booking_id`),
   ADD KEY `idx_deleted_at` (`deleted_at`),
   ADD KEY `idx_prescriptions_deleted_at` (`deleted_at`),
-  ADD KEY `idx_prescriptions_deleted_by` (`deleted_by`);
+  ADD KEY `idx_prescriptions_deleted_by` (`deleted_by`),
+  ADD KEY `idx_prescriptions_booking_id` (`booking_id`);
 
 --
 -- Indexes for table `prescription_admission_recommendations`
@@ -4817,14 +4811,6 @@ ALTER TABLE `technician_specializations`
   ADD KEY `idx_category` (`category_id`);
 
 --
--- Indexes for table `technician_verification_history`
---
-ALTER TABLE `technician_verification_history`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_technician` (`technician_id`),
-  ADD KEY `idx_admin` (`changed_by_admin_id`);
-
---
 -- Indexes for table `upazilas`
 --
 ALTER TABLE `upazilas`
@@ -4847,7 +4833,9 @@ ALTER TABLE `users`
   ADD KEY `idx_deleted_at` (`deleted_at`),
   ADD KEY `idx_users_deleted_at` (`deleted_at`),
   ADD KEY `idx_users_deleted_by` (`deleted_by`),
-  ADD KEY `idx_donor_search` (`is_donor`,`donor_availability`,`is_active`,`deleted_at`,`blood_group`,`district_id`);
+  ADD KEY `idx_donor_search` (`is_donor`,`donor_availability`,`is_active`,`deleted_at`,`blood_group`,`district_id`),
+  ADD KEY `idx_users_donor_search` (`is_donor`,`donor_availability`,`is_active`,`deleted_at`,`blood_group`),
+  ADD KEY `fk_users_district_id` (`district_id`);
 ALTER TABLE `users` ADD FULLTEXT KEY `ft_users_name` (`full_name`);
 
 --
@@ -4858,7 +4846,7 @@ ALTER TABLE `users` ADD FULLTEXT KEY `ft_users_name` (`full_name`);
 -- AUTO_INCREMENT for table `activity_logs`
 --
 ALTER TABLE `activity_logs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=246;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=293;
 
 --
 -- AUTO_INCREMENT for table `activity_log_actions`
@@ -4894,7 +4882,7 @@ ALTER TABLE `ambulance_pricing`
 -- AUTO_INCREMENT for table `ambulance_rides`
 --
 ALTER TABLE `ambulance_rides`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=29;
 
 --
 -- AUTO_INCREMENT for table `beds`
@@ -4912,7 +4900,7 @@ ALTER TABLE `bed_admissions`
 -- AUTO_INCREMENT for table `bed_invoices`
 --
 ALTER TABLE `bed_invoices`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `blood_bank_stock`
@@ -4927,16 +4915,10 @@ ALTER TABLE `blood_donations`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `blood_requests`
---
-ALTER TABLE `blood_requests`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
 -- AUTO_INCREMENT for table `bookings`
 --
 ALTER TABLE `bookings`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
 
 --
 -- AUTO_INCREMENT for table `branch_admins`
@@ -4954,7 +4936,7 @@ ALTER TABLE `branch_availability`
 -- AUTO_INCREMENT for table `branch_lab_tests`
 --
 ALTER TABLE `branch_lab_tests`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `branch_services`
@@ -4996,7 +4978,7 @@ ALTER TABLE `doctor_documents`
 -- AUTO_INCREMENT for table `doctor_schedules`
 --
 ALTER TABLE `doctor_schedules`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `doctor_signatures`
@@ -5014,7 +4996,7 @@ ALTER TABLE `doctor_verification_history`
 -- AUTO_INCREMENT for table `driver_earnings`
 --
 ALTER TABLE `driver_earnings`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT for table `hospitals`
@@ -5056,7 +5038,7 @@ ALTER TABLE `invoice_items`
 -- AUTO_INCREMENT for table `lab_schedules`
 --
 ALTER TABLE `lab_schedules`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `lab_technicians`
@@ -5086,7 +5068,7 @@ ALTER TABLE `license_notifications`
 -- AUTO_INCREMENT for table `medical_records`
 --
 ALTER TABLE `medical_records`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `medicines`
@@ -5095,10 +5077,16 @@ ALTER TABLE `medicines`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
+-- AUTO_INCREMENT for table `migrations`
+--
+ALTER TABLE `migrations`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `notifications`
 --
 ALTER TABLE `notifications`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=52;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=59;
 
 --
 -- AUTO_INCREMENT for table `pharmacies`
@@ -5119,28 +5107,28 @@ ALTER TABLE `pharmacy_applications`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `pharmacy_delivery_orders`
---
-ALTER TABLE `pharmacy_delivery_orders`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
 -- AUTO_INCREMENT for table `pharmacy_invoices`
 --
 ALTER TABLE `pharmacy_invoices`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `pharmacy_invoice_items`
 --
 ALTER TABLE `pharmacy_invoice_items`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `pharmacy_orders`
 --
 ALTER TABLE `pharmacy_orders`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT for table `pharmacy_order_items`
+--
+ALTER TABLE `pharmacy_order_items`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `pharmacy_staff`
@@ -5152,13 +5140,13 @@ ALTER TABLE `pharmacy_staff`
 -- AUTO_INCREMENT for table `pharmacy_stock`
 --
 ALTER TABLE `pharmacy_stock`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `prescriptions`
 --
 ALTER TABLE `prescriptions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
 
 --
 -- AUTO_INCREMENT for table `prescription_admission_recommendations`
@@ -5176,7 +5164,7 @@ ALTER TABLE `prescription_lab_tests`
 -- AUTO_INCREMENT for table `prescription_medicines`
 --
 ALTER TABLE `prescription_medicines`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `ratings`
@@ -5213,12 +5201,6 @@ ALTER TABLE `technician_documents`
 --
 ALTER TABLE `technician_specializations`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
-
---
--- AUTO_INCREMENT for table `technician_verification_history`
---
-ALTER TABLE `technician_verification_history`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `upazilas`
@@ -5278,7 +5260,6 @@ ALTER TABLE `ambulance_rides`
   ADD CONSTRAINT `ambulance_rides_ibfk_1` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE SET NULL,
   ADD CONSTRAINT `ambulance_rides_ibfk_2` FOREIGN KEY (`driver_id`) REFERENCES `ambulance_drivers` (`id`) ON DELETE SET NULL,
   ADD CONSTRAINT `ambulance_rides_ibfk_3` FOREIGN KEY (`patient_user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `ambulance_rides_ibfk_4` FOREIGN KEY (`destination_hospital_id`) REFERENCES `hospitals` (`id`) ON DELETE SET NULL,
   ADD CONSTRAINT `ambulance_rides_ibfk_5` FOREIGN KEY (`destination_branch_id`) REFERENCES `hospital_branches` (`id`) ON DELETE SET NULL;
 
 --
@@ -5318,15 +5299,6 @@ ALTER TABLE `blood_donations`
   ADD CONSTRAINT `blood_donations_ibfk_1` FOREIGN KEY (`donor_user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `blood_donations_ibfk_2` FOREIGN KEY (`branch_id`) REFERENCES `hospital_branches` (`id`) ON DELETE SET NULL,
   ADD CONSTRAINT `blood_donations_ibfk_3` FOREIGN KEY (`recorded_by`) REFERENCES `users` (`id`) ON DELETE SET NULL;
-
---
--- Constraints for table `blood_requests`
---
-ALTER TABLE `blood_requests`
-  ADD CONSTRAINT `blood_requests_ibfk_1` FOREIGN KEY (`requester_user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `blood_requests_ibfk_2` FOREIGN KEY (`branch_id`) REFERENCES `hospital_branches` (`id`) ON DELETE SET NULL,
-  ADD CONSTRAINT `blood_requests_ibfk_3` FOREIGN KEY (`division_id`) REFERENCES `divisions` (`id`) ON DELETE SET NULL,
-  ADD CONSTRAINT `blood_requests_ibfk_4` FOREIGN KEY (`district_id`) REFERENCES `districts` (`id`) ON DELETE SET NULL;
 
 --
 -- Constraints for table `bookings`
@@ -5482,10 +5454,65 @@ ALTER TABLE `lab_test_categories`
   ADD CONSTRAINT `lab_test_categories_ibfk_1` FOREIGN KEY (`deleted_by`) REFERENCES `users` (`id`) ON DELETE SET NULL;
 
 --
+-- Constraints for table `medical_records`
+--
+ALTER TABLE `medical_records`
+  ADD CONSTRAINT `fk_medical_records_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
 -- Constraints for table `notifications`
 --
 ALTER TABLE `notifications`
   ADD CONSTRAINT `notifications_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `pharmacies`
+--
+ALTER TABLE `pharmacies`
+  ADD CONSTRAINT `fk_pharmacies_branch_id` FOREIGN KEY (`branch_id`) REFERENCES `hospital_branches` (`id`) ON DELETE SET NULL;
+
+--
+-- Constraints for table `pharmacy_invoices`
+--
+ALTER TABLE `pharmacy_invoices`
+  ADD CONSTRAINT `fk_pharmacy_invoices_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_pharmacy_invoices_pharmacy_id` FOREIGN KEY (`pharmacy_id`) REFERENCES `pharmacies` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `pharmacy_invoice_items`
+--
+ALTER TABLE `pharmacy_invoice_items`
+  ADD CONSTRAINT `fk_pharmacy_invoice_items_invoice_id` FOREIGN KEY (`invoice_id`) REFERENCES `pharmacy_invoices` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_pharmacy_invoice_items_medicine_id` FOREIGN KEY (`medicine_id`) REFERENCES `medicines` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `pharmacy_orders`
+--
+ALTER TABLE `pharmacy_orders`
+  ADD CONSTRAINT `fk_pharmacy_orders_pharmacy_id` FOREIGN KEY (`pharmacy_id`) REFERENCES `pharmacies` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_pharmacy_orders_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `pharmacy_order_items`
+--
+ALTER TABLE `pharmacy_order_items`
+  ADD CONSTRAINT `pharmacy_order_items_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `pharmacy_orders` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `pharmacy_order_items_ibfk_2` FOREIGN KEY (`medicine_id`) REFERENCES `medicines` (`id`) ON DELETE SET NULL;
+
+--
+-- Constraints for table `pharmacy_staff`
+--
+ALTER TABLE `pharmacy_staff`
+  ADD CONSTRAINT `fk_pharmacy_staff_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_pharmacy_staff_pharmacy_id` FOREIGN KEY (`pharmacy_id`) REFERENCES `pharmacies` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_pharmacy_staff_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `pharmacy_stock`
+--
+ALTER TABLE `pharmacy_stock`
+  ADD CONSTRAINT `fk_pharmacy_stock_medicine_id` FOREIGN KEY (`medicine_id`) REFERENCES `medicines` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_pharmacy_stock_pharmacy_id` FOREIGN KEY (`pharmacy_id`) REFERENCES `pharmacies` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `prescriptions`
@@ -5541,13 +5568,6 @@ ALTER TABLE `technician_specializations`
   ADD CONSTRAINT `technician_specializations_ibfk_2` FOREIGN KEY (`category_id`) REFERENCES `lab_test_categories` (`id`) ON DELETE CASCADE;
 
 --
--- Constraints for table `technician_verification_history`
---
-ALTER TABLE `technician_verification_history`
-  ADD CONSTRAINT `technician_verification_history_ibfk_1` FOREIGN KEY (`technician_id`) REFERENCES `lab_technicians` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `technician_verification_history_ibfk_2` FOREIGN KEY (`changed_by_admin_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
-
---
 -- Constraints for table `upazilas`
 --
 ALTER TABLE `upazilas`
@@ -5557,6 +5577,7 @@ ALTER TABLE `upazilas`
 -- Constraints for table `users`
 --
 ALTER TABLE `users`
+  ADD CONSTRAINT `fk_users_district_id` FOREIGN KEY (`district_id`) REFERENCES `districts` (`id`) ON DELETE SET NULL,
   ADD CONSTRAINT `users_deleted_by_fk` FOREIGN KEY (`deleted_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   ADD CONSTRAINT `users_ibfk_1` FOREIGN KEY (`deleted_by`) REFERENCES `users` (`id`) ON DELETE SET NULL;
 COMMIT;

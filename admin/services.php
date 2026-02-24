@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update_availability'])
 }
 
 // Fetch all services
-$all_services = $conn->query("SELECT * FROM hospital_services ORDER BY service_name")->fetch_all(MYSQLI_ASSOC);
+$all_services = $conn->query("SELECT id, service_name, service_name_bn, icon FROM hospital_services ORDER BY service_name")->fetch_all(MYSQLI_ASSOC);
 
 // Fetch branch services
 $branch_services = [];
@@ -96,7 +96,7 @@ $bs_stmt->close();
 
 // Fetch availability
 $availability = [];
-$av_stmt = $conn->prepare("SELECT * FROM branch_availability WHERE branch_id = ?");
+$av_stmt = $conn->prepare("SELECT day_of_week, is_open, opening_time, closing_time, is_24_hours FROM branch_availability WHERE branch_id = ?");
 $av_stmt->bind_param("i", $branch_id);
 $av_stmt->execute();
 $result = $av_stmt->get_result();

@@ -3,6 +3,11 @@ session_start();
 include_once('includes/db_config.php');
 include_once('includes/header.php');
 
+// Add Font Awesome for icons
+if (!isset($fa_included)) {
+    echo '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">';
+}
+
 // Check login
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
@@ -12,7 +17,7 @@ if (!isset($_SESSION['user_id'])) {
 $user_id = $_SESSION['user_id'];
 
 // Get user info
-$stmt = $conn->prepare("SELECT * FROM users WHERE id = ?");
+$stmt = $conn->prepare("SELECT full_name, phone, email FROM users WHERE id = ?");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $user = $stmt->get_result()->fetch_assoc();
@@ -20,77 +25,78 @@ $user = $stmt->get_result()->fetch_assoc();
 // Tab selection
 $tab = $_GET['tab'] ?? 'appointments';
 
-// Appointments
+// Appointments - Using bookings table with booking_type = 'doctor'
 $stmt = $conn->prepare("
-    SELECT a.*, u.full_name as doctor_name, s.name_bn as specialization,
+    SELECT b.*, u.full_name as doctor_name, s.name_bn as specialization,
            hb.branch_name, h.name as hospital_name
-    FROM appointments a
-    JOIN doctors d ON a.doctor_id = d.id
-    JOIN users u ON d.user_id = u.id
-    JOIN specializations s ON d.specialization_id = s.id
-    LEFT JOIN hospital_branches hb ON a.branch_id = hb.id
+    FROM bookings b
+    LEFT JOIN doctor_schedules ds ON b.doctor_schedule_id = ds.id
+    LEFT JOIN doctors d ON ds.doctor_id = d.id
+    LEFT JOIN users u ON d.user_id = u.id
+    LEFT JOIN specializations s ON d.specialization_id = s.id
+    LEFT JOIN hospital_branches hb ON b.branch_id = hb.id
     LEFT JOIN hospitals h ON hb.hospital_id = h.id
-    WHERE a.patient_id = ?
-    ORDER BY a.appointment_date DESC, a.appointment_time DESC
+    WHERE b.user_id = ? AND b.booking_type = 'doctor' AND b.deleted_at IS NULL
+    ORDER BY b.appointment_date DESC
 ");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $appointments = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-// Prescriptions
+// Prescriptions - Using prescriptions table with bookings join
 $stmt = $conn->prepare("
     SELECT p.*, u.full_name as doctor_name, s.name_bn as specialization
     FROM prescriptions p
-    JOIN doctors d ON p.doctor_id = d.id
-    JOIN users u ON d.user_id = u.id
-    JOIN specializations s ON d.specialization_id = s.id
-    WHERE p.patient_id = ?
+    JOIN bookings b ON p.booking_id = b.id
+    LEFT JOIN doctor_schedules ds ON b.doctor_schedule_id = ds.id
+    LEFT JOIN doctors d ON ds.doctor_id = d.id
+    LEFT JOIN users u ON d.user_id = u.id
+    LEFT JOIN specializations s ON d.specialization_id = s.id
+    WHERE b.user_id = ? AND p.deleted_at IS NULL AND b.deleted_at IS NULL
     ORDER BY p.created_at DESC
 ");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $prescriptions = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-// Lab Tests
+// Lab Tests - Using bookings table with booking_type = 'lab_test'
 $stmt = $conn->prepare("
-    SELECT ltb.*, lt.name as test_name, lt.price, hb.branch_name, h.name as hospital_name
-    FROM lab_test_bookings ltb
-    JOIN lab_tests lt ON ltb.lab_test_id = lt.id
-    LEFT JOIN hospital_branches hb ON ltb.branch_id = hb.id
+    SELECT b.*, lt.test_name as test_name, lt.price, hb.branch_name, h.name as hospital_name
+    FROM bookings b
+    JOIN lab_tests lt ON b.reference_id = lt.id
+    LEFT JOIN hospital_branches hb ON b.branch_id = hb.id
     LEFT JOIN hospitals h ON hb.hospital_id = h.id
-    WHERE ltb.patient_id = ?
-    ORDER BY ltb.test_date DESC
+    WHERE b.user_id = ? AND b.booking_type = 'lab_test' AND b.deleted_at IS NULL
+    ORDER BY b.appointment_date DESC
 ");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $lab_tests = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-// Bed Bookings
+// Bed Bookings - Using bookings table with booking_type = 'bed'
 $stmt = $conn->prepare("
-    SELECT bb.*, b.bed_number, w.name as ward_name, w.type as ward_type,
-           hb.branch_name, h.name as hospital_name
-    FROM bed_bookings bb
-    JOIN beds b ON bb.bed_id = b.id
-    JOIN wards w ON b.ward_id = w.id
-    LEFT JOIN hospital_branches hb ON w.branch_id = hb.id
+    SELECT b.*, hb.branch_name, h.name as hospital_name, beds.bed_number
+    FROM bookings b
+    LEFT JOIN hospital_branches hb ON b.branch_id = hb.id
     LEFT JOIN hospitals h ON hb.hospital_id = h.id
-    WHERE bb.patient_id = ?
-    ORDER BY bb.admission_date DESC
+    LEFT JOIN beds ON b.bed_id = beds.id
+    WHERE b.user_id = ? AND b.booking_type = 'bed' AND b.deleted_at IS NULL
+    ORDER BY b.admission_date DESC
 ");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $bed_bookings = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-// Ambulance Bookings
+// Ambulance Bookings - Using bookings table with booking_type = 'ambulance'
 $stmt = $conn->prepare("
-    SELECT ab.*, a.vehicle_number, a.ambulance_type, u.full_name as driver_name
-    FROM ambulance_bookings ab
-    LEFT JOIN ambulances a ON ab.ambulance_id = a.id
-    LEFT JOIN ambulance_drivers ad ON a.driver_id = ad.id
-    LEFT JOIN users u ON ad.user_id = u.id
-    WHERE ab.patient_id = ?
-    ORDER BY ab.created_at DESC
+    SELECT b.*, hb.branch_name, h.name as hospital_name
+    FROM bookings b
+    LEFT JOIN hospital_branches hb ON b.branch_id = hb.id
+    LEFT JOIN hospitals h ON hb.hospital_id = h.id
+    WHERE b.user_id = ? AND b.booking_type = 'ambulance' AND b.deleted_at IS NULL
+    ORDER BY b.created_at DESC
 ");
+//$user_name = $_SESSION['user_full_name'] ?? 'User';
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $ambulance_bookings = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
@@ -103,10 +109,12 @@ $total_tests = count($lab_tests);
 ?>
 
 <main>
-    <section class="page-header" style="background: linear-gradient(135deg, #1a5f4a 0%, #0d3d2e 100%); padding: 40px 0; color: white;">
-        <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
-            <h1 style="font-size: 28px; margin-bottom: 10px;">📋 আমার মেডিকেল রেকর্ড</h1>
-            <p style="opacity: 0.9;">আপনার সমস্ত চিকিৎসা সংক্রান্ত তথ্য এক জায়গায়</p>
+    <section class="page-header" style="background: linear-gradient(135deg, #1a5f4a 0%, #0d3d2e 100%); padding: 50px 0; color: white; position: relative; overflow: hidden;">
+        <div style="position: absolute; top: -50%; right: -10%; width: 300px; height: 300px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+        <div style="position: absolute; bottom: -30%; left: -5%; width: 200px; height: 200px; background: rgba(255,255,255,0.03); border-radius: 50%;"></div>
+        <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1;">
+            <h1 style="font-size: 32px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 15px; "><span style="font-size: 40px;">📋</span> আপনার মেডিকেল রেকর্ড</h1>
+            <p style="opacity: 0.9; font-size: 16px;">আপনার সমস্ত চিকিৎসা সংক্রান্ত তথ্য এক জায়গায়</p>
         </div>
     </section>
 
@@ -114,45 +122,57 @@ $total_tests = count($lab_tests);
         
         <!-- Statistics -->
         <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-bottom: 30px;">
-            <div style="background: white; padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
-                <div style="font-size: 32px; font-weight: bold; color: #1a5f4a;"><?= $total_appointments ?></div>
-                <div style="color: #666;">মোট অ্যাপয়েন্টমেন্ট</div>
+            <div class="stat-card" style="background: white; padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #1a5f4a 0%, #27ae60 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;">
+                    <i class="fas fa-calendar-check" style="font-size: 24px; color: white;"></i>
+                </div>
+                <div style="font-size: 36px; font-weight: bold; color: #1a5f4a;"><?= $total_appointments ?></div>
+                <div style="color: #666; margin-top: 5px;">মোট অ্যাপয়েন্টমেন্ট</div>
             </div>
-            <div style="background: white; padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
-                <div style="font-size: 32px; font-weight: bold; color: #27ae60;"><?= $completed_appointments ?></div>
-                <div style="color: #666;">সম্পন্ন</div>
+            <div class="stat-card" style="background: white; padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;">
+                    <i class="fas fa-check-circle" style="font-size: 24px; color: white;"></i>
+                </div>
+                <div style="font-size: 36px; font-weight: bold; color: #27ae60;"><?= $completed_appointments ?></div>
+                <div style="color: #666; margin-top: 5px;">সম্পন্ন</div>
             </div>
-            <div style="background: white; padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
-                <div style="font-size: 32px; font-weight: bold; color: #8e44ad;"><?= $total_prescriptions ?></div>
-                <div style="color: #666;">প্রেসক্রিপশন</div>
+            <div class="stat-card" style="background: white; padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;">
+                    <i class="fas fa-prescription-bottle" style="font-size: 24px; color: white;"></i>
+                </div>
+                <div style="font-size: 36px; font-weight: bold; color: #8e44ad;"><?= $total_prescriptions ?></div>
+                <div style="color: #666; margin-top: 5px;">প্রেসক্রিপশন</div>
             </div>
-            <div style="background: white; padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
-                <div style="font-size: 32px; font-weight: bold; color: #e67e22;"><?= $total_tests ?></div>
-                <div style="color: #666;">ল্যাব টেস্ট</div>
+            <div class="stat-card" style="background: white; padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #e67e22 0%, #f39c12 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;">
+                    <i class="fas fa-flask" style="font-size: 24px; color: white;"></i>
+                </div>
+                <div style="font-size: 36px; font-weight: bold; color: #e67e22;"><?= $total_tests ?></div>
+                <div style="color: #666; margin-top: 5px;">ল্যাব টেস্ট</div>
             </div>
         </div>
         
         <!-- Tabs -->
-        <div class="tabs" style="background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
-            <div class="tab-nav" style="display: flex; border-bottom: 2px solid #eee; overflow-x: auto;">
+        <div class="tabs" style="background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+            <div class="tab-nav" style="display: flex; border-bottom: 2px solid #f0f0f0; overflow-x: auto; background: linear-gradient(to right, #fafbfc, #ffffff);">
                 <a href="?tab=appointments" class="tab-link <?= $tab === 'appointments' ? 'active' : '' ?>" 
-                   style="padding: 15px 25px; text-decoration: none; color: <?= $tab === 'appointments' ? '#1a5f4a' : '#666' ?>; border-bottom: 3px solid <?= $tab === 'appointments' ? '#1a5f4a' : 'transparent' ?>; white-space: nowrap;">
+                   style="padding: 18px 28px; text-decoration: none; color: <?= $tab === 'appointments' ? '#1a5f4a' : '#7a8b8a' ?>; border-bottom: 3px solid <?= $tab === 'appointments' ? '#1a5f4a' : 'transparent' ?>; white-space: nowrap; font-weight: 500; display: flex; align-items: center; gap: 8px; transition: all 0.3s ease;">
                     <i class="fas fa-calendar-check"></i> অ্যাপয়েন্টমেন্ট
                 </a>
                 <a href="?tab=prescriptions" class="tab-link <?= $tab === 'prescriptions' ? 'active' : '' ?>"
-                   style="padding: 15px 25px; text-decoration: none; color: <?= $tab === 'prescriptions' ? '#1a5f4a' : '#666' ?>; border-bottom: 3px solid <?= $tab === 'prescriptions' ? '#1a5f4a' : 'transparent' ?>; white-space: nowrap;">
-                    <i class="fas fa-prescription"></i> প্রেসক্রিপশন
+                   style="padding: 18px 28px; text-decoration: none; color: <?= $tab === 'prescriptions' ? '#1a5f4a' : '#7a8b8a' ?>; border-bottom: 3px solid <?= $tab === 'prescriptions' ? '#1a5f4a' : 'transparent' ?>; white-space: nowrap; font-weight: 500; display: flex; align-items: center; gap: 8px; transition: all 0.3s ease;">
+                    <i class="fas fa-prescription-bottle"></i> প্রেসক্রিপশন
                 </a>
                 <a href="?tab=lab_tests" class="tab-link <?= $tab === 'lab_tests' ? 'active' : '' ?>"
-                   style="padding: 15px 25px; text-decoration: none; color: <?= $tab === 'lab_tests' ? '#1a5f4a' : '#666' ?>; border-bottom: 3px solid <?= $tab === 'lab_tests' ? '#1a5f4a' : 'transparent' ?>; white-space: nowrap;">
+                   style="padding: 18px 28px; text-decoration: none; color: <?= $tab === 'lab_tests' ? '#1a5f4a' : '#7a8b8a' ?>; border-bottom: 3px solid <?= $tab === 'lab_tests' ? '#1a5f4a' : 'transparent' ?>; white-space: nowrap; font-weight: 500; display: flex; align-items: center; gap: 8px; transition: all 0.3s ease;">
                     <i class="fas fa-flask"></i> ল্যাব টেস্ট
                 </a>
                 <a href="?tab=beds" class="tab-link <?= $tab === 'beds' ? 'active' : '' ?>"
-                   style="padding: 15px 25px; text-decoration: none; color: <?= $tab === 'beds' ? '#1a5f4a' : '#666' ?>; border-bottom: 3px solid <?= $tab === 'beds' ? '#1a5f4a' : 'transparent' ?>; white-space: nowrap;">
+                   style="padding: 18px 28px; text-decoration: none; color: <?= $tab === 'beds' ? '#1a5f4a' : '#7a8b8a' ?>; border-bottom: 3px solid <?= $tab === 'beds' ? '#1a5f4a' : 'transparent' ?>; white-space: nowrap; font-weight: 500; display: flex; align-items: center; gap: 8px; transition: all 0.3s ease;">
                     <i class="fas fa-bed"></i> বেড বুকিং
                 </a>
                 <a href="?tab=ambulance" class="tab-link <?= $tab === 'ambulance' ? 'active' : '' ?>"
-                   style="padding: 15px 25px; text-decoration: none; color: <?= $tab === 'ambulance' ? '#1a5f4a' : '#666' ?>; border-bottom: 3px solid <?= $tab === 'ambulance' ? '#1a5f4a' : 'transparent' ?>; white-space: nowrap;">
+                   style="padding: 18px 28px; text-decoration: none; color: <?= $tab === 'ambulance' ? '#1a5f4a' : '#7a8b8a' ?>; border-bottom: 3px solid <?= $tab === 'ambulance' ? '#1a5f4a' : 'transparent' ?>; white-space: nowrap; font-weight: 500; display: flex; align-items: center; gap: 8px; transition: all 0.3s ease;">
                     <i class="fas fa-ambulance"></i> অ্যাম্বুলেন্স
                 </a>
             </div>
@@ -174,6 +194,7 @@ $total_tests = count($lab_tests);
                             $status_colors = [
                                 'Pending' => '#f39c12',
                                 'Confirmed' => '#3498db',
+                                'Scheduled' => '#3498db',
                                 'Completed' => '#27ae60',
                                 'Cancelled' => '#e74c3c'
                             ];
@@ -190,10 +211,10 @@ $total_tests = count($lab_tests);
                                     </div>
                                     <div style="text-align: right;">
                                         <div style="font-weight: bold; color: #333;">
-                                            <?= date('d M, Y', strtotime($apt['appointment_date'])) ?>
+                                            <?= $apt['appointment_date'] ? date('d M, Y', strtotime($apt['appointment_date'])) : 'N/A' ?>
                                         </div>
                                         <div style="color: #666; font-size: 14px;">
-                                            <?= date('h:i A', strtotime($apt['appointment_time'])) ?>
+                                            Serial: <?= htmlspecialchars($apt['serial_number'] ?? 'N/A') ?>
                                         </div>
                                         <span style="display: inline-block; margin-top: 8px; padding: 4px 12px; background: <?= $status_color ?>20; color: <?= $status_color ?>; border-radius: 15px; font-size: 12px;">
                                             <?= $apt['status'] ?>
@@ -258,6 +279,7 @@ $total_tests = count($lab_tests);
                             $test_status_colors = [
                                 'Pending' => '#f39c12',
                                 'In Progress' => '#3498db',
+                                'Report_Ready' => '#27ae60',
                                 'Completed' => '#27ae60',
                                 'Cancelled' => '#e74c3c'
                             ];
@@ -274,13 +296,13 @@ $total_tests = count($lab_tests);
                                     </div>
                                     <div style="text-align: right;">
                                         <div style="font-weight: bold; color: #333;">
-                                            <?= date('d M, Y', strtotime($test['test_date'])) ?>
+                                            <?= $test['appointment_date'] ? date('d M, Y', strtotime($test['appointment_date'])) : 'N/A' ?>
                                         </div>
                                         <span style="display: inline-block; margin-top: 8px; padding: 4px 12px; background: <?= $test_color ?>20; color: <?= $test_color ?>; border-radius: 15px; font-size: 12px;">
                                             <?= $test['status'] ?>
                                         </span>
-                                        <?php if ($test['status'] === 'Completed' && $test['result_file']): ?>
-                                            <a href="uploads/lab_results/<?= $test['result_file'] ?>" target="_blank"
+                                        <?php if ($test['status'] === 'Report_Ready' && $test['report_file_path']): ?>
+                                            <a href="<?= htmlspecialchars($test['report_file_path']) ?>" target="_blank"
                                                style="display: block; margin-top: 10px; padding: 8px 16px; background: #27ae60; color: white; border-radius: 8px; text-decoration: none; font-size: 13px;">
                                                 <i class="fas fa-download"></i> রেজাল্ট ডাউনলোড
                                             </a>
@@ -306,8 +328,11 @@ $total_tests = count($lab_tests);
                             <div style="background: #f8f9fa; padding: 20px; border-radius: 12px; margin-bottom: 15px;">
                                 <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px;">
                                     <div>
-                                        <h4 style="color: #333; margin-bottom: 5px;">বেড #<?= htmlspecialchars($bed['bed_number']) ?></h4>
-                                        <p style="color: #666; font-size: 14px;"><?= htmlspecialchars($bed['ward_name']) ?> (<?= htmlspecialchars($bed['ward_type']) ?>)</p>
+                                        <h4 style="color: #333; margin-bottom: 5px;">বেড #<?= htmlspecialchars($bed['bed_number'] ?? 'N/A') ?></h4>
+                                        <p style="color: #666; font-size: 14px;"><?= htmlspecialchars($bed['bed_type'] ?? 'N/A') ?></p>
+                                        <?php if ($bed['final_cost']): ?>
+                                            <p style="color: #27ae60; font-weight: bold; margin-top: 5px;">মোট বিল: ৳<?= number_format($bed['final_cost']) ?></p>
+                                        <?php endif; ?>
                                         <p style="color: #888; font-size: 13px; margin-top: 5px;">
                                             📍 <?= htmlspecialchars($bed['hospital_name'] ?? '') ?> - <?= htmlspecialchars($bed['branch_name'] ?? '') ?>
                                         </p>
@@ -316,9 +341,9 @@ $total_tests = count($lab_tests);
                                         <div style="color: #333; font-size: 14px;">
                                             <strong>ভর্তি:</strong> <?= date('d M, Y', strtotime($bed['admission_date'])) ?>
                                         </div>
-                                        <?php if ($bed['discharge_date']): ?>
+                                        <?php if ($bed['release_date']): ?>
                                             <div style="color: #666; font-size: 14px;">
-                                                <strong>ছাড়পত্র:</strong> <?= date('d M, Y', strtotime($bed['discharge_date'])) ?>
+                                                <strong>ছাড়পত্র:</strong> <?= date('d M, Y', strtotime($bed['release_date'])) ?>
                                             </div>
                                         <?php endif; ?>
                                         <span style="display: inline-block; margin-top: 8px; padding: 4px 12px; background: <?= $bed['status'] === 'Active' ? '#3498db' : '#27ae60' ?>20; color: <?= $bed['status'] === 'Active' ? '#3498db' : '#27ae60' ?>; border-radius: 15px; font-size: 12px;">
@@ -363,10 +388,10 @@ $total_tests = count($lab_tests);
                                             <?php endif; ?>
                                         </h4>
                                         <p style="color: #666; font-size: 14px;">
-                                            📍 <?= htmlspecialchars($amb['pickup_address'] ?? 'N/A') ?>
+                                            📍 <?= htmlspecialchars($amb['pickup_location'] ?? 'N/A') ?>
                                         </p>
                                         <p style="color: #888; font-size: 13px;">
-                                            ➡️ <?= htmlspecialchars($amb['dropoff_address'] ?? 'N/A') ?>
+                                            ➡️ <?= htmlspecialchars($amb['destination'] ?? 'N/A') ?>
                                         </p>
                                         <?php if ($amb['driver_name']): ?>
                                             <p style="color: #1a5f4a; font-size: 13px; margin-top: 5px;">
@@ -402,14 +427,59 @@ $total_tests = count($lab_tests);
 <style>
     .tab-link:hover {
         color: #1a5f4a !important;
-        background: #f8f9fa;
+        background: linear-gradient(to bottom, #f0f5f3, transparent);
     }
     .tab-link.active {
         font-weight: 600;
+        color: #1a5f4a !important;
+    }
+    .tab-link {
+        position: relative;
+    }
+    .tab-link::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 0;
+        height: 3px;
+        background: #1a5f4a;
+        transition: width 0.3s ease;
+    }
+    .tab-link:hover::after {
+        width: 100%;
+    }
+    .tab-link.active::after {
+        width: 100%;
+    }
+    .records-list > div {
+        transition: all 0.3s ease;
+    }
+    .records-list > div:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important;
+    }
+    .stat-card {
+        transition: all 0.3s ease;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(26, 95, 74, 0.15) !important;
+    }
+    .tab-nav {
+        background: linear-gradient(to right, #fafbfc, #fff);
+    }
+    .tab-link {
+        transition: all 0.3s ease;
     }
     @media (max-width: 768px) {
         .stats-grid {
             grid-template-columns: repeat(2, 1fr) !important;
+        }
+    }
+    @media (max-width: 480px) {
+        .stats-grid {
+            grid-template-columns: 1fr !important;
         }
     }
 </style>

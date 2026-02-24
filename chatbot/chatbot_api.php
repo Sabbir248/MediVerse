@@ -323,12 +323,12 @@ switch ($intent) {
         if (strlen($test_search) > 2) {
             $search_param = "%$test_search%";
             $stmt = $conn->prepare("
-                SELECT lt.name, lt.price, ltc.name as category, h.name as hospital_name
+                SELECT lt.test_name as name, lt.price, ltc.category_name as category, h.name as hospital_name
                 FROM lab_tests lt
                 LEFT JOIN lab_test_categories ltc ON lt.category_id = ltc.id
                 LEFT JOIN hospital_branches hb ON lt.branch_id = hb.id
                 LEFT JOIN hospitals h ON hb.hospital_id = h.id
-                WHERE lt.name LIKE ? OR lt.description LIKE ?
+                WHERE lt.test_name LIKE ? OR lt.description LIKE ?
                 ORDER BY lt.price ASC
                 LIMIT 5
             ");
@@ -358,7 +358,23 @@ switch ($intent) {
             }
         } else {
             // Show popular tests
-            $popular = $conn->query("SELECT name, price FROM lab_tests ORDER BY RAND() LIMIT 5")->fetch_all(MYSQLI_ASSOC);
+            // Efficient random selection: Get all IDs first, pick random ones, then fetch details
+            $all_ids = $conn->query("SELECT id FROM lab_tests WHERE deleted_at IS NULL")->fetch_all(MYSQLI_ASSOC);
+            $popular = [];
+            if (!empty($all_ids)) {
+                $random_keys = array_rand($all_ids, min(5, count($all_ids)));
+                if (!is_array($random_keys)) $random_keys = [$random_keys];
+                
+                $ids_to_fetch = [];
+                foreach ($random_keys as $key) {
+                    $ids_to_fetch[] = $all_ids[$key]['id'];
+                }
+                
+                if (!empty($ids_to_fetch)) {
+                    $ids_str = implode(',', $ids_to_fetch);
+                    $popular = $conn->query("SELECT test_name as name, price FROM lab_tests WHERE id IN ($ids_str)")->fetch_all(MYSQLI_ASSOC);
+                }
+            }
             if ($lang === 'bn') {
                 $reply = "🔬 **জনপ্রিয় ল্যাব টেস্ট:**\n\n";
                 foreach ($popular as $t) {

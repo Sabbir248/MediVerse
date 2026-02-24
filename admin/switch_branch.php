@@ -13,10 +13,16 @@ if (isset($_GET['branch_id']) && is_numeric($_GET['branch_id'])) {
     
     // Verify this branch belongs to the admin's hospital
     $admin_branch_id = $_SESSION['admin_branch_id'] ?? 0;
-    $hospital_id_q = $conn->query("SELECT hospital_id FROM hospital_branches WHERE id = " . $admin_branch_id);
-    $hospital_id = $hospital_id_q->fetch_assoc()['hospital_id'] ?? 0;
+    $hospital_stmt = $conn->prepare("SELECT hospital_id FROM hospital_branches WHERE id = ?");
+    $hospital_stmt->bind_param("i", $admin_branch_id);
+    $hospital_stmt->execute();
+    $hospital_id = $hospital_stmt->get_result()->fetch_assoc()['hospital_id'] ?? 0;
+    $hospital_stmt->close();
     
-    $verify_q = $conn->query("SELECT id, branch_name FROM hospital_branches WHERE id = $branch_id AND hospital_id = $hospital_id");
+    $verify_stmt = $conn->prepare("SELECT id, branch_name FROM hospital_branches WHERE id = ? AND hospital_id = ?");
+    $verify_stmt->bind_param("ii", $branch_id, $hospital_id);
+    $verify_stmt->execute();
+    $verify_q = $verify_stmt->get_result();
     
     if ($verify_q && $verify_q->num_rows > 0) {
         $branch_info = $verify_q->fetch_assoc();

@@ -127,6 +127,12 @@
                         সাব-অ্যাডমিন ম্যানেজ
                     </a>
                 </li>
+                <!-- <li class="<?= basename($_SERVER['PHP_SELF']) == 'migrations.php' ? 'active' : '' ?>">
+                    <a href="migrations.php">
+                        <span class="nav-icon">🔄</span>
+                        মাইগ্রেশন
+                    </a>
+                </li> -->
             <?php endif; ?>
         </ul>
     </nav>

@@ -14,9 +14,9 @@ $stat_sql = "SELECT
 $stats = $conn->query($stat_sql)->fetch_assoc();
 $tab = $_GET['tab'] ?? 'pending';
 if ($tab === 'suspended') {
-    $sql = "SELECT ad.*, u.full_name, u.phone, u.email FROM ambulance_drivers ad LEFT JOIN users u ON ad.user_id = u.id WHERE ad.status = 'Suspended' AND ad.deleted_at IS NULL ORDER BY u.full_name ASC";
+    $sql = "SELECT ad.id, ad.status, u.full_name, u.phone, u.email FROM ambulance_drivers ad LEFT JOIN users u ON ad.user_id = u.id WHERE ad.status = 'Suspended' AND ad.deleted_at IS NULL ORDER BY u.full_name ASC";
 } else {
-    $sql = "SELECT ad.*, u.full_name, u.phone, u.email FROM ambulance_drivers ad LEFT JOIN users u ON ad.user_id = u.id WHERE ad.status = 'Pending' AND ad.deleted_at IS NULL ORDER BY u.full_name ASC";
+    $sql = "SELECT ad.id, ad.status, u.full_name, u.phone, u.email FROM ambulance_drivers ad LEFT JOIN users u ON ad.user_id = u.id WHERE ad.status = 'Pending' AND ad.deleted_at IS NULL ORDER BY u.full_name ASC";
 }
 $list = $conn->query($sql);
 ?>

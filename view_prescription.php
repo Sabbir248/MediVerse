@@ -23,9 +23,21 @@ $prescription_id = (int)$_GET['id'];
 
 // --- Fetch Prescription Details with Signature ---
 $sql_presc = "
-    SELECT p.*, a.appointment_date, a.serial_number, u_doc.full_name AS doctor_name, COALESCE(s.name_bn, 'General') AS specialization,
-           u_pat.full_name AS patient_name, u_pat.id as patient_id, d.id as doctor_id, u_pat.date_of_birth, u_pat.phone as patient_phone, h.name as hospital_name,
-           sig.signature_image, sig.signature_text, sig.signature_type
+    SELECT 
+        p.id, p.booking_id, p.diagnosis, p.advice, p.created_at,
+        p.doctor_signature_id,
+        a.appointment_date, a.serial_number, 
+        u_doc.full_name AS doctor_name, 
+        COALESCE(s.name_bn, 'General') AS specialization,
+        u_pat.full_name AS patient_name, 
+        u_pat.id as patient_id, 
+        d.id as doctor_id, 
+        u_pat.date_of_birth, 
+        u_pat.phone as patient_phone, 
+        h.name as hospital_name,
+        sig.signature_image, 
+        sig.signature_text, 
+        sig.signature_type
     FROM vw_active_prescriptions p
     JOIN vw_active_appointments a ON p.booking_id = a.id
     JOIN users u_pat ON a.user_id = u_pat.id
@@ -69,7 +81,7 @@ $lab_stmt->bind_param("i", $prescription_id);
 $lab_stmt->execute();
 $lab_tests = $lab_stmt->get_result();
 
-$adm_stmt = $conn->prepare("SELECT reason, department, urgency, notes FROM prescription_admission_recommendations WHERE prescription_id = ?");
+$adm_stmt = $conn->prepare("SELECT reason, admission_type, priority, recommended_days FROM prescription_admission_recommendations WHERE prescription_id = ?");
 $adm_stmt->bind_param("i", $prescription_id);
 $adm_stmt->execute();
 $admission = $adm_stmt->get_result()->fetch_assoc();

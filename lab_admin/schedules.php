@@ -38,7 +38,7 @@ $all_schedules = [];
 $check_col = $conn->query("SHOW COLUMNS FROM lab_schedules LIKE 'schedule_name'");
 $has_schedule_name = $check_col && $check_col->num_rows > 0;
 $order_by = $has_schedule_name ? 'schedule_name, day_of_week' : 'day_of_week';
-$sched_stmt = $conn->prepare("SELECT * FROM lab_schedules WHERE branch_id = ? AND deleted_at IS NULL ORDER BY {$order_by}");
+$sched_stmt = $conn->prepare("SELECT id, test_type_id, schedule_name, day_of_week, start_time, end_time, patient_capacity FROM lab_schedules WHERE branch_id = ? AND deleted_at IS NULL ORDER BY {$order_by}");
 $sched_stmt->bind_param("i", $branch_id);
 $sched_stmt->execute();
 $sched_result = $sched_stmt->get_result();
@@ -49,7 +49,7 @@ while ($row = $sched_result->fetch_assoc()) {
 // Handle Add/Update Schedule Form Submission
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_schedule'])) {
     $conn->query("ALTER TABLE lab_schedules ADD COLUMN IF NOT EXISTS test_type_id INT(10) UNSIGNED DEFAULT NULL AFTER branch_id");
-    $conn->query("ALTER TABLE lab_schedules ADD COLUMN IF NOT EXISTS schedule) DEFAULT NULL AFTER_name VARCHAR(100 id");
+    $conn->query("ALTER TABLE lab_schedules ADD COLUMN IF NOT EXISTS schedule_name VARCHAR(100) DEFAULT NULL AFTER test_type_id");
     
     $test_type_id = $_POST['test_type_id'] ?? null;
     $schedule_name = $_POST['schedule_name'] ?? 'সাধারণ শিডিউল';
@@ -97,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_schedule'])) {
             
             $all_schedules = [];
             $order_by = $has_schedule_name ? 'schedule_name, day_of_week' : 'day_of_week';
-            $sched_stmt = $conn->prepare("SELECT * FROM lab_schedules WHERE branch_id = ? AND deleted_at IS NULL ORDER BY {$order_by}");
+            $sched_stmt = $conn->prepare("SELECT id, test_type_id, schedule_name, day_of_week, start_time, end_time, patient_capacity FROM lab_schedules WHERE branch_id = ? AND deleted_at IS NULL ORDER BY {$order_by}");
             $sched_stmt->bind_param("i", $branch_id);
             $sched_stmt->execute();
             $sched_result = $sched_stmt->get_result();
@@ -118,11 +118,11 @@ if (isset($_GET['delete']) && isset($_GET['test_type'])) {
     try {
         if ($delete_test_type === 'general' || $delete_test_type === 'null') {
             $stmt_select = $conn->prepare("SELECT id FROM lab_schedules WHERE branch_id = ? AND test_type_id IS NULL AND deleted_at IS NULL");
+            $stmt_select->bind_param("i", $branch_id);
         } else {
             $stmt_select = $conn->prepare("SELECT id FROM lab_schedules WHERE branch_id = ? AND test_type_id = ? AND deleted_at IS NULL");
             $stmt_select->bind_param("ii", $branch_id, $delete_test_type);
         }
-        $stmt_select->bind_param("i", $branch_id);
         $stmt_select->execute();
         $schedules_to_delete = $stmt_select->get_result();
         while ($sch = $schedules_to_delete->fetch_assoc()) {
@@ -132,7 +132,7 @@ if (isset($_GET['delete']) && isset($_GET['test_type'])) {
         
         $conn->commit();
         $success = "শিডিউল মুছে ফেলা হয়েছে।";
-        header("Location: schedules.php");
+        echo "<script>window.location.href = 'schedules.php';</script>";
         exit();
     } catch (Exception $e) {
         $conn->rollback();

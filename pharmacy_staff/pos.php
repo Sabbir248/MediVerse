@@ -68,21 +68,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_invoice'])) {
             
             // Add invoice items and update stock
             foreach ($items as $item) {
+                // Add invoice items
                 $stmt = $conn->prepare("
                     INSERT INTO pharmacy_invoice_items 
-                    (invoice_id, medicine_id, medicine_name, batch_number, quantity, unit_price, total_price) 
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    (invoice_id, medicine_id, batch_number, quantity, unit_price, total_price) 
+                    VALUES (?, ?, ?, ?, ?, ?)
                 ");
-                $stmt->bind_param("iissidd", $invoice_id, $item['medicine_id'], $item['name'], $item['batch'], $item['quantity'], $item['price'], $item['total']);
+                $stmt->bind_param("iisidd", $invoice_id, $item['medicine_id'], $item['batch'], $item['quantity'], $item['price'], $item['total']);
                 $stmt->execute();
                 $stmt->close();
                 
+                // Update stock using the unique stock record ID (from ps.id)
                 $stmt = $conn->prepare("
                     UPDATE pharmacy_stock 
                     SET quantity = quantity - ? 
-                    WHERE pharmacy_id = ? AND medicine_id = ? AND batch_number = ?
+                    WHERE id = ? AND pharmacy_id = ?
                 ");
-                $stmt->bind_param("iiis", $item['quantity'], $pharmacy_id, $item['medicine_id'], $item['batch']);
+                $stmt->bind_param("iii", $item['quantity'], $item['stock_id'], $pharmacy_id);
                 $stmt->execute();
                 $stmt->close();
             }
@@ -858,7 +860,7 @@ document.head.appendChild(style);
 
 function addToCart(medicine) {
     const existingIndex = cart.findIndex(item => 
-        item.medicine_id === medicine.id && item.batch === medicine.batch_number
+        item.stock_id === medicine.id
     );
     
     if (existingIndex >= 0) {
@@ -872,7 +874,8 @@ function addToCart(medicine) {
         }
     } else {
         cart.push({
-            medicine_id: medicine.id,
+            stock_id: medicine.id,
+            medicine_id: medicine.medicine_id,
             name: medicine.name,
             generic: medicine.generic_name,
             batch: medicine.batch_number,

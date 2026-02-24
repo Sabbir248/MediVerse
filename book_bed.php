@@ -57,8 +57,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     // Continue only if no error
     if (empty($error)) {
-        $stmt = $conn->prepare("INSERT INTO bookings (user_id, branch_id, booking_type, bed_type, patient_name, patient_phone, notes, prescription_file) VALUES (?, ?, 'bed', ?, ?, ?, ?, ?)");
-        $stmt->bind_param("iisssss", $patient_id, $branch_id, $bed_type, $patient_name, $patient_phone, $notes, $prescription_file);
+        // Append patient_name and patient_phone into notes for reference
+        $full_notes = "রোগী: " . $patient_name . " | ফোন: " . $patient_phone;
+        if (!empty($notes)) {
+            $full_notes .= " | " . $notes;
+        }
+        $stmt = $conn->prepare("INSERT INTO bookings (user_id, branch_id, booking_type, bed_type, notes, prescription_file) VALUES (?, ?, 'bed', ?, ?, ?)");
+        $stmt->bind_param("iisss", $patient_id, $branch_id, $bed_type, $full_notes, $prescription_file);
         if ($stmt->execute()) {
             $success = "আপনার বেড বুকিং-এর আবেদনটি সফলভাবে জমা হয়েছে। হাসপাতাল কর্তৃপক্ষ প্রেসক্রিপশন যাচাই করে অনুমোদন করবে।";
         } else {

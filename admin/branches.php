@@ -9,10 +9,16 @@ if (!in_array($_SESSION['admin_user_role'] ?? '', ['SuperHospitalAdmin', 'System
 }
 
 $branch_id = $_SESSION['admin_current_branch_id'] ?? ($_SESSION['admin_branch_id'] ?? 0);
-$hospital_id_q = $conn->query("SELECT hospital_id FROM hospital_branches WHERE id = " . $branch_id);
-$hospital_id = $hospital_id_q->fetch_assoc()['hospital_id'] ?? 0;
-$hospital_info_q = $conn->query("SELECT name, license_number FROM hospitals WHERE id = $hospital_id");
-$hospital_info = $hospital_info_q->fetch_assoc();
+$hosp_stmt = $conn->prepare("SELECT hospital_id FROM hospital_branches WHERE id = ?");
+$hosp_stmt->bind_param("i", $branch_id);
+$hosp_stmt->execute();
+$hospital_id = $hosp_stmt->get_result()->fetch_assoc()['hospital_id'] ?? 0;
+$hosp_stmt->close();
+$hosp_info_stmt = $conn->prepare("SELECT name, license_number FROM hospitals WHERE id = ?");
+$hosp_info_stmt->bind_param("i", $hospital_id);
+$hosp_info_stmt->execute();
+$hospital_info = $hosp_info_stmt->get_result()->fetch_assoc();
+$hosp_info_stmt->close();
 
 $error = ''; $success = '';
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_branch'])) {
@@ -52,17 +58,20 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update_branch'])) {
 }
 
 $upazilas = $conn->query("SELECT u.id, u.name as upazila_name, d.name as district_name FROM upazilas u JOIN districts d ON u.district_id = d.id ORDER BY d.name, u.name ASC");
-$branches = $conn->query(
+$branches_list_stmt = $conn->prepare(
     "SELECT 
-        hb.*, 
+        hb.id, hb.branch_name, hb.address, hb.hotline, hb.status, hb.upazila_id, 
         GROUP_CONCAT(u.full_name SEPARATOR ', ') as admin_names
      FROM hospital_branches hb
      LEFT JOIN branch_admins ba ON hb.id = ba.branch_id
      LEFT JOIN users u ON ba.user_id = u.id
-     WHERE hb.hospital_id = $hospital_id
+     WHERE hb.hospital_id = ?
      GROUP BY hb.id
      ORDER BY FIELD(hb.status, 'Pending', 'Active', 'Inactive'), hb.branch_name"
 );
+$branches_list_stmt->bind_param("i", $hospital_id);
+$branches_list_stmt->execute();
+$branches = $branches_list_stmt->get_result();
 
 // Statistics
 $total_branches = $branches ? $branches->num_rows : 0;

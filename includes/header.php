@@ -98,7 +98,7 @@ if (isset($_SESSION['user_id'])) {
                                 <?php endif; ?>
                             </div>
                             <div class="dropdown-content">
-                                <a href="dashboard.php">ড্যাশবোর্ড</a>
+                                <a href="records_v2.php">মেডিকেল রেকর্ড</a>
                                 <a href="profile.php">সেটিংস</a>
                                 <hr>
                                 <a href="logout.php">লগ-আউট</a>

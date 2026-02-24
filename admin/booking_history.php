@@ -393,8 +393,8 @@ include_once('includes/header.php');
                         </thead>
                         <tbody>
                             <?php while($row = $history->fetch_assoc()): 
-                                $patient_name = $row['user_name'] ?: $row['patient_name'];
-                                $patient_phone = $row['user_phone'] ?: $row['patient_phone'];
+                                $patient_name = $row['user_name'] ?? 'N/A';
+                                $patient_phone = $row['user_phone'] ?? 'N/A';
                                 $bed_type = strtolower($row['bed_type'] ?? 'general');
                                 if (!in_array($bed_type, ['icu', 'ccu', 'cabin', 'ward', 'vip'])) {
                                     $bed_type = 'general';

@@ -17,20 +17,29 @@ if (isset($_GET['action']) && isset($_GET['id'])) {
     $action = $_GET['action'];
     
     if ($action === 'activate') {
-        $conn->query("UPDATE pharmacies SET status = 'Active' WHERE id = $pharmacy_id");
+        $stmt = $conn->prepare("UPDATE pharmacies SET status = 'Active' WHERE id = ?");
+        $stmt->bind_param("i", $pharmacy_id);
+        $stmt->execute();
+        $stmt->close();
         $success = "Pharmacy activated successfully!";
     } elseif ($action === 'suspend') {
-        $conn->query("UPDATE pharmacies SET status = 'Suspended' WHERE id = $pharmacy_id");
+        $stmt = $conn->prepare("UPDATE pharmacies SET status = 'Suspended' WHERE id = ?");
+        $stmt->bind_param("i", $pharmacy_id);
+        $stmt->execute();
+        $stmt->close();
         $success = "Pharmacy suspended successfully!";
     } elseif ($action === 'delete') {
-        $conn->query("DELETE FROM pharmacies WHERE id = $pharmacy_id");
+        $stmt = $conn->prepare("DELETE FROM pharmacies WHERE id = ?");
+        $stmt->bind_param("i", $pharmacy_id);
+        $stmt->execute();
+        $stmt->close();
         $success = "Pharmacy deleted successfully!";
     }
 }
 
 // Fetch all pharmacies (Hospital + Outside)
 $pharmacies = $conn->query("
-    SELECT p.*, 
+    SELECT p.id, p.name, p.pharmacy_type, p.license_number, p.phone, p.email, p.address, p.status, p.created_at,
            hb.branch_name, 
            h.name as hospital_name,
            u.full_name as admin_name,

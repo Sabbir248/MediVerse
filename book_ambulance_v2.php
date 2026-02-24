@@ -16,14 +16,27 @@ $ride_id = null;
 // Get branch_id from URL parameter if provided (from district ambulance page)
 $preselected_branch_id = isset($_GET['branch_id']) ? (int)$_GET['branch_id'] : 0;
 
+// Fetch hospital address if branch_id is preselected (for auto-fill destination)
+$preselected_address = '';
+if ($preselected_branch_id > 0) {
+    $stmt_addr = $conn->prepare("SELECT hb.address, h.name FROM hospital_branches hb JOIN hospitals h ON hb.hospital_id = h.id WHERE hb.id = ?");
+    $stmt_addr->bind_param("i", $preselected_branch_id);
+    $stmt_addr->execute();
+    $branch_info = $stmt_addr->get_result()->fetch_assoc();
+    if ($branch_info) {
+        $preselected_address = $branch_info['name'] . ', ' . $branch_info['address'];
+    }
+    $stmt_addr->close();
+}
+
 // Get user info
-$stmt = $conn->prepare("SELECT * FROM users WHERE id = ?");
+$stmt = $conn->prepare("SELECT full_name, phone FROM users WHERE id = ?");
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $user = $stmt->get_result()->fetch_assoc();
 
 // Get ambulance pricing
-$pricing = $conn->query("SELECT * FROM ambulance_pricing WHERE is_active = 1 ORDER BY ambulance_type")->fetch_all(MYSQLI_ASSOC);
+$pricing = $conn->query("SELECT ambulance_type, base_fare, per_km_rate, waiting_charge_per_min FROM ambulance_pricing WHERE is_active = 1 ORDER BY ambulance_type")->fetch_all(MYSQLI_ASSOC);
 
 // Get hospitals for hospital-based booking option
 $hospitals = $conn->query("SELECT h.id, h.name, hb.id as branch_id, hb.branch_name FROM hospitals h JOIN hospital_branches hb ON h.id = hb.hospital_id WHERE hb.status = 'Active' ORDER BY h.name, hb.branch_name")->fetch_all(MYSQLI_ASSOC);
@@ -123,6 +136,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['book_ambulance'])) {
             }
             
             // Insert into ambulance_rides (always)
+            $branch_id_val = ($hospital_branch_id > 0) ? $hospital_branch_id : null;
+            
             $stmt = $conn->prepare("
                 INSERT INTO ambulance_rides 
                 (patient_user_id, ambulance_type, pickup_address, pickup_latitude, pickup_longitude, 
@@ -133,7 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['book_ambulance'])) {
             $stmt->bind_param("issddssddiiidd", 
                 $user_id, $ambulance_type, $pickup_address, $pickup_lat, $pickup_lng,
                 $dropoff_address, $dropoff_lat, $dropoff_lng, $patient_name, $patient_phone,
-                $hospital_branch_id, $hospital_branch_id, $distance, $estimated_fare
+                $branch_id_val, $branch_id_val, $distance, $estimated_fare
             );
             $stmt->execute();
             $ride_id = $conn->insert_id;
@@ -142,12 +157,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['book_ambulance'])) {
             if ($hospital_branch_id > 0 && $hospital_id > 0) {
                 $stmt_booking = $conn->prepare("
                     INSERT INTO bookings 
-                    (user_id, branch_id, booking_type, pickup_location, destination, patient_name, patient_phone,
+                    (user_id, branch_id, booking_type, pickup_location, destination,
                      status, created_at)
-                    VALUES (?, ?, 'ambulance', ?, ?, ?, ?, 'Pending', NOW())
+                    VALUES (?, ?, 'ambulance', ?, ?, 'Pending', NOW())
                 ");
-                $stmt_booking->bind_param("iissss", 
-                    $user_id, $hospital_branch_id, $pickup_address, $dropoff_address, $patient_name, $patient_phone
+                $stmt_booking->bind_param("iiss", 
+                    $user_id, $hospital_branch_id, $pickup_address, $dropoff_address
                 );
                 $stmt_booking->execute();
                 $stmt_booking->close();
@@ -167,7 +182,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['book_ambulance'])) {
             
         } catch (Exception $e) {
             $conn->rollback();
-            $error = "রিকোয়েস্ট পাঠাতে ব্যর্থ হয়েছে!";
+            $error = "রিকোয়েস্ট পাঠাতে ব্যর্থ হয়েছে! অনুগ্রহ করে আবার চেষ্টা করুন।";
         }
     }
 }
@@ -200,7 +215,7 @@ $active_ride = $stmt->get_result()->fetch_assoc();
 $last_completed = null;
 if (!$active_ride) {
     $stmt = $conn->prepare("
-        SELECT ar.*, u.full_name as driver_name
+        SELECT ar.id, ar.pickup_address, ar.destination_address, ar.final_fare, ar.completed_at, u.full_name as driver_name
         FROM ambulance_rides ar
         LEFT JOIN ambulance_drivers ad ON ar.driver_id = ad.id
         LEFT JOIN users u ON ad.user_id = u.id
@@ -1488,6 +1503,31 @@ include_once('includes/header.php');
             });
             
             document.getElementById('btn-current-location').addEventListener('click', getCurrentLocation);
+            
+            // Auto-fill destination from preselected hospital branch
+            <?php if (!empty($preselected_address)): ?>
+            (function() {
+                const preselectedAddress = '<?= addslashes($preselected_address) ?>';
+                document.getElementById('dropoff_address').value = preselectedAddress;
+                // Switch to pickup mode so user sets pickup next
+                selectingPickup = true;
+                updateButtonStates();
+                
+                // Forward geocode the hospital address to place map marker
+                fetch(`ajax_geocode.php?address=${encodeURIComponent(preselectedAddress)}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success && data.lat && data.lng) {
+                            if (dropoffMarker) map.removeLayer(dropoffMarker);
+                            dropoffMarker = L.marker([data.lat, data.lng], {icon: dropoffIcon}).addTo(map);
+                            document.getElementById('dropoff_lat').value = data.lat;
+                            document.getElementById('dropoff_lng').value = data.lng;
+                            map.setView([data.lat, data.lng], 14);
+                        }
+                    })
+                    .catch(err => console.log('Forward geocoding failed:', err));
+            })();
+            <?php endif; ?>
             
             // Ambulance type selection
             document.querySelectorAll('.ambulance-type').forEach(el => {

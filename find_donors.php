@@ -5,7 +5,7 @@ include_once('includes/db_config.php');
 include_once('includes/header.php');
 
 // Get divisions for dropdown
-$divisions_stmt = $conn->prepare("SELECT * FROM divisions ORDER BY name ASC");
+$divisions_stmt = $conn->prepare("SELECT id, name FROM divisions ORDER BY name ASC");
 if (!$divisions_stmt) {
     die("Divisions query failed: " . $conn->error);
 }
@@ -673,7 +673,7 @@ if (isset($_GET['find'])) {
                         // If division is selected, show districts for that division
                         if (isset($_GET['division_id']) && $_GET['division_id'] > 0) {
                             $selected_division = (int)$_GET['division_id'];
-                            $districts_stmt = $conn->prepare("SELECT * FROM districts WHERE division_id = ? ORDER BY name ASC");
+                            $districts_stmt = $conn->prepare("SELECT id, name FROM districts WHERE division_id = ? ORDER BY name ASC");
                             $districts_stmt->bind_param("i", $selected_division);
                             $districts_stmt->execute();
                             $districts_result = $districts_stmt->get_result();
